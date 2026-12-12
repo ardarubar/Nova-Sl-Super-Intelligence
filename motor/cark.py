@@ -19,12 +19,16 @@ from .odacik.ayar import Kadro
 
 ISCI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "odacik", "calisan.py")
 ORTAM_IZINLI = {"PATH", "LANG", "SSL_CERT_FILE", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY",
-                "https_proxy", "http_proxy", "no_proxy"}
+                "https_proxy", "http_proxy", "no_proxy",
+                # Windows: bunlar olmadan Python ağ/SSL/rastgele sayı üretemez
+                "SYSTEMROOT", "SystemRoot", "WINDIR", "TEMP", "TMP", "COMSPEC", "PATHEXT", "SYSTEMDRIVE"}
 
 
 def odaciga_danis(kip: str, yuk: dict, kadro: Kadro, zaman_asimi: int = 3600, router=None, iptal=None) -> dict:
     """Odacığı ayrı, izole bir süreçte çalıştırır. Sadece JSON gider, sadece JSON gelir."""
     ortam = {k: os.environ[k] for k in kadro.anahtar_degiskenleri() | ORTAM_IZINLI if k in os.environ}
+    ortam["PYTHONUTF8"] = "1"
+    ortam["PYTHONIOENCODING"] = "utf-8"
     from .odacik.router import ORTAM_ADI, OpenRouter
     if ORTAM_ADI in kadro.anahtar_degiskenleri() and ORTAM_ADI not in ortam:
         anahtar = (router or OpenRouter()).anahtar()
@@ -35,7 +39,7 @@ def odaciga_danis(kip: str, yuk: dict, kadro: Kadro, zaman_asimi: int = 3600, ro
         with tempfile.TemporaryDirectory(prefix="odacik_") as bos:
             p = subprocess.Popen([sys.executable, "-I", "-S", ISCI], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
-                                 cwd=bos, env=ortam)
+                                 cwd=bos, env=ortam, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             t0, ilk = time.time(), girdi
             while True:          # durdur düğmesi ve zaman aşımı için kısa aralıklarla bekle
                 try:

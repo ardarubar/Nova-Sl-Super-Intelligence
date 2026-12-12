@@ -274,7 +274,7 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                     if not i:
                         return self._json(404, {"hata": "iş yok"})
                     kok = os.path.realpath(i["dizin"]); yol = os.path.realpath(os.path.join(kok, q.get("yol", "")))
-                    if not yol.startswith(kok + os.sep) or not os.path.isfile(yol):
+                    if not os.path.normcase(yol).startswith(os.path.normcase(kok) + os.sep) or not os.path.isfile(yol):
                         return self._json(404, {"hata": "dosya yok"})
                     with open(yol, "rb") as f:
                         ham = f.read()

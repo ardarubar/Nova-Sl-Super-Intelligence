@@ -1,0 +1,10 @@
+{
+  "ad": "Windows duman testi",
+  "adimlar": [
+    {"id": "bilgi", "dugum": "sistem.bilgi"},
+    {"id": "ps", "dugum": "shell.run", "params": {"komut": "Write-Output \"merhaba şğü $($PSVersionTable.PSVersion.Major)\""}},
+    {"id": "yaz", "dugum": "fs.yaz", "params": {"yol": "alt/klasor/notlar.txt", "icerik": "{{ ps.stdout }}"}, "bagimli": ["ps"]},
+    {"id": "oku", "dugum": "fs.oku", "params": {"yol": "alt/klasor/notlar.txt"}, "bagimli": ["yaz"]},
+    {"id": "py", "dugum": "python.run", "params": {"kod": "import platform; print(platform.system())"}}
+  ]
+}

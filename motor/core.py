@@ -66,7 +66,8 @@ class Baglam:
             raise ValueError("geçersiz yol")
         tam = os.path.realpath(os.path.join(self.calisma_dizini, os.path.expanduser(goreli) if goreli.startswith("~") else goreli))
         kok = os.path.realpath(self.calisma_dizini)
-        if tam != kok and not tam.startswith(kok + os.sep):
+        nt, nk = os.path.normcase(tam), os.path.normcase(kok)      # Windows: büyük/küçük harf duyarsız
+        if nt != nk and not nt.startswith(nk.rstrip(os.sep) + os.sep):
             raise PermissionError(f"çalışma alanı dışına erişim engellendi: {goreli}")
         return tam
 

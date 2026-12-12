@@ -151,7 +151,7 @@ def sunucu(port: int, calisma: str, gunluk: str, kontrolcu=None, kadro=None, haf
 def model_komutu(a) -> int:
     from . import modeller as M
     if not M.llama_var():
-        print("! llama motoru (llama-cpp-python) kurulu değil. Kurulumu yeniden çalıştır: bash kur.sh")
+        print("! llama motoru (llama-cpp-python) kurulu değil. Kurulumu yeniden çalıştır: " + ("kur.bat" if os.name == "nt" else "bash kur.sh"))
     if a.eylem == "liste":
         d = M.durum()
         print(f"llama motoru: {'✓ kurulu' if d['llama'] else '✗ yok'}   klasör: {d['dizin']}")
@@ -197,7 +197,23 @@ def model_komutu(a) -> int:
     return 2
 
 
+def _konsol_utf8():
+    """Windows konsolu Türkçe karakterleri (ş, ğ, ✓) bozmasın."""
+    for akis in (sys.stdout, sys.stderr):
+        try:
+            akis.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetConsoleOutputCP(65001)
+        except Exception:
+            pass
+
+
 def main(argv=None):
+    _konsol_utf8()
     argv = sys.argv[1:] if argv is None else argv
     if not argv or (argv[0].startswith("-") and argv[0] not in ("-h", "--help")):
         argv = ["panel", *argv]          # çift tıkla / ./superzeka → panel açılır

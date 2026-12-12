@@ -1,0 +1,72 @@
+name: windows
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "kurulum testinde indirilecek model (mini | orta | yok)"
+        default: "orta"
+jobs:
+  testler:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest .
+      - run: python -m pytest motor/tests -q
+        env:
+          PYTHONUTF8: "1"
+
+  kurulum:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: kur.ps1 (temiz makine, Python yok varsayımıyla PATH'ten bulur)
+        shell: powershell
+        run: |
+          $m = "${{ github.event.inputs.model }}"; if (-not $m) { $m = "orta" }
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\kur.ps1 -Model $m
+          if (-not (Test-Path "$env:USERPROFILE\.superzeka\venv\Scripts\superzeka.exe")) { exit 1 }
+      - name: superzeka komutu ve model
+        shell: powershell
+        run: |
+          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
+          & $sz model liste
+          & $sz model dene
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: motor iş akışı (PowerShell, fs, python)
+        shell: powershell
+        run: |
+          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
+          & $sz calistir .github\ci\win_akis.json --calisma "$env:RUNNER_TEMP\calisma"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-Content "$env:RUNNER_TEMP\calisma\alt\klasor\notlar.txt"
+      - name: makine koruması (C:\ silme reddedilmeli)
+        shell: powershell
+        run: |
+          $py = "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe"
+          & $py -c "from motor.gate import Kapi; from motor.core import Risk; k=Kapi(); r=k.kontrol('s','shell.run',Risk.YIKICI,{'komut':'Remove-Item -Recurse -Force C:\\'}); print(r); assert r[0]=='ret'"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: lokal AI ile gerçek iş (yap)
+        shell: powershell
+        run: |
+          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
+          $c = "$env:RUNNER_TEMP\yap"
+          New-Item -ItemType Directory -Force $c | Out-Null
+          & $sz yap "notlar.txt adında bir dosyaya merhaba yaz" --calisma $c --hafiza "$c\h.db" --gunluk "$c\g.jsonl"
+          Get-ChildItem $c
+          Get-Content "$c\notlar.txt"
+          if (-not (Select-String -Path "$c\notlar.txt" -Pattern "merhaba" -Quiet)) { exit 1 }
+      - name: panel açılıyor mu
+        shell: powershell
+        run: |
+          $exe = "$env:USERPROFILE\.superzeka\venv\Scripts\superzeka.exe"
+          $p = Start-Process $exe -ArgumentList "panel --tarayici-acma --sadece-ev" -PassThru -NoNewWindow
+          Start-Sleep 15
+          $d = Invoke-RestMethod http://127.0.0.1:8765/api/durum
+          $d | ConvertTo-Json -Depth 4
+          Stop-Process $p.Id -Force
+          if (-not $d.yerel_model) { exit 1 }

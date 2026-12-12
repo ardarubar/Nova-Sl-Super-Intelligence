@@ -1,0 +1,145 @@
+﻿# Nova Sl kurulumu (Windows 10 / 11)
+#
+# Tek satır (PowerShell'e yapıştır):
+#   irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
+# İndirdiğin klasörden: kur.bat dosyasına çift tıkla
+# Seçenekler:  -Model mini|kucuk|orta|buyuk|yok    -Cekirdek  (llama motoru olmadan)
+param([string]$Model = $env:NOVASL_MODEL, [switch]$Cekirdek)
+
+$ErrorActionPreference = "Continue"   # yerel programların stderr çıktısı kurulumu durdurmasın
+$ProgressPreference = "SilentlyContinue"
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$Depo   = "https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence"
+$Ev     = Join-Path $env:USERPROFILE ".superzeka"
+$Venv   = Join-Path $Ev "venv"
+$VPy    = Join-Path $Venv "Scripts\python.exe"
+$Bin    = Join-Path $Ev "bin"
+
+function Adim($m) { Write-Host "▸ $m" -ForegroundColor Cyan }
+function Tamam($m) { Write-Host "  ✓ $m" -ForegroundColor Green }
+function Uyari($m) { Write-Host "  ! $m" -ForegroundColor Yellow }
+function Dur($m) { Write-Host "  ✗ $m" -ForegroundColor Red; Read-Host "Kapatmak için Enter"; exit 1 }
+
+# ---------------------------------------------------------------- 0) kaynak
+$Kaynak = $null
+if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "pyproject.toml"))) { $Kaynak = $PSScriptRoot }
+if (-not $Kaynak) {
+    Adim "Nova Sl indiriliyor (GitHub)…"
+    $Hedef = Join-Path $env:USERPROFILE "Nova-Sl"
+    $Zip = Join-Path $env:TEMP "nova-sl.zip"
+    $Acilan = Join-Path $env:TEMP "nova-sl-acilan"
+    try { Invoke-WebRequest "$Depo/archive/refs/heads/main.zip" -OutFile $Zip -UseBasicParsing -ErrorAction Stop }
+    catch { Dur "GitHub'dan indirilemedi: $_" }
+    if (Test-Path $Acilan) { Remove-Item $Acilan -Recurse -Force }
+    Expand-Archive $Zip -DestinationPath $Acilan -Force
+    if (Test-Path $Hedef) { Remove-Item $Hedef -Recurse -Force }
+    Move-Item (Get-ChildItem $Acilan | Select-Object -First 1).FullName $Hedef
+    Remove-Item $Zip, $Acilan -Recurse -Force -ErrorAction SilentlyContinue
+    $Kaynak = $Hedef
+    Tamam "indirildi: $Hedef"
+}
+Set-Location $Kaynak
+
+# ---------------------------------------------------------------- 1) Python
+function Python-Bul {
+    $adaylar = @()
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        foreach ($s in "3.12", "3.11", "3.13", "3.10") { $adaylar += ,@("py", "-$s") }
+    }
+    $adaylar += ,@("python")
+    foreach ($a in $adaylar) {
+        try {
+            $exe = $a[0]; $arg = @($a | Select-Object -Skip 1)
+            $yol = & $exe @arg -c "import sys; print(sys.executable) if sys.version_info >= (3,10) else sys.exit(1)" 2>$null
+            if ($LASTEXITCODE -eq 0 -and $yol -and ($yol -notmatch "WindowsApps")) { return $yol.Trim() }
+        } catch {}
+    }
+    return $null
+}
+
+Adim "1/4 Python kontrol ediliyor…"
+$Py = Python-Bul
+if (-not $Py) {
+    Uyari "Python 3.10+ bulunamadı, kuruluyor (yalnızca senin kullanıcın için)…"
+    $kuruldu = $false
+    if (Get-Command winget -ErrorAction SilentlyContinue) {
+        & winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Host
+        $kuruldu = $true
+    }
+    if (-not $kuruldu -or -not (Python-Bul)) {
+        $kurucu = Join-Path $env:TEMP "python-3.12-kurulum.exe"
+        $mim = if ([Environment]::Is64BitOperatingSystem) { "-amd64" } else { "" }
+        try { Invoke-WebRequest "https://www.python.org/ftp/python/3.12.8/python-3.12.8$mim.exe" -OutFile $kurucu -UseBasicParsing -ErrorAction Stop }
+        catch { Dur "Python indirilemedi: $_" }
+        Start-Process $kurucu -ArgumentList "/quiet InstallAllUsers=0 PrependPath=1 Include_launcher=1 Include_test=0" -Wait
+        Remove-Item $kurucu -ErrorAction SilentlyContinue
+    }
+    $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+    $Py = Python-Bul
+    if (-not $Py) {
+        foreach ($k in (Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe" -ErrorAction SilentlyContinue)) { $Py = $k.FullName }
+    }
+    if (-not $Py) { Dur "Python kurulamadı. python.org'dan Python 3.12 kurup tekrar dene." }
+}
+Tamam "Python: $Py"
+
+# ---------------------------------------------------------------- 2) motor
+Adim "2/4 Motor kuruluyor…"
+if (-not (Test-Path $VPy)) { & $Py -m venv $Venv; if ($LASTEXITCODE -ne 0) { Dur "sanal ortam oluşturulamadı" } }
+& $VPy -m pip install -q --disable-pip-version-check --upgrade pip | Out-Null
+& $VPy -m pip install -q --disable-pip-version-check . ; if ($LASTEXITCODE -ne 0) { Dur "motor kurulamadı" }
+New-Item -ItemType Directory -Force $Bin | Out-Null
+Set-Content -Encoding ASCII (Join-Path $Bin "superzeka.cmd") "@echo off`r`nset PYTHONUTF8=1`r`n`"$Venv\Scripts\superzeka.exe`" %*"
+$kp = [Environment]::GetEnvironmentVariable("Path", "User")
+if (-not $kp) { $kp = "" }
+if (($kp -split ";") -notcontains $Bin) {
+    [Environment]::SetEnvironmentVariable("Path", ($kp.TrimEnd(";") + ";" + $Bin).TrimStart(";"), "User")
+}
+$env:Path = "$Bin;$env:Path"
+Tamam "superzeka komutu eklendi"
+
+# Masaüstü ve Başlat menüsü kısayolu
+try {
+    $sh = New-Object -ComObject WScript.Shell
+    $ikon = Join-Path $Kaynak "motor\arayuz\mobil\ikon.ico"
+    foreach ($yer in @([Environment]::GetFolderPath("Desktop"), (Join-Path ([Environment]::GetFolderPath("Programs")) ""))) {
+        $k = $sh.CreateShortcut((Join-Path $yer "Nova Sl.lnk"))
+        $k.TargetPath = Join-Path $Venv "Scripts\superzeka.exe"
+        $k.Arguments = "panel --telefon"
+        $k.WorkingDirectory = $env:USERPROFILE
+        if (Test-Path $ikon) { $k.IconLocation = $ikon }
+        $k.Description = "Nova Sl paneli"
+        $k.Save()
+    }
+    Tamam "masaüstüne 'Nova Sl' kısayolu kondu"
+} catch { Uyari "kısayol oluşturulamadı: $_" }
+
+# ---------------------------------------------------------------- 3) llama motoru
+$Llama = $false
+if (-not $Cekirdek) {
+    Adim "3/4 Gömülü llama motoru kuruluyor (llama.cpp)…"
+    & $VPy -m pip install -q --disable-pip-version-check --prefer-binary --only-binary=llama-cpp-python `
+        --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu "llama-cpp-python>=0.3.0,<0.4" 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        Uyari "hazır paket bulunamadı, kaynaktan derleme deneniyor (Visual Studio Build Tools + CMake gerekir)…"
+        & $VPy -m pip install -q --disable-pip-version-check "llama-cpp-python>=0.3.0,<0.4"
+    }
+    & $VPy -c "import llama_cpp; print('  ✓ llama motoru çalışıyor, sürüm', llama_cpp.__version__)" 2>$null
+    if ($LASTEXITCODE -eq 0) { $Llama = $true }
+    else { Uyari "llama motoru kurulamadı. Nova Sl yine çalışır (OpenRouter modelleriyle). Tekrar denemek için kur.bat" }
+}
+
+# ---------------------------------------------------------------- 4) model
+if ($Llama) {
+    Adim "4/4 Lokal AI modeli"
+    $env:PYTHONUTF8 = "1"
+    if ($Model) { if ($Model -ne "yok") { & (Join-Path $Venv "Scripts\superzeka.exe") model indir $Model } }
+    else { & (Join-Path $Venv "Scripts\superzeka.exe") model kur }
+}
+
+Write-Host ""
+Write-Host "✓ Nova Sl kuruldu." -ForegroundColor Green
+Write-Host "  Başlat: masaüstündeki 'Nova Sl' kısayolu  ya da yeni bir terminalde:  superzeka"
+Write-Host "  Telefon: superzeka panel --telefon   ·   Model: superzeka model"

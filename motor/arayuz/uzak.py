@@ -28,7 +28,8 @@ import urllib.request
 
 BULUSMA = os.environ.get("SUPERZEKA_BULUSMA", "https://ntfy.sh").rstrip("/")
 IKILI_DIZIN = os.path.join(os.path.expanduser("~"), ".superzeka", "bin")
-INDIRME = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-{}"
+INDIRME = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-{}"
+WINDOWS = os.name == "nt"
 ADRES_DESENI = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 YENIDEN_YAYIN = 6 * 3600          # buluşma kanalı mesajları ~12 saat saklar
 
@@ -56,19 +57,28 @@ def _mimari() -> str:
             "armv7l": "arm", "armv6l": "arm", "i686": "386", "i386": "386"}.get(m, "amd64")
 
 
+def _indirme_adresi() -> str:
+    m = _mimari()
+    if WINDOWS:
+        return INDIRME.format(f"windows-{'386' if m == '386' else 'amd64'}.exe")
+    if platform.system() == "Darwin":
+        raise FileNotFoundError("macOS: brew install cloudflared")
+    return INDIRME.format(f"linux-{m}")
+
+
 def ikili_bul(indir: bool = True) -> str:
     """cloudflared: sistemde varsa onu, yoksa ~/.superzeka/bin altına bir kez indirir."""
     yol = shutil.which("cloudflared")
     if yol:
         return yol
-    yerel = os.path.join(IKILI_DIZIN, "cloudflared")
-    if os.path.isfile(yerel) and os.access(yerel, os.X_OK):
+    yerel = os.path.join(IKILI_DIZIN, "cloudflared.exe" if WINDOWS else "cloudflared")
+    if os.path.isfile(yerel) and (WINDOWS or os.access(yerel, os.X_OK)):
         return yerel
     if not indir:
         raise FileNotFoundError("cloudflared yok")
     os.makedirs(IKILI_DIZIN, exist_ok=True)
     gecici = yerel + ".indiriliyor"
-    with urllib.request.urlopen(INDIRME.format(_mimari()), timeout=120) as r, open(gecici, "wb") as f:
+    with urllib.request.urlopen(_indirme_adresi(), timeout=120) as r, open(gecici, "wb") as f:
         shutil.copyfileobj(r, f)
     os.chmod(gecici, 0o755)
     os.replace(gecici, yerel)
@@ -144,7 +154,8 @@ class Uzak:
                     komut = [ikili, "tunnel", "--no-autoupdate", "--url", f"http://127.0.0.1:{port}"]
                     sabit = None
                 self._surec = subprocess.Popen(komut, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                                               text=True, errors="replace")
+                                               text=True, errors="replace",
+                                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
                 if sabit:
                     self._adres_degisti(sabit)
                 for satir in self._surec.stderr:

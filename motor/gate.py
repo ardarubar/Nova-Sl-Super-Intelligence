@@ -16,6 +16,27 @@ from .core import Risk
 _KOK = r"(/|/\*|~|~/|~/\*|\$HOME|\$\{HOME\}|/(bin|boot|dev|etc|lib|lib64|opt|proc|root|sbin|srv|sys|usr|var|home|Users|System|Applications)(/\*?)?)"
 
 
+# Windows: sürücü kökü, kullanıcı klasörü ve sistem klasörleri
+_WKOK = (r"([A-Za-z]:\\?\*?|[A-Za-z]:/\*?|\\|\$env:(SystemDrive|SystemRoot|windir|USERPROFILE|HOMEDRIVE|ProgramFiles|ProgramData)\\?\*?"
+         r"|%(SystemDrive|SystemRoot|windir|USERPROFILE|HOMEDRIVE|ProgramFiles|ProgramData)%\\?\*?|~\\?\*?"
+         r"|[A-Za-z]:[\\/](Windows|Users|Program Files|Program Files \(x86\)|ProgramData|Boot|System Volume Information)[\\/]?\*?)")
+
+
+# Windows'a özel makine koruması (Windows'ta varsayılan olarak eklenir)
+WIN_KALIPLARI = [
+    r"(?i)\b(remove-item|ri|rm|rmdir|rd|del)\b[^|;&\n]*\s-(r|recurse)\b[^|;&\n]*?\s[\"']?" + _WKOK + r"[\"']?(\s|$|;|&|\|)",
+    r"(?i)\b(remove-item|ri|rm|rmdir|rd|del)\b\s+[\"']?" + _WKOK + r"[\"']?\s[^|;&\n]*-(r|recurse)\b",
+    r"(?i)\b(rd|rmdir)\s+(/[sq]\s+)*/s\b[^|;&\n]*?[\"']?" + _WKOK + r"[\"']?(\s|$)",
+    r"(?i)\b(del|erase)\s+([^|;&\n]*\s)?/s\b[^|;&\n]*?[\"']?" + _WKOK + r"[\"']?(\s|$)",
+    r"(?i)\bformat(\.com)?\s+[A-Za-z]:|\bformat-volume\b|\bclear-disk\b|\bremove-partition\b|\binitialize-disk\b|\bdiskpart\b",
+    r"(?i)\bcipher(\.exe)?\s+/w\b|\bvssadmin(\.exe)?\s+delete\b|\bwbadmin(\.exe)?\s+delete\b|\bbcdedit\b",
+    r"(?i)\b(stop-computer|restart-computer)\b|\bshutdown(\.exe)?\s+/[srpfh]\b",
+    r"(?i)\breg(\.exe)?\s+delete\s+\"?HK(LM|EY_LOCAL_MACHINE)|\bremove-item\b[^|;&\n]*HKLM:",
+    r"(?i)\btakeown\b[^|;&\n]*/r\b[^|;&\n]*" + _WKOK,
+    r"(?i)\bicacls\b[^|;&\n]*" + _WKOK + r"[^|;&\n]*/(t|reset)\b",
+]
+
+
 @dataclass
 class Politika:
     otomatik_izin_ust_sinir: Risk = Risk.YAZMA     # bu seviyeye kadar sormadan çalışır
@@ -32,7 +53,7 @@ class Politika:
         r">\s*/dev/(sd|nvme|hd|vd|mmcblk|disk)",
         r"\b(shutdown|reboot|halt|poweroff)\b|\binit\s+[06]\b|\bsystemctl\s+(poweroff|reboot|halt)\b",
         r"\bshred\b[^\n]*\s/dev/",
-    ])
+    ] + (WIN_KALIPLARI if os.name == "nt" else []))
 
 
 def _metinler(x):
