@@ -201,6 +201,11 @@ def degerlendir(girdi):
 
 
 if __name__ == "__main__":
+    for _a in (sys.stdin, sys.stdout, sys.stderr):     # Windows: -I ile PYTHONUTF8 yok sayılır
+        try:
+            _a.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     try:
         g = json.loads(sys.stdin.read())
         cikti = {"planla": planla, "degerlendir": degerlendir}[g.get("kip", "planla")](g)

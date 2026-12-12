@@ -131,9 +131,10 @@ def indir(ad: str, ilerleme=None, iptal: threading.Event | None = None) -> str:
     if ilerleme:
         ilerleme(inen, toplam)
     with open(gecici, "rb") as f:
-        if f.read(4) != b"GGUF":
-            os.remove(gecici)
-            raise ValueError("indirilen dosya GGUF değil")
+        sihir = f.read(4)
+    if sihir != b"GGUF":
+        os.remove(gecici)          # Windows: açık dosya silinemez, önce kapat
+        raise ValueError("indirilen dosya GGUF değil")
     os.replace(gecici, hedef)
     if not os.path.exists(SECIM) or secili() == ad:
         sec(ad)

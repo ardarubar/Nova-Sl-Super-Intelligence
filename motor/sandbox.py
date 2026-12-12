@@ -74,7 +74,9 @@ def calistir(argv: list[str], cwd: str, zaman_asimi: int = 120, bellek_mb: int =
         return SurecSonucu(p.returncode, out[-MAKS_CIKTI:], err[-MAKS_CIKTI:])
     except subprocess.TimeoutExpired:
         try:
-            if WINDOWS:
+            if WINDOWS:     # tüm süreç ağacını öldür (çocuklar dahil)
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=15)
                 p.kill()
             else:
                 os.killpg(p.pid, signal.SIGKILL)

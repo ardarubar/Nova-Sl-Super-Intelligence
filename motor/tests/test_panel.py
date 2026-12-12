@@ -77,7 +77,8 @@ def test_panel_baglan_sec_calistir(tmp_path, monkeypatch):
             assert e.headers["Location"] == "/?baglandi=1"
         assert cag[-1][2]["code"] == "KOD" and cag[-1][2]["code_verifier"]
         assert uyg.router.anahtar() == "sk-or-test"
-        assert oct(os.stat(tmp_path / "anahtar.json").st_mode & 0o777) == "0o600"
+        if os.name != "nt":            # Windows'ta POSIX izinleri yok; dosya kullanıcı profilinde durur
+            assert oct(os.stat(tmp_path / "anahtar.json").st_mode & 0o777) == "0o600"
         # sahte state reddedilir
         try:
             iste(adres + "/geri?code=X&state=sahte", acici=acici)

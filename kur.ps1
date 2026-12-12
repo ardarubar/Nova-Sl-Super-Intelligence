@@ -9,6 +9,7 @@ param([string]$Model = $env:NOVASL_MODEL, [switch]$Cekirdek)
 $ErrorActionPreference = "Continue"   # yerel programların stderr çıktısı kurulumu durdurmasın
 $ProgressPreference = "SilentlyContinue"
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+$env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $Depo   = "https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence"

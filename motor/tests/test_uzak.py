@@ -53,10 +53,16 @@ class _Kanal(BaseHTTPRequestHandler):
 
 def test_tunel_yayin_ve_kesif(tmp_path, monkeypatch):
     # sahte cloudflared: gerçek gibi adresi stderr'e yazar ve açık kalır
-    sahte = tmp_path / "bin" / "cloudflared"
-    sahte.parent.mkdir()
-    sahte.write_text("#!/bin/sh\necho 'INF |  https://deneme-tunel-abc.trycloudflare.com  |' >&2\nexec sleep 30\n")
-    sahte.chmod(sahte.stat().st_mode | stat.S_IEXEC)
+    if os.name == "nt":
+        sahte = tmp_path / "bin" / "cloudflared.cmd"
+        sahte.parent.mkdir()
+        sahte.write_text("@echo off\r\necho INF ^|  https://deneme-tunel-abc.trycloudflare.com  ^| 1>&2\r\n"
+                         "ping -n 30 127.0.0.1 >nul\r\n")
+    else:
+        sahte = tmp_path / "bin" / "cloudflared"
+        sahte.parent.mkdir()
+        sahte.write_text("#!/bin/sh\necho 'INF |  https://deneme-tunel-abc.trycloudflare.com  |' >&2\nexec sleep 30\n")
+        sahte.chmod(sahte.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("PATH", f"{sahte.parent}{os.pathsep}{os.environ['PATH']}")
 
     _Kanal.mesajlar = []

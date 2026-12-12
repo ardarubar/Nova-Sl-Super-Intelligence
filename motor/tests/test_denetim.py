@@ -100,7 +100,11 @@ def test_utf8_olmayan_cikti_ve_eksik_program(tmp_path):
 
 def test_zaman_asimi_cocuklari_da_oldurur(tmp_path):
     t = time.time()
-    r = calistir(["bash", "-c", "sleep 30 & sleep 30; wait"], str(tmp_path), zaman_asimi=1)
+    if os.name == "nt":
+        argv = ["powershell", "-NoProfile", "-Command", "Start-Process ping -ArgumentList '-n','30','127.0.0.1' -NoNewWindow; Start-Sleep 30"]
+    else:
+        argv = ["bash", "-c", "sleep 30 & sleep 30; wait"]
+    r = calistir(argv, str(tmp_path), zaman_asimi=1)
     assert r.zaman_asimi and time.time() - t < 15
 
 
