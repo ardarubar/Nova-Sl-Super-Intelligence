@@ -48,7 +48,14 @@ Kurulum önce modu sorar:
 - **1) Lokal**: Python (yoksa kendisi kurar) → motor → llama motoru → model menüsü. Önerilen **orta** (Qwen3 4B, ~2,5 GB); çok güçlü bilgisayarda **buyuk** (8B).
 - **2) API**: Python → motor. Lokal model kurulmaz; panelde OpenRouter'a bağlanıp ISA'ya ve havarilere model seçersin.
 
-Bitince masaüstüne **Nova Sl** kısayolu gelir. Tek satır istemezsen: yeşil **Code → Download ZIP**, klasörü aç, **kur.bat**'a çift tıkla. Windows "bilinmeyen yayıncı" derse **Ek bilgi → Yine de çalıştır**.
+Bitince masaüstüne ve Başlat menüsüne **Nova Sl** kısayolu gelir; panel tarayıcıda açılır (telefon erişimi kapalı başlar, istersen panelden açarsın). Lokal model kurulamazsa kurulum kendiliğinden API moduna geçer.
+Tek satır istemezsen: yeşil **Code → Download ZIP**, ardından aşağıdaki 2. maddeye bak.
+
+### Windows uyarıları
+1. **Önerilen yol yukarıdaki PowerShell satırıdır**: hiçbir dosya indirmen gerekmez, aşağıdaki uyarılar çoğu zaman hiç çıkmaz.
+2. **ZIP ile kuruyorsan** ve Windows "Bu dosyalar açılamıyor" / "İnternet güvenlik ayarlarınız…" derse: ZIP dosyasına sağ tıkla → **Özellikler** → alttaki **Engellemeyi kaldır** kutusunu işaretle → **Tamam**. Sonra ZIP'e sağ tıkla → **Tümünü ayıkla**, açılan klasörde **kur.bat**'a çift tıkla.
+3. **SmartScreen** "Windows bilgisayarınızı korudu" derse: **Ek bilgi** → **Yine de çalıştır**.
+4. **Antivirüs**: Nova Sl'nin dosyaları GitHub'a her gönderimde Microsoft Defender ile otomatik taranır ve temiz çıkar ([tarama sonuçları](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/actions/workflows/defender.yml)).
 
 ### Linux
 ```bash

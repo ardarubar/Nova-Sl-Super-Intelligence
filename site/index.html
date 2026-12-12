@@ -122,7 +122,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--t)}
 </div></nav>
 
 <header class="hero"><div class="kap">
-  <a class="yeni" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest">Yeni · v0.11.0: Windows + Lokal/API modu</a>
+  <a class="yeni" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence">Yeni · v0.11.1: Windows düzeltmeleri + Lokal/API modu</a>
   <div class="yorunge" aria-hidden="true">
     <div class="halka"></div>
     <div class="don" id="don"></div>
@@ -170,10 +170,17 @@ footer a{text-decoration:none}footer a:hover{color:var(--t)}
     <div class="kart"><h3>Tek satırla kur <span class="etiket">Önerilen</span></h3>
       <p>Başlat menüsünde <b>PowerShell</b> aç, yapıştır, Enter. Mod sorusuna 1 (Lokal) ya da 2 (API) yaz.</p>
       <div class="komut"><code><b>PS&gt;</b> irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex</code><button class="kopyala" data-k="irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex">Kopyala</button></div>
-      <ol class="adimlar"><li>Python yoksa kendisi kurar.</li><li>Lokal seçtiysen model menüsünde <b>orta</b>yı seç.</li><li>Masaüstündeki <b>Nova Sl</b> kısayoluna çift tıkla.</li></ol></div>
+      <ol class="adimlar"><li>Python yoksa kendisi kurar.</li><li>Lokal seçtiysen model menüsünde <b>orta</b>yı seç.</li><li>Masaüstündeki <b>Nova Sl</b> kısayoluna çift tıkla: panel tarayıcıda açılır.</li></ol></div>
     <div class="kart"><h3>ZIP ile kur</h3>
-      <p>Kaynak kodu indir, klasörü aç, <b>kur.bat</b>'a çift tıkla. Windows uyarı verirse <b>Ek bilgi → Yine de çalıştır</b>.</p>
+      <p>Kaynak kodu indir. ZIP'e sağ tıkla → <b>Özellikler</b> → <b>Engellemeyi kaldır</b> → <b>Tamam</b>, sonra <b>Tümünü ayıkla</b> ve <b>kur.bat</b>'a çift tıkla.</p>
       <div class="dugmeler"><a class="dug koyu" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.zip">⬇ Nova-Sl.zip</a></div></div>
+    <div class="kart" id="windows-uyarilari" style="grid-column:1/-1"><h3>Windows uyarıları</h3>
+      <ol class="adimlar">
+        <li><b>Önerilen yol PowerShell satırıdır:</b> hiçbir dosya indirmen gerekmez, aşağıdaki uyarılar çoğu zaman hiç çıkmaz.</li>
+        <li><b>ZIP ile kuruyorsan</b> ve Windows “Bu dosyalar açılamıyor” / “İnternet güvenlik ayarlarınız…” derse: ZIP dosyasına sağ tıkla → <b>Özellikler</b> → <b>Engellemeyi kaldır</b> kutusunu işaretle → <b>Tamam</b>. Sonra <b>Tümünü ayıkla</b>, açılan klasörde <b>kur.bat</b>'a çift tıkla.</li>
+        <li><b>SmartScreen</b> “Windows bilgisayarınızı korudu” derse: <b>Ek bilgi</b> → <b>Yine de çalıştır</b>.</li>
+        <li><b>Antivirüs:</b> Nova.Sl'nin dosyaları GitHub'a her gönderimde Microsoft Defender ile otomatik taranır ve temiz çıkar (<a href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/actions/workflows/defender.yml" target="_blank" rel="noopener">tarama sonuçları</a>).</li>
+      </ol></div>
   </div>
 
   <div class="panel" id="p-linux">

@@ -33,7 +33,7 @@ for i in range(12):
     ax.add_patch(Circle((x, y), 0.37, fc="#1d4ed8", ec=B, lw=1.2, zorder=2))
     ax.text(x, y, f"H{i + 1}", ha="center", va="center", fontsize=9, weight="bold", color=B, zorder=3)
 ax.add_patch(Circle((cx, cy), 0.75, fc="#b45309", ec=B, lw=1.6, zorder=2))
-ax.text(cx, cy + 0.12, "ŞEF", ha="center", va="center", fontsize=13, weight="bold", color=B, zorder=3)
+ax.text(cx, cy + 0.12, "ISA", ha="center", va="center", fontsize=13, weight="bold", color=B, zorder=3)
 ax.text(cx, cy - 0.25, "araştır · böl\nsırala · değerlendir", ha="center", va="center", fontsize=6.5, color="#fde9d0", zorder=3)
 ax.text(8.25, 10.0, "her slota istediğin\nmodel (API) atanır\nhavariler aynı anda çözer", fontsize=8.5, color=A, ha="center")
 
@@ -62,7 +62,7 @@ ax.text(1.5, 2.75, "Linux ✓   sırada: macOS · Windows · Android · iOS", fo
 kutu(4.1, 0.2, 2.8, 0.9, "#334155")
 ax.text(5.5, 0.65, "CİHAZ / KULLANICI", ha="center", va="center", fontsize=10, weight="bold", color=B)
 ax.plot([6.9, 10.85, 10.85], [0.65, 0.65, 11.9], color="#fbbf24", lw=2); ok(10.85, 11.9, 9.8, 11.9, "#fbbf24")
-ax.text(10.95, 6.0, "prompt → ŞEF", rotation=90, fontsize=9, color="#fbbf24", va="center")
+ax.text(10.95, 6.0, "prompt → ISA", rotation=90, fontsize=9, color="#fbbf24", va="center")
 ax.plot([1.2, 0.15, 0.15, 4.1], [12.6, 12.6, 0.5, 0.5], color="#34d399", lw=2); ok(0.15, 0.5, 4.1, 0.5, "#34d399")
-ax.text(0.4, 6.0, "ŞEF → geri bildirim", rotation=90, fontsize=9, color="#34d399", va="center")
+ax.text(0.4, 6.0, "ISA → geri bildirim", rotation=90, fontsize=9, color="#34d399", va="center")
 plt.savefig("superzeka_semasi.png", facecolor=fig.get_facecolor(), bbox_inches="tight")

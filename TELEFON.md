@@ -29,7 +29,11 @@ sabit IP gerekmez. Motor her zaman bilgisayarda çalışır; telefon ona uzaktan
 - **Ayarlar**: çalışma modunu (Lokal / API) ve lokal modeli değiştir, eşleşmeyi kaldır.
 
 ## Güvenlik
-- Telefon erişimi kapalı başlar; sen açınca açılır. **Erişimi kapat** tüneli de kapatır.
+- Telefon erişimi kapalı başlar: masaüstü kısayolu yalnız paneli açar. Sen açınca (panelde **📱 Telefonu bağla** ya da
+  `superzeka panel --telefon`) açılır ve sen **Erişimi kapat** diyene kadar sonraki açılışlarda da açık kalır.
+  **Erişimi kapat** tüneli de kapatır.
+- Windows'ta telefon erişimini ilk açışında **Windows Defender Güvenlik Duvarı** Python için izin sorabilir:
+  **Özel ağlar**'a izin ver ki telefon ev Wi-Fi'ından bağlanabilsin (tünel için gerekmez).
 - QR tek kullanımlık ve 10 dakika geçerli. Her telefon kendi anahtarını alır; anahtar bilgisayarda sadece özet (sha256) olarak durur.
 - Panelde **Bağlı telefonlar** listesinden her telefonu tek tıkla çıkarabilirsin.
 - OpenRouter anahtarı telefona gitmez, bilgisayarda kalır.
