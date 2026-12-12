@@ -1,6 +1,5 @@
 """Telefon uygulaması: QR eşleşme, cihaz anahtarı, ev ağı kapısı güvenliği."""
 import json
-import os
 import threading
 import time
 import urllib.error

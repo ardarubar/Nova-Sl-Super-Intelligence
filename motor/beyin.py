@@ -14,7 +14,7 @@ import json
 import os
 import re
 import time
-from typing import Any, Protocol
+from typing import Protocol
 
 from .core import KAYIT, Baglam
 from .workflow import AkisHatasi, Motor, _sirala
@@ -34,7 +34,12 @@ class GomuluModel:
         self.llm = Llama(model_path=gguf_yolu, n_ctx=baglam, n_threads=is_parcacigi or os.cpu_count(),
                          seed=42, verbose=False)
         from llama_cpp import LlamaRAMCache
-        self.llm.set_cache(LlamaRAMCache(capacity_bytes=2 << 30))   # beyin + motor istemleri ayrı ayrı önbellekte
+        # beyin + motor istemleri ayrı ayrı önbellekte; küçük modelde zayıf bilgisayarı takasa itmesin
+        try:
+            kapasite = min(2 << 30, max(256 << 20, os.path.getsize(gguf_yolu) // 2))
+        except OSError:
+            kapasite = 512 << 20
+        self.llm.set_cache(LlamaRAMCache(capacity_bytes=kapasite))
 
     def isit(self, sistem: str):
         """Sistem istemini bir kez işleyip önbelleğe alır; sonraki istekler bu öneki yeniden kullanır."""
@@ -54,10 +59,22 @@ class GomuluModel:
         return r["choices"][0]["message"]["content"]
 
 
-    def sohbet(self, sistem, kullanici, json_mod=True, max_tokens=3000):
+    def _cevap_siniri(self, sistem: str, kullanici: str, istenen: int | None) -> int:
+        """Cevaba bağlamda kalan kadar yer ver (en çok 8192); 3000'de kesilen büyük dosyalar bozuk JSON oluyordu."""
+        try:
+            istem = len(self.llm.tokenize((sistem + "\n" + kullanici).encode("utf-8"), add_bos=True)) + 64
+            kalan = int(self.llm.n_ctx()) - istem
+        except Exception:
+            return istenen or 3000
+        if kalan < 256:
+            raise RuntimeError(f"istem lokal modelin bağlamını aşıyor ({istem} jeton, bağlam {self.llm.n_ctx()})")
+        return min(istenen or 8192, kalan, 8192)
+
+    def sohbet(self, sistem, kullanici, json_mod=True, max_tokens=None):
         """Serbest JSON/metin (ISA ve havari rolleri için, lokal mod)."""
         kw = {"response_format": {"type": "json_object"}} if json_mod else {}
         with self.kilit:
+            max_tokens = self._cevap_siniri(sistem, kullanici + "\n/no_think", max_tokens)
             r = self.llm.create_chat_completion(
                 messages=[{"role": "system", "content": sistem}, {"role": "user", "content": kullanici + "\n/no_think"}],
                 temperature=0.2, max_tokens=max_tokens, seed=42, **kw)
@@ -146,6 +163,11 @@ def katalog() -> str:
     return "\n".join(satirlar)
 
 
+def _isletim_sistemi() -> str:
+    from .odacik.calisan import sistem_metni
+    return sistem_metni()
+
+
 SISTEM = """Sen SÜPERZEKA motorunun kontrol modelisin. Kullanıcının isteğini aşağıdaki DÜĞÜMLERLE bir iş akışı planına (JSON) çevirirsin.
 KURALLAR:
 1. Sadece listedeki düğümleri ve parantez içindeki parametre adlarını kullan ('?' = isteğe bağlı).
@@ -155,12 +177,13 @@ KURALLAR:
 4. Dosya yolları göreli olsun ('rapor.txt'), asla '/' ile başlamasın.
 5. Hesaplama için python.run kullan ve sonucu print et.
 6. En az adımla bitir. İstek düğümlerle yapılamıyorsa adimlar boş, 'red' alanına nedenini yaz.
+7. İşletim sistemi: {isletim_sistemi}. shell.run komutlarını bu kabuğa göre yaz.
 
 ÖRNEKLER:
 İstek: rapor.txt dosyasına 'merhaba' yaz ve oku
 {"adimlar":[{"id":"s1","dugum":"fs.yaz","params":{"yol":"rapor.txt","icerik":"merhaba"},"bagimli":[]},{"id":"s2","dugum":"fs.oku","params":{"yol":"rapor.txt"},"bagimli":["s1"]}]}
 İstek: diskteki boş alanı göster ve disk.txt'ye kaydet
-{"adimlar":[{"id":"s1","dugum":"shell.run","params":{"komut":"df -h"},"bagimli":[]},{"id":"s2","dugum":"fs.yaz","params":{"yol":"disk.txt","icerik":"{{ s1.stdout }}"},"bagimli":["s1"]}]}
+{"adimlar":[{"id":"s1","dugum":"shell.run","params":{"komut":"{disk_komutu}"},"bagimli":[]},{"id":"s2","dugum":"fs.yaz","params":{"yol":"disk.txt","icerik":"{{ s1.stdout }}"},"bagimli":["s1"]}]}
 İstek: 2 üzeri 20 kaç
 {"adimlar":[{"id":"s1","dugum":"python.run","params":{"kod":"print(2**20)"},"bagimli":[]}]}
 
@@ -182,7 +205,9 @@ class Kontrolcu:
                     self.onbellek = json.load(f)
             except (OSError, ValueError):
                 self.onbellek = {}          # bozuk önbellek açılışı engellemez
-        self._sistem = SISTEM.replace("{katalog}", katalog())
+        self._sistem = SISTEM.replace("{katalog}", katalog()).replace(
+            "{disk_komutu}", "Get-PSDrive C | Format-List" if os.name == "nt" else "df -h").replace(
+            "{isletim_sistemi}", _isletim_sistemi())
         self._sema = plan_semasi()
         if hasattr(model, "isit"):
             model.isit(self._sistem)          # açılışta bir kez: ilk istek de hızlı olur

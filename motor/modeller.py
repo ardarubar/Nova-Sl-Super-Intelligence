@@ -11,9 +11,10 @@ import json
 import os
 import threading
 import time
+import urllib.error
 import urllib.request
 
-KOK = os.path.expanduser(os.environ.get("SUPERZEKA_EV", "~/.superzeka"))
+KOK = os.path.expanduser(os.environ.get("SUPERZEKA_EV", "~/.superzeka"))   # = motor.EV (testler yeniden yükler)
 DIZIN = os.path.join(KOK, "modeller")
 SECIM = os.path.join(KOK, "model.json")
 
@@ -35,9 +36,10 @@ _kilit = threading.Lock()
 
 
 def llama_var() -> bool:
+    """llama_cpp kurulu mu? İçe aktarmadan bakar: bozuk/uyumsuz bir DLL (0xc000001d) paneli çökertmesin."""
     try:
-        import llama_cpp  # noqa: F401
-        return True
+        import importlib.util
+        return importlib.util.find_spec("llama_cpp") is not None
     except Exception:
         return False
 
@@ -112,22 +114,31 @@ def indir(ad: str, ilerleme=None, iptal: threading.Event | None = None) -> str:
     istek = urllib.request.Request(url, headers={"User-Agent": "NovaSl"})
     if basla:
         istek.add_header("Range", f"bytes={basla}-")
-    with urllib.request.urlopen(istek, timeout=60) as c:
-        if basla and c.status != 206:          # sunucu devamı desteklemedi: baştan
-            basla = 0
-        toplam = basla + int(c.headers.get("Content-Length") or 0) or KATALOG[ad][3]
-        inen, son = basla, 0.0
-        with open(gecici, "ab" if basla else "wb") as f:
-            while True:
-                if iptal is not None and iptal.is_set():
-                    raise InterruptedError("indirme durduruldu")
-                parca = c.read(1 << 20)
-                if not parca:
-                    break
-                f.write(parca)
-                inen += len(parca)
-                if ilerleme and time.time() - son > 0.5:
-                    ilerleme(inen, toplam); son = time.time()
+    try:
+        yanit = urllib.request.urlopen(istek, timeout=60)
+    except urllib.error.HTTPError as e:
+        if e.code != 416 or not basla:
+            raise
+        yanit = None             # .part zaten tamamı: aralık sunucuda yok (416), doğrudan denetle
+    if yanit is None:
+        inen = toplam = basla
+    else:
+        with yanit as c:
+            if basla and c.status != 206:          # sunucu devamı desteklemedi: baştan
+                basla = 0
+            toplam = basla + int(c.headers.get("Content-Length") or 0) or KATALOG[ad][3]
+            inen, son = basla, 0.0
+            with open(gecici, "ab" if basla else "wb") as f:
+                while True:
+                    if iptal is not None and iptal.is_set():
+                        raise InterruptedError("indirme durduruldu")
+                    parca = c.read(1 << 20)
+                    if not parca:
+                        break
+                    f.write(parca)
+                    inen += len(parca)
+                    if ilerleme and time.time() - son > 0.5:
+                        ilerleme(inen, toplam); son = time.time()
     if ilerleme:
         ilerleme(inen, toplam)
     with open(gecici, "rb") as f:

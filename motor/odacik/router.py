@@ -13,7 +13,9 @@ import urllib.request
 
 TABAN = "https://openrouter.ai/api/v1"
 ORTAM_ADI = "SUPERZEKA_OPENROUTER"            # işçiye anahtar bu adla geçer
-VARSAYILAN_ANAHTAR_DOSYASI = os.path.join(os.path.expanduser("~"), ".superzeka", "anahtarlar.json")
+from .. import EV
+
+VARSAYILAN_ANAHTAR_DOSYASI = os.path.join(EV, "anahtarlar.json")
 
 
 class OpenRouter:

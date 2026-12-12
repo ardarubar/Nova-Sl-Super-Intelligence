@@ -8,6 +8,11 @@ from ..core import Dugum, Param, Risk, dugum
 from ..sandbox import calistir
 
 
+def _arac(ad: str) -> str:
+    """Windows'ta npm/go vb. .cmd/.exe'dir; CreateProcess PATHEXT uygulamaz, tam yolu bul."""
+    return shutil.which(ad) or ad
+
+
 def _calis(argv, b, t=300):
     r = calistir(argv, b.calisma_dizini, t)
     if r.kod != 0:
@@ -33,7 +38,7 @@ class Git(Dugum):
         for a in map(str, p["arg"]):   # git argümanıyla komut çalıştırmayı engelle
             if re.match(r"^(-c$|-c\S|--config|--upload-pack|--receive-pack|--exec|-u$|--template|ext::)", a) or "ext::" in a:
                 raise PermissionError(f"izinsiz git argümanı: {a}")
-        return _calis(["git", "-C", b.yol(p["dizin"]), p["islem"], *map(str, p["arg"])], b)
+        return _calis([_arac("git"), "-C", b.yol(p["dizin"]), p["islem"], *map(str, p["arg"])], b)
 
 
 @dugum
@@ -57,8 +62,10 @@ class Derle(Dugum):
         }.get(p["dil"])
         if not komut:
             raise ValueError(f"desteklenmeyen dil: {p['dil']}")
-        if komut[0] != sys.executable and not shutil.which(komut[0]):
-            raise RuntimeError(f"{komut[0]} kurulu değil (paket.kur ile kurulabilir)")
+        if komut[0] != sys.executable:
+            if not shutil.which(komut[0]):
+                raise RuntimeError(f"{komut[0]} kurulu değil (paket.kur ile kurulabilir)")
+            komut = [_arac(komut[0]), *komut[1:]]
         return {**_calis(komut, b, 600), "basarili": True}
 
 
@@ -76,6 +83,8 @@ class Test(Dugum):
         if p["arac"] not in komutlar:
             raise ValueError(f"arac şunlardan biri olmalı: {', '.join(komutlar)}")
         komut = komutlar[p["arac"]]
+        if komut[0] != sys.executable:
+            komut = [_arac(komut[0]), *komut[1:]]
         r = calistir(komut, b.yol(p["dizin"]), 900)
         return {"gecti": r.kod == 0, "kod": r.kod, "cikti": (r.stdout + r.stderr)[-5000:]}
 
@@ -90,14 +99,16 @@ class Gorsel(Dugum):
     parametreler = [Param("girdi"), Param("islem"), Param("cikti", "str", False, None), Param("arg", "str", False, "")]
 
     def calistir(self, b, p):
-        im = shutil.which("magick") or shutil.which("convert")
+        # Windows'ta "convert" = C:\Windows\System32\convert.exe (FAT→NTFS disk dönüştürücü!): sadece magick
+        im = shutil.which("magick") or (None if os.name == "nt" else shutil.which("convert"))
         if not im:
             raise RuntimeError("ImageMagick kurulu değil")
         if str(p["arg"]).lstrip().startswith("@"):
             raise PermissionError("'@' ile dosya okutma engellendi")
         g = b.yol(p["girdi"])
         if p["islem"] == "bilgi":
-            out = _calis(([im, "identify"] if im.endswith("magick") else ["identify"]) + [g], b)["stdout"].split()
+            magick = os.path.splitext(os.path.basename(im))[0].lower() == "magick"
+            out = _calis(([im, "identify"] if magick else [_arac("identify")]) + [g], b)["stdout"].split()
             return {"bicim": out[1], "boyut": out[2]}
         c = b.yol(p["cikti"] or p["girdi"])
         a = p["arg"]

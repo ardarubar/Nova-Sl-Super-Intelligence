@@ -170,7 +170,7 @@ async function yenile(){
   $("kadrobolum").style.display = durum.mod==="api" ? "" : "none";
   $("kadro").innerHTML = durum.kadro.map(s => `
     <div class="slot ${s.slot==='sef'?'sef':''}" onclick="ac('${s.slot}')">
-      <div class="ust"><span class="etiket">${s.slot==='sef'?'ŞEF':s.slot.toUpperCase()}</span></div>
+      <div class="ust"><span class="etiket">${s.slot==='sef'?'ISA':s.slot.toUpperCase()}</span></div>
       <div class="rol">${kacis(s.rol)}</div>
       <div class="mdl">${s.model ? kacis(s.model) : '<span class="bos">model seçilmedi</span>'}</div>
     </div>`).join("");
@@ -237,7 +237,7 @@ async function izle(){
   $("basla").disabled = false;
   const s = d.sonuc || {};
   const mesaj = s.kullaniciya || s.uyari || (d.durum==="hata" ? "İş tamamlanamadı, yukarıdaki kayda bak." : "");
-  if(mesaj){ $("sefcevap").style.display="block"; $("sefcevap").textContent = "ŞEF: " + mesaj; }
+  if(mesaj){ $("sefcevap").style.display="block"; $("sefcevap").textContent = "ISA: " + mesaj; }
   $("dosyalar").innerHTML = (s.dosyalar||[]).map(y=>`<a target="_blank" href="/api/dosya?is=${isId}&yol=${encodeURIComponent(y)}">📄 ${kacis(y)}</a>`).join("");
 }
 async function onay(karar){ $("onaykutu").style.display="none"; await api(`/api/is/${isId}/onay`,"POST",{karar}); }
@@ -272,7 +272,7 @@ const gb = b => b >= 1e9 ? (b/1e9).toFixed(1)+" GB" : Math.round(b/1e6)+" MB";
 async function yerelYukle(){
   clearTimeout(yerelZ);
   const d = await api("/api/yerel");
-  const bas = d.llama ? "" : `<div class="ipucu" style="color:#f5c451;grid-column:1/-1">llama motoru kurulu değil: kurulumu yeniden çalıştır (bash kur.sh).</div>`;
+  const bas = d.llama ? "" : `<div class="ipucu" style="color:#f5c451;grid-column:1/-1">llama motoru kurulu değil: kurulumu yeniden çalıştır (${kacis(d.kurulum || "bash kur.sh")}).</div>`;
   $("yerel").innerHTML = bas + d.modeller.map(m => {
     let b;
     if(m.indiriliyor) b = `<div class="ipucu">İniyor %${Math.floor(m.inen*100/Math.max(m.toplam,1))} · ${gb(m.inen)} / ${gb(m.toplam)}</div>`;

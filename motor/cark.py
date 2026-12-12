@@ -42,7 +42,7 @@ def odaciga_danis(kip: str, yuk: dict, kadro: Kadro, zaman_asimi: int = 3600, ro
             ortam[ORTAM_ADI] = anahtar
     girdi = json.dumps({"kip": kip, **yuk, **kadro.paket(), "zaman_asimi": 180}, ensure_ascii=False)
     try:
-        with tempfile.TemporaryDirectory(prefix="odacik_") as bos:
+        with tempfile.TemporaryDirectory(prefix="odacik_", ignore_cleanup_errors=True) as bos:
             p = subprocess.Popen([sys.executable, "-I", "-S", "-X", "utf8", ISCI], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                  stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
                                  cwd=bos, env=ortam, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -92,6 +92,10 @@ def yol_duzelt(yol: str, harita: list[str]) -> str | None:
         y = y[2:]
     if not y or y.startswith(("/", "~")) or re.match(r"^[A-Za-z]:", y) or ".." in y.split("/"):
         return None
+    for parca in y.split("/"):      # Windows'ta geçersiz adlar (con.js, a:b → NTFS akışı, sondaki nokta/boşluk)
+        if parca and (re.search(r'[<>:"|?*\x00-\x1f]', parca) or parca[-1] in ". " and parca not in (".",)
+                      or re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", parca)):
+            return None
     if y in harita:
         return y
     sonu = [h for h in harita if y.endswith("/" + h)]           # "oyunum/js/oyun.js" → "js/oyun.js"
@@ -191,7 +195,7 @@ class Cark:
                 return "Lokal mod seçili ama lokal model yok: Ayarlar → Lokal AI modeli'nden indir (terminal: superzeka model)"
             return None
         if not self.kadro.hazir_mi():
-            return "API modu seçili ama ISA'ya (şef) model atanmamış: OpenRouter'a bağlan ve ISA'ya model seç"
+            return "API modu seçili ama ISA'ya model atanmamış: OpenRouter'a bağlan ve ISA'ya model seç"
         return None
 
     # ------------------------------------------------------------ bir çıktıyı motorla uygula
@@ -301,7 +305,8 @@ class Cark:
             return self._bitir(sonuc, t0)
         from .beyin import katalog
         sinir = 9000 if self.mod == "yerel" else 40000
-        ortak = {"gorev": istek, "katalog": katalog(), "durum_sinir": sinir,
+        from .odacik.calisan import sistem_metni
+        ortak = {"gorev": istek, "katalog": katalog(), "durum_sinir": sinir, "sistem": sistem_metni(),
                  "azami_gorev": 6 if self.mod == "yerel" else 12}
 
         # 1) ISA: tek proje haritası + görevler

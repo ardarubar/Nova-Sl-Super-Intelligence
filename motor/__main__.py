@@ -6,7 +6,7 @@
   python -m motor sor "istek" --model q.gguf       # gömülü model planlar, motor yapar
   python -m motor sor "istek" --uzak http://127.0.0.1:8000/v1 --model-adi qwen4-35b-a3b
   python -m motor yap "istek" --model q.gguf       # ÇARK: odacığa danışır, sonra motoru yönetir
-  python -m motor odacik liste                     # 1 Şef + 12 Havari kadrosu
+  python -m motor odacik liste                     # ISA + 12 havari kadrosu
   python -m motor odacik ata h2 --url https://api.openai.com/v1 --model-id gpt-x --anahtar-env OPENAI_API_KEY
   python -m motor odacik bosalt h2
 """
@@ -17,7 +17,7 @@ import json
 import os
 import time
 import sys
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler
 
 from .core import KAYIT, Baglam, eklentileri_yukle, yerlesik_dugumleri_yukle
 from .gate import Kapi, Politika
@@ -145,13 +145,14 @@ def sunucu(port: int, calisma: str, gunluk: str, kontrolcu=None, kadro=None, haf
     import threading
     kilit = threading.Lock()
     print(f"Motor sunucusu: http://127.0.0.1:{port}  ({len(KAYIT)} düğüm)")
-    ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
+    from .arayuz.sunucu import Sunucu
+    Sunucu(("127.0.0.1", port), H).serve_forever()
 
 
 def model_komutu(a) -> int:
     from . import modeller as M
     if not M.llama_var():
-        print("! llama motoru (llama-cpp-python) kurulu değil. Kurulumu yeniden çalıştır: " + ("kur.bat" if os.name == "nt" else "bash kur.sh"))
+        print("! llama motoru (llama-cpp-python) kurulu değil. Kurulumu yeniden çalıştır: " + _kurulum_komutu())
     if a.eylem == "liste":
         d = M.durum()
         print(f"llama motoru: {'✓ kurulu' if d['llama'] else '✗ yok'}   klasör: {d['dizin']}")
@@ -212,12 +213,23 @@ def _konsol_utf8():
             pass
 
 
+def _kurulum_komutu() -> str:
+    if os.name == "nt":
+        return "PowerShell: irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex"
+    return "bash kur.sh"
+
+
 def main(argv=None):
+    # Alt süreçler (python.run, shell.run'daki python) Windows'ta cp1254 yerine UTF-8 kullansın
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
     _konsol_utf8()
     argv = sys.argv[1:] if argv is None else argv
-    if not argv or (argv[0].startswith("-") and argv[0] not in ("-h", "--help")):
+    if not argv or (argv[0].startswith("-") and argv[0] not in ("-h", "--help", "--version", "-V")):
         argv = ["panel", *argv]          # çift tıkla / ./superzeka → panel açılır
-    ap = argparse.ArgumentParser(prog="superzeka", description="SÜPERZEKA")
+    from . import __version__
+    ap = argparse.ArgumentParser(prog="superzeka", description="Nova Sl: ISA + 12 havari")
+    ap.add_argument("--version", "-V", action="version", version=f"superzeka (Nova Sl) {__version__}")
     alt = ap.add_subparsers(dest="komut", required=True)
     pn = alt.add_parser("panel", help="tarayıcıda kolay arayüz (OpenRouter bağla, model seç, iste)")
     pn.add_argument("--port", type=int, default=8765)
@@ -299,7 +311,7 @@ def main(argv=None):
                 print(f"{d['slot']:<4} {(d['model'] or '— boş —'):<28} {anahtar:<14} {d['rol']}")
             return 0
         if not a.slot:
-            print("slot gerekli: sef, h1..h12"); return 2
+            print("slot gerekli: isa (sef), h1..h12"); return 2
         if a.eylem == "bosalt":
             kadro.bosalt(a.slot); print(f"{a.slot} boşaltıldı"); return 0
         d = kadro.ata(a.slot, taban_url=a.url, model=a.slot_model, anahtar_env=a.anahtar_env, rol=a.rol, paralel=a.paralel, zaman_asimi=a.zaman_asimi)
@@ -321,7 +333,16 @@ def main(argv=None):
         uyg = Uygulama(kontrolcu_yap, kadro, OpenRouter(), os.path.join(a.calisma, "isler"),
                        Hafiza(os.path.join(a.calisma, "hafiza.db")), motor_yap=lambda: motor_olustur(set(), gunluk))
         uyg.telefon.port = uyg.telefon.ayar().get("port", a.telefon_port) if not a.telefon else a.telefon_port
-        srv = calistir(uyg, a.port, not a.tarayici_acma)
+        try:
+            srv = calistir(uyg, a.port, not a.tarayici_acma)
+        except OSError:
+            # port dolu: büyük ihtimalle Nova Sl zaten açık (kısayola iki kez tıklandı)
+            print(f"Nova Sl zaten açık: http://localhost:{a.port}/", flush=True)
+            if not a.tarayici_acma:
+                return 1
+            import webbrowser
+            webbrowser.open(f"http://localhost:{a.port}/")
+            return 0
         if a.telefon:
             from .arayuz.telefon import qr_terminal
             if a.sadece_ev or a.her_yerden:

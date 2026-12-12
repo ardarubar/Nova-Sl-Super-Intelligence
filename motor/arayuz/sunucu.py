@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import platform
+import socket
 import threading
 import time
 import uuid
@@ -14,7 +16,7 @@ from urllib.parse import parse_qs, urlparse
 
 from ..odacik.ayar import SLOTLAR, Kadro
 from ..odacik.router import OpenRouter
-from .telefon import Telefon, ev_agi_adresleri, qr_svg, qr_terminal
+from .telefon import Telefon, ev_agi_adresleri, qr_svg
 from .uzak import Uzak
 
 # Testlerde ve kapalı ağlarda tüneli kapatmak için: SUPERZEKA_UZAK=0
@@ -24,6 +26,23 @@ BURASI = os.path.dirname(os.path.abspath(__file__))
 PANEL = os.path.join(BURASI, "panel.html")
 MOBIL = os.path.join(BURASI, "mobil")
 MOBIL_ACIK = {"/m/", "/m/index.html", "/manifest.webmanifest", "/sw.js", "/ikon-192.png", "/ikon-512.png", "/ikon.svg"}
+
+
+class Sunucu(ThreadingHTTPServer):
+    """Windows'ta SO_REUSEADDR ikinci bir sürecin aynı portu almasına izin verir (iki panel, rastgele cevap).
+    Orada kapalı ve SO_EXCLUSIVEADDRUSE açık: ikinci açılış OSError alır."""
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            try:
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except OSError:
+                pass
+        super().server_bind()
+
+
+KURULUM_KOMUTU = ("PowerShell: irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex" if os.name == "nt" else "bash kur.sh")
 
 
 def _yerel_secili():
@@ -147,7 +166,7 @@ class Uygulama:
         if t.sunucu is None:
             if port is not None:
                 t.port = port
-            t.sunucu = ThreadingHTTPServer(("0.0.0.0", t.port), _isleyici(self, t.port, ag=True))
+            t.sunucu = Sunucu(("0.0.0.0", t.port), _isleyici(self, t.port, ag=True))
             t.port = t.sunucu.server_port
             threading.Thread(target=t.sunucu.serve_forever, daemon=True).start()
             t.ayar_yaz(acik=True, port=t.port)
@@ -251,7 +270,7 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                         self.send_header("Content-Length", str(len(ham))); self.end_headers(); return self.wfile.write(ham)
                     return self._json(200, uyg.telefon_durum())
                 if u.path == "/api/ben":
-                    return self._json(200, {"bilgisayar": os.uname().nodename if hasattr(os, "uname") else "bilgisayar",
+                    return self._json(200, {"bilgisayar": platform.node() or "bilgisayar",
                                             "ag": ag})
                 if u.path == "/api/openrouter/baslat":
                     return self._json(200, uyg.router.basliksiz_baglanti())
@@ -274,7 +293,8 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                                             "yerel_model": _yerel_secili(), "mod": uyg.mod()})
                 if u.path == "/api/yerel":
                     from .. import modeller
-                    return self._json(200, {**modeller.durum(), "yuklu": uyg._kontrolcu is not None})
+                    return self._json(200, {**modeller.durum(), "yuklu": uyg._kontrolcu is not None,
+                                            "windows": os.name == "nt", "kurulum": KURULUM_KOMUTU})
                 if u.path == "/api/modeller":
                     liste = uyg.router.modeller(q.get("ara", ""), q.get("ucretsiz") == "1")
                     return self._json(200, {"toplam": len(liste), "modeller": liste if q.get("hepsi") else liste[:80]})
@@ -389,7 +409,7 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
 
 
 def calistir(uyg: Uygulama, port: int = 8765, tarayici_ac: bool = True, adres: str = "127.0.0.1"):
-    srv = ThreadingHTTPServer((adres, port), _isleyici(uyg, port, ag=False))
+    srv = Sunucu((adres, port), _isleyici(uyg, port, ag=False))
     url = f"http://localhost:{srv.server_port}/"
     print(f"Nova Sl paneli: {url}   (kapatmak için Ctrl+C)", flush=True)
     if uyg.telefon.ayar().get("acik"):          # telefon erişimi daha önce açıldıysa yine aç

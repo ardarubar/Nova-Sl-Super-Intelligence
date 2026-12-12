@@ -237,7 +237,7 @@ function baglantiKoptu(){   // tünel adresi değişmiş olabilir: uygulama imza
 let oturum = JSON.parse(localStorage.getItem("sz_oturum") || "[]");   // bu sohbetteki işler
 let durum = {bagli:false, kadro:[]}, aktifSlot = null, araZ = null, orDurum = null, kurulumOlayi = null, calisanIs = null;
 const izlenen = {};
-const ETIKET = s => s==="sef" ? "ŞEF" : s.toUpperCase();
+const ETIKET = s => s==="sef" ? "ISA" : s.toUpperCase();
 
 let hataZ; function hata(m){ const h=$("hata"); h.textContent=m||""; h.style.display=m?"block":"none"; clearTimeout(hataZ); if(m) hataZ=setTimeout(()=>hata(""),6000); }
 
@@ -323,7 +323,7 @@ async function yerelYukle(){
   clearTimeout(yerelZ);
   let d; try{ d = await api("/api/yerel"); }catch(e){ $("yerelkart").innerHTML = `<p class="aciklama">${kacis(e.message)}</p>`; return; }
   const ust = d.llama ? `<p class="aciklama">llama motoru kurulu ✓ ${d.aktif ? "· seçili: <b>"+kacis(d.aktif)+"</b>" : "· henüz model yok, birini indir"}</p>`
-                      : `<p class="aciklama" style="color:var(--sari)">llama motoru kurulu değil. Bilgisayarda kurulumu yeniden çalıştır.</p>`;
+                      : `<p class="aciklama" style="color:var(--sari)">llama motoru kurulu değil. Bilgisayarda kurulumu yeniden çalıştır${d.kurulum ? ": "+kacis(d.kurulum) : ""}.</p>`;
   $("yerelkart").innerHTML = ust + `<div class="kart">` + d.modeller.map(m => {
     let sag;
     if(m.indiriliyor) sag = `<span class="k">%${Math.floor(m.inen*100/Math.max(m.toplam,1))}</span>`;

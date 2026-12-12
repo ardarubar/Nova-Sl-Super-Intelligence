@@ -1,4 +1,4 @@
-"""Odacık işçisi: ISA (şef) + 12 havari. SADECE standart kütüphane, motora bağımlılığı yoktur.
+"""Odacık işçisi: ISA + 12 havari. SADECE standart kütüphane, motora bağımlılığı yoktur.
 
 İki çalışma şekli:
   API modu  : ayrı, izole süreçte (python -I) çalışır; stdin JSON → stdout JSON; modeller API'den.
@@ -15,6 +15,7 @@ Kipler:
 """
 import json
 import os
+import platform
 import re
 import sys
 import time
@@ -24,6 +25,13 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 
 _KILITLER, _KK = {}, threading.Lock()
+
+
+def sistem_metni() -> str:
+    """ISA ve havariler komut yazarken işletim sistemini ve kabuğu bilsin."""
+    if os.name == "nt":
+        return f"Windows {platform.release()} · kabuk: Windows PowerShell 5.1 ('&&' YOK, komutları ';' ile ayır; df/ls -la/grep yerine Get-PSDrive, Get-ChildItem, Select-String)"
+    return f"{platform.system()} · kabuk: bash"
 
 
 def _sinir(slot):
@@ -102,7 +110,7 @@ def json_iste(slot, sistem, kullanici, zaman, gerekli, cagir=None):
             d = json_ayikla(cagir(slot, sistem, kullanici, zaman, json_mod))
             if isinstance(d, dict) and any(k in d and d[k] not in (None, "", []) for k in gerekli):
                 return d
-        except ValueError:
+        except json.JSONDecodeError:      # bozuk/eksik JSON: bir kez daha dene. Diğer hatalar (bağlam aşıldı vb.) yukarı çıkar
             pass
         kullanici += "\nBoş JSON verme. Şu alanları doldur: " + ", ".join(gerekli)
     return {}
@@ -163,6 +171,7 @@ def plan_metni(plan):
 # --------------------------------------------------------------------------- istemler
 ISA_PLANLA = """Sen ISA'sın: Nova Sl'nin şefi ve beyni. Kullanıcının istediği projeyi TEK, BÜTÜN bir ürün olarak
 tasarlarsın. Havariler ayrı ayrı çalışır ama hepsi AYNI klasöre, SENİN çizdiğin haritaya göre yazar.
+İŞLETİM SİSTEMİ: {sistem}
 Görevin:
 1. İsteği uzman gözüyle incele.
 2. Projenin TAM dosya haritasını çıkar: tek kök klasör, her dosyanın göreli yolu ve amacı.
@@ -182,6 +191,7 @@ Sadece JSON:
  "gorevler":[{{"sira":1,"havari":"h1","baslik":"...","tarif":"ne yapılacak","dosyalar":["göreli/yol"],"bagimli":[]}}]}}"""
 
 HAVARI = """Sen Nova Sl'de bir havarisin. Rolün: {rol}.
+İŞLETİM SİSTEMİ: {sistem}
 ISA projeyi tek bir bütün olarak planladı. Sen kendi görevini yaparsın ama ÜRÜN TEK PARÇA:
 - Dosyaları SADECE haritadaki yollara yaz (yeni dosya gerekirse aynı kök klasörde, mantıklı yere).
 - Ortak sözleşmelere uy: aynı isimler, aynı yollar, aynı renk/boyut.
@@ -197,7 +207,8 @@ Sadece JSON:
  "adimlar":[{{"id":"s1","dugum":"shell.run","params":{{"komut":"..."}},"bagimli":[]}}]}}"""
 
 ISA_BIRLESTIR = """Sen ISA'sın. Havariler görevlerini aynı proje klasörüne yaptı. Şimdi projeyi kullanıcının istediği
-TEK, ÇALIŞAN bütün haline getireceksin:
+TEK, ÇALIŞAN bütün haline getireceksin.
+İŞLETİM SİSTEMİ: {sistem}
 - Dosyaların birbirine bağlandığını denetle: kod görselleri/sesleri/verileri doğru yoldan kullanıyor mu,
   isimler tutuyor mu, giriş dosyası her şeyi yüklüyor mu, eksik dosya var mı.
 - Kopuk, eksik ya da hatalı olanı DÜZELT: düzelttiğin dosyanın TAM yeni içeriğini 'dosyalar'a yaz.
@@ -221,7 +232,8 @@ def planla(girdi, cagir=None):
     istek, sef, zaman = girdi["gorev"], girdi["sef"], girdi.get("zaman_asimi", 180)
     havariler = {h["slot"]: h for h in girdi.get("havariler", []) if h.get("model")} or {"sef": sef}
     azami = max(1, min(12, int(girdi.get("azami_gorev") or 12)))
-    p = json_iste(sef, ISA_PLANLA.format(kadro=_kadro_metni(havariler), azami=azami), "İSTEK: " + istek,
+    p = json_iste(sef, ISA_PLANLA.format(kadro=_kadro_metni(havariler), azami=azami,
+                                        sistem=girdi.get("sistem") or sistem_metni()), "İSTEK: " + istek,
                   zaman, ["gorevler"], cagir)
     gorevler = []
     for g in (p.get("gorevler") or [])[:azami] if isinstance(p.get("gorevler"), list) else []:
@@ -274,7 +286,8 @@ def dalga(girdi, cagir=None):
     def havari_isi(g):
         h, t = havariler.get(g["havari"]) or girdi["sef"], time.time()
         try:
-            d = json_iste(h, HAVARI.format(rol=h.get("rol", "genel"), katalog=girdi.get("katalog", "")),
+            d = json_iste(h, HAVARI.format(rol=h.get("rol", "genel"), katalog=girdi.get("katalog", ""),
+                                        sistem=girdi.get("sistem") or sistem_metni()),
                           f"{ortak}\n\nSENİN GÖREVİN ({g['sira']}. görev): {g['baslik']}\n{g['tarif']}\n"
                           f"Yazacağın dosyalar: {', '.join(g.get('dosyalar') or []) or 'haritaya göre'}",
                           zaman, ["dosyalar", "adimlar", "motor_istegi", "cozum"], cagir)
@@ -296,7 +309,8 @@ def dalga(girdi, cagir=None):
 def birlestir(girdi, cagir=None):
     t0 = time.time()
     plan = girdi.get("plan") or {}
-    d = json_iste(girdi["sef"], ISA_BIRLESTIR.format(katalog=girdi.get("katalog", "")),
+    d = json_iste(girdi["sef"], ISA_BIRLESTIR.format(katalog=girdi.get("katalog", ""),
+                                              sistem=girdi.get("sistem") or sistem_metni()),
                   f"İSTEK: {girdi['gorev']}\n\n{plan_metni(plan) if plan else ''}\n\n"
                   f"ÇARK RAPORU (her görevin sonucu):\n{json.dumps(girdi.get('rapor', []), ensure_ascii=False)[:8000]}\n\n"
                   f"PROJENİN ŞU ANKİ HALİ:\n{durum_metni(girdi.get('durum'), int(girdi.get('durum_sinir') or 60000))}",

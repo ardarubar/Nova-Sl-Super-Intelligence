@@ -50,7 +50,8 @@ class Yaz(Dugum):
             with open(yol, "ab" if p["ekle"] else "wb") as f:
                 f.write(icerik)
         else:
-            with open(yol, "a" if p["ekle"] else "w", encoding="utf-8") as f:
+            # newline="": Windows'ta \n → \r\n çevrilmesin (.sh, Makefile bozulmasın; özetler her OS'ta aynı)
+            with open(yol, "a" if p["ekle"] else "w", encoding="utf-8", newline="") as f:
                 f.write("" if icerik is None else str(icerik))
         return {"yol": p["yol"], "bayt": os.path.getsize(yol)}
 

@@ -14,7 +14,9 @@ import socket
 import threading
 import time
 
-VARSAYILAN_DOSYA = os.path.join(os.path.expanduser("~"), ".superzeka", "cihazlar.json")
+from .. import EV
+
+VARSAYILAN_DOSYA = os.path.join(EV, "cihazlar.json")
 ESLESME_SURESI = 600          # QR kodu 10 dakika geçerli
 
 

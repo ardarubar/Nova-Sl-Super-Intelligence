@@ -3,7 +3,12 @@ Anahtarın kendisi dosyaya yazılmaz, sadece hangi ortam değişkeninde olduğu 
 import json
 import os
 
-SLOTLAR = ["sef"] + [f"h{i}" for i in range(1, 13)]
+SLOTLAR = ["sef"] + [f"h{i}" for i in range(1, 13)]     # "sef" = ISA'nın iç slot adı
+
+
+def _slot(slot: str) -> str:
+    """Kullanıcı ISA'yı "isa" diye de yazabilir; iç slot adı "sef"."""
+    return "sef" if str(slot).strip().lower() == "isa" else slot
 VARSAYILAN_ROLLER = {
     "sef": "ISA (beyin): proje haritasını çizer, ≤12 göreve böler, sıralar, sonunda hepsini birleştirir",
     "h1": "Mimar: yapıyı ve planı kurar", "h2": "Kodcu: kodu yazar",
@@ -14,7 +19,9 @@ VARSAYILAN_ROLLER = {
     "h12": "Eleştirmen: sonucu sorgular, eksikleri söyler",
 }
 ALANLAR = {"taban_url", "model", "anahtar_env", "rol", "sicaklik", "json_destegi", "ad", "paralel", "zaman_asimi", "kaynak"}
-VARSAYILAN_YOL = os.path.join(os.path.expanduser("~"), ".superzeka", "odacik.json")
+from .. import EV
+
+VARSAYILAN_YOL = os.path.join(EV, "odacik.json")
 
 
 class Kadro:
@@ -38,6 +45,7 @@ class Kadro:
         self.kaydet()
 
     def ata(self, slot: str, **alanlar) -> dict:
+        slot = _slot(slot)
         if slot not in self.slotlar:
             raise KeyError(f"slot yok: {slot} (geçerli: {', '.join(SLOTLAR)})")
         bilinmeyen = set(alanlar) - ALANLAR
@@ -51,6 +59,7 @@ class Kadro:
 
     def ata_router(self, slot: str, model_id: str, json_destegi: bool = True) -> dict:
         """OpenRouter modeli: sadece model seçilir, adres ve anahtar otomatik."""
+        slot = _slot(slot)
         from .router import ORTAM_ADI, TABAN
         if slot not in self.slotlar:
             raise KeyError(f"slot yok: {slot}")
@@ -63,6 +72,7 @@ class Kadro:
         return d
 
     def bosalt(self, slot: str):
+        slot = _slot(slot)
         self.slotlar[slot] = {"slot": slot, "rol": self.slotlar[slot].get("rol", VARSAYILAN_ROLLER[slot])}
         self.kaydet()
 

@@ -27,7 +27,9 @@ import time
 import urllib.request
 
 BULUSMA = os.environ.get("SUPERZEKA_BULUSMA", "https://ntfy.sh").rstrip("/")
-IKILI_DIZIN = os.path.join(os.path.expanduser("~"), ".superzeka", "bin")
+from .. import EV
+
+IKILI_DIZIN = os.path.join(EV, "bin")
 INDIRME = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-{}"
 WINDOWS = os.name == "nt"
 ADRES_DESENI = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")

@@ -1,8 +1,6 @@
 """Denetim testleri (v0.7): kenar durumlar, güvenlik açıkları, kararlılık."""
-import io
 import json
 import os
-import subprocess
 import sys
 import threading
 import time
@@ -18,7 +16,7 @@ from conftest import TekIsModeli
 from motor.__main__ import hazirla
 from motor.beyin import Kontrolcu
 from motor.cark import Cark, odaciga_danis
-from motor.core import Baglam, KAYIT, Risk
+from motor.core import Baglam, Risk
 from motor.gate import Kapi, Politika
 from motor.odacik.ayar import Kadro
 from motor.sandbox import calistir

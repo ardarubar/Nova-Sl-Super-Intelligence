@@ -14,7 +14,7 @@ ACIKLAMA = {"yerel": "Lokal: bilgisayardaki model hem ISA hem 12 havari (güçl�
 
 
 def _yol() -> str:
-    return os.path.join(os.path.expanduser("~"), ".superzeka", "mod.json")
+    return os.path.join(os.path.expanduser(os.environ.get("SUPERZEKA_EV", "~/.superzeka")), "mod.json")
 
 
 def secili() -> str | None:

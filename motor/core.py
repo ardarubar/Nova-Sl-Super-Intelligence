@@ -6,7 +6,6 @@ OpenClaw gibi: plugins/ klasörüne atılan her .py dosyası otomatik yüklenir.
 from __future__ import annotations
 
 import importlib.util
-import json
 import os
 import pkgutil
 import time
@@ -14,7 +13,7 @@ import traceback
 import uuid
 from dataclasses import dataclass, field, asdict
 from enum import IntEnum
-from typing import Any, Callable
+from typing import Any
 
 
 class Risk(IntEnum):

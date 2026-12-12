@@ -7,7 +7,6 @@ import re
 import shutil
 import signal
 import subprocess
-import sys
 from dataclasses import dataclass
 
 MAKS_CIKTI = 200_000
@@ -28,6 +27,9 @@ class SurecSonucu:
 def temiz_ortam(ek: dict | None = None) -> dict:
     env = {k: v for k, v in os.environ.items() if k in GIZLI_IZINLI or not GIZLI.search(k)}
     env.pop("SUPERZEKA_OPENROUTER", None)
+    # Windows: çocuk Python süreçleri cp1254 yerine UTF-8 yazsın/okusun (Türkçe çıktı bozulmasın)
+    env.setdefault("PYTHONUTF8", "1")
+    env.setdefault("PYTHONIOENCODING", "utf-8")
     env.update(ek or {})
     return env
 
