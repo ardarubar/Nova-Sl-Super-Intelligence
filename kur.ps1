@@ -1,12 +1,12 @@
-﻿# Nova Sl kurulumu (Windows 10 / 11)
+# Nova Sl kurulumu (Windows 10 / 11)
 #
-# Tek satır (PowerShell'e yapıştır):
+# Tek satir (PowerShell'e yapistir):
 #   irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
-# İndirdiğin klasörden: kur.bat dosyasına çift tıkla
-# Seçenekler:  -Mod yerel|api   -Model mini|kucuk|orta|buyuk|yok    -Cekirdek  (llama motoru olmadan)
-#   yerel (Lokal): bilgisayardaki model hem ISA (beyin) hem 12 havari (çark) — güçlü bilgisayar
-#   api          : ISA ve 12 havari internetteki modeller, lokal model kurulmaz — zayıf bilgisayar
-# Not: param() bloğu yok; "irm | iex" ile çalışınca dosya başındaki BOM param()'ı bozuyordu.
+# Indirdigin klasorden: kur.bat dosyasina cift tikla
+# Secenekler:  -Mod yerel|api   -Model mini|kucuk|orta|buyuk|yok    -Cekirdek  (llama motoru olmadan)
+#   yerel (Lokal): bilgisayardaki model hem ISA (beyin) hem 12 havari (cark) - guclu bilgisayar
+#   api          : ISA ve 12 havari internetteki modeller, lokal model kurulmaz - zayif bilgisayar
+# Not: param() blogu yok; "irm | iex" ile calisinca dosya basindaki BOM param()'i bozuyordu.
 $Mod = $env:NOVASL_MOD; $Model = $env:NOVASL_MODEL; $Cekirdek = [bool]$env:NOVASL_CEKIRDEK
 for ($i = 0; $i -lt $args.Count; $i++) {
     switch -regex ("$($args[$i])") {
@@ -19,7 +19,7 @@ for ($i = 0; $i -lt $args.Count; $i++) {
 }
 $Mod = "$Mod".Trim().ToLower(); $Model = "$Model".Trim().ToLower()
 
-$ErrorActionPreference = "Continue"   # yerel programların stderr çıktısı kurulumu durdurmasın
+$ErrorActionPreference = "Continue"   # yerel programlarin stderr ciktisi kurulumu durdurmasin
 $ProgressPreference = "SilentlyContinue"
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 $env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"
@@ -31,24 +31,24 @@ $Venv   = Join-Path $Ev "venv"
 $VPy    = Join-Path $Venv "Scripts\python.exe"
 $Bin    = Join-Path $Ev "bin"
 
-function Adim($m) { Write-Host "▸ $m" -ForegroundColor Cyan }
-function Tamam($m) { Write-Host "  ✓ $m" -ForegroundColor Green }
+function Adim($m) { Write-Host "> $m" -ForegroundColor Cyan }
+function Tamam($m) { Write-Host "  + $m" -ForegroundColor Green }
 function Uyari($m) { Write-Host "  ! $m" -ForegroundColor Yellow }
-function Dur($m) { Write-Host "  ✗ $m" -ForegroundColor Red; Read-Host "Kapatmak için Enter"; exit 1 }
+function Dur($m) { Write-Host "  x $m" -ForegroundColor Red; Read-Host "Kapatmak icin Enter"; exit 1 }
 
 # ---------------------------------------------------------------- 0) kaynak
 $Kaynak = $null
 if ($PSScriptRoot -and (Test-Path (Join-Path $PSScriptRoot "pyproject.toml"))) { $Kaynak = $PSScriptRoot }
 if (-not $Kaynak) {
-    Adim "Nova Sl indiriliyor (GitHub)…"
+    Adim "Nova Sl indiriliyor (GitHub)..."
     $Hedef = Join-Path $env:USERPROFILE "Nova-Sl"
     $Zip = Join-Path $env:TEMP "nova-sl.zip"
     try { Invoke-WebRequest "$Depo/archive/refs/heads/main.zip" -OutFile $Zip -UseBasicParsing -ErrorAction Stop }
     catch { Dur "GitHub'dan indirilemedi: $_" }
-    # Eski klasörü temizle; silinemeyen dosya olursa (ör. antivirüs kilidi) üzerine yazarak devam et.
+    # Eski klasoru temizle; silinemeyen dosya olursa (or. antivirus kilidi) uzerine yazarak devam et.
     if (Test-Path $Hedef) { Remove-Item $Hedef -Recurse -Force -ErrorAction SilentlyContinue }
     New-Item -ItemType Directory -Force $Hedef | Out-Null
-    # Dosya dosya aç: antivirüs tek bir dosyayı (ör. kur.ps1) engellerse kurulum durmasın.
+    # Dosya dosya ac: antivirus tek bir dosyayi (or. kur.ps1) engellerse kurulum durmasin.
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $atlanan = @()
     $arsiv = [IO.Compression.ZipFile]::OpenRead($Zip)
@@ -63,29 +63,29 @@ if (-not $Kaynak) {
         }
     } finally { $arsiv.Dispose() }
     Remove-Item $Zip -Force -ErrorAction SilentlyContinue
-    if (-not (Test-Path (Join-Path $Hedef "pyproject.toml"))) { Dur "Dosyalar açılamadı (antivirüs engellemiş olabilir): $Hedef" }
+    if (-not (Test-Path (Join-Path $Hedef "pyproject.toml"))) { Dur "Dosyalar acilamadi (antivirus engellemis olabilir): $Hedef" }
     $onemli = @($atlanan | Where-Object { $_ -notmatch '^(kur\.(ps1|bat|sh)|modeli_indir\.sh)$' })
-    if ($onemli) { Uyari ("açılamayan dosyalar: " + ($onemli -join ", ")) }
+    if ($onemli) { Uyari ("acilamayan dosyalar: " + ($onemli -join ", ")) }
     $Kaynak = $Hedef
     Tamam "indirildi: $Hedef"
 }
 Set-Location $Kaynak
 
-# ---------------------------------------------------------------- mod seçimi
+# ---------------------------------------------------------------- mod secimi
 if (-not $Mod) {
     if ($Model -or $Cekirdek -or $env:CI) { $Mod = "yerel" }
     else {
         Write-Host ""
-        Write-Host "Nova Sl nasıl çalışsın?" -ForegroundColor Cyan
-        Write-Host "  1) Lokal: bilgisayardaki model hem ISA (beyin) hem 12 havari (çark) — güçlü bilgisayar, internetsiz"
-        Write-Host "  2) API:   ISA ve 12 havari internetteki modeller — zayıf bilgisayar, lokal model kurulmaz"
+        Write-Host "Nova Sl nasil calissin?" -ForegroundColor Cyan
+        Write-Host "  1) Lokal: bilgisayardaki model hem ISA (beyin) hem 12 havari (cark) - guclu bilgisayar, internetsiz"
+        Write-Host "  2) API:   ISA ve 12 havari internetteki modeller - zayif bilgisayar, lokal model kurulmaz"
         $c = $null
-        try { $c = Read-Host "Seçim [1/2] (varsayılan 1)" } catch {}
+        try { $c = Read-Host "Secim [1/2] (varsayilan 1)" } catch {}
         $Mod = if ("$c".Trim() -in @("2", "api", "a")) { "api" } else { "yerel" }
     }
 }
 if ($Mod -eq "lokal") { $Mod = "yerel" }
-if ($Mod -notin @("yerel", "api")) { Uyari "bilinmeyen mod '$Mod', Lokal (yerel) seçildi"; $Mod = "yerel" }
+if ($Mod -notin @("yerel", "api")) { Uyari "bilinmeyen mod '$Mod', Lokal (yerel) secildi"; $Mod = "yerel" }
 if ($Mod -eq "api") { $Cekirdek = $true }
 Tamam "mod: $Mod"
 
@@ -106,10 +106,10 @@ function Python-Bul {
     return $null
 }
 
-Adim "1/4 Python kontrol ediliyor…"
+Adim "1/4 Python kontrol ediliyor..."
 $Py = Python-Bul
 if (-not $Py) {
-    Uyari "Python 3.10+ bulunamadı, kuruluyor (yalnızca senin kullanıcın için)…"
+    Uyari "Python 3.10+ bulunamadi, kuruluyor (yalnizca senin kullanicin icin)..."
     $kuruldu = $false
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         & winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Host
@@ -128,15 +128,15 @@ if (-not $Py) {
     if (-not $Py) {
         foreach ($k in (Get-ChildItem "$env:LOCALAPPDATA\Programs\Python\Python3*\python.exe" -ErrorAction SilentlyContinue)) { $Py = $k.FullName }
     }
-    if (-not $Py) { Dur "Python kurulamadı. python.org'dan Python 3.12 kurup tekrar dene." }
+    if (-not $Py) { Dur "Python kurulamadi. python.org'dan Python 3.12 kurup tekrar dene." }
 }
 Tamam "Python: $Py"
 
 # ---------------------------------------------------------------- 2) motor
-Adim "2/4 Motor kuruluyor…"
-if (-not (Test-Path $VPy)) { & $Py -m venv $Venv; if ($LASTEXITCODE -ne 0) { Dur "sanal ortam oluşturulamadı" } }
+Adim "2/4 Motor kuruluyor..."
+if (-not (Test-Path $VPy)) { & $Py -m venv $Venv; if ($LASTEXITCODE -ne 0) { Dur "sanal ortam olusturulamadi" } }
 & $VPy -m pip install -q --disable-pip-version-check --upgrade pip | Out-Null
-& $VPy -m pip install -q --disable-pip-version-check . ; if ($LASTEXITCODE -ne 0) { Dur "motor kurulamadı" }
+& $VPy -m pip install -q --disable-pip-version-check . ; if ($LASTEXITCODE -ne 0) { Dur "motor kurulamadi" }
 New-Item -ItemType Directory -Force $Bin | Out-Null
 Set-Content -Encoding ASCII (Join-Path $Bin "superzeka.cmd") "@echo off`r`nset PYTHONUTF8=1`r`n`"$Venv\Scripts\superzeka.exe`" %*"
 $kp = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -148,7 +148,7 @@ $env:Path = "$Bin;$env:Path"
 Tamam "superzeka komutu eklendi"
 & (Join-Path $Venv "Scripts\superzeka.exe") mod $Mod | Out-Null
 
-# Masaüstü ve Başlat menüsü kısayolu
+# Masaustu ve Baslat menusu kisayolu
 try {
     $sh = New-Object -ComObject WScript.Shell
     $ikon = Join-Path $Kaynak "motor\arayuz\mobil\ikon.ico"
@@ -161,34 +161,34 @@ try {
         $k.Description = "Nova Sl paneli"
         $k.Save()
     }
-    Tamam "masaüstüne 'Nova Sl' kısayolu kondu"
-} catch { Uyari "kısayol oluşturulamadı: $_" }
+    Tamam "masaustune 'Nova Sl' kisayolu kondu"
+} catch { Uyari "kisayol olusturulamadi: $_" }
 
 # ---------------------------------------------------------------- 3) llama motoru
 $Llama = $false
 if (-not $Cekirdek) {
-    Adim "3/4 Gömülü llama motoru kuruluyor (llama.cpp)…"
-    $Dene = "import llama_cpp; llama_cpp.llama_backend_init(); print('  ✓ llama motoru çalışıyor, sürüm', llama_cpp.__version__)"
-    # 1) Nova Sl'nin kendi paketi: her işlemcide çalışır (AVX2), ek DLL istemez
+    Adim "3/4 Gomulu llama motoru kuruluyor (llama.cpp)..."
+    $Dene = "import llama_cpp; llama_cpp.llama_backend_init(); print('  + llama motoru calisiyor, surum', llama_cpp.__version__)"
+    # 1) Nova Sl'nin kendi paketi: her islemcide calisir (AVX2), ek DLL istemez
     & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --no-deps --only-binary=llama-cpp-python `
         --find-links "$Depo/releases/expanded_assets/llama-win" "llama-cpp-python==0.3.38" 2>$null
     if ($LASTEXITCODE -eq 0) { & $VPy -m pip install -q --disable-pip-version-check "llama-cpp-python==0.3.38" 2>$null | Out-Null }
     & $VPy -c $Dene 2>$null
     if ($LASTEXITCODE -ne 0) {
-        # 2) llama-cpp-python'un hazır paketi
+        # 2) llama-cpp-python'un hazir paketi
         & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --prefer-binary --only-binary=llama-cpp-python `
             --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu "llama-cpp-python>=0.3.0,<0.4" 2>$null
         & $VPy -c $Dene 2>$null
     }
     if ($LASTEXITCODE -ne 0) {
         # 3) kaynaktan derleme (Visual Studio Build Tools + CMake varsa)
-        Uyari "hazır paket bu işlemcide çalışmadı, kaynaktan derleme deneniyor (Visual Studio Build Tools gerekir)…"
+        Uyari "hazir paket bu islemcide calismadi, kaynaktan derleme deneniyor (Visual Studio Build Tools gerekir)..."
         $env:CMAKE_ARGS = "-DGGML_NATIVE=ON -DGGML_OPENMP=OFF -DLLAMA_CURL=OFF"
         & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --no-binary llama-cpp-python "llama-cpp-python>=0.3.0,<0.4"
         & $VPy -c $Dene 2>$null
     }
     if ($LASTEXITCODE -eq 0) { $Llama = $true }
-    else { Uyari "llama motoru kurulamadı. Nova Sl yine çalışır (OpenRouter modelleriyle). Tekrar denemek için kur.bat" }
+    else { Uyari "llama motoru kurulamadi. Nova Sl yine calisir (OpenRouter modelleriyle). Tekrar denemek icin kur.bat" }
 }
 
 # ---------------------------------------------------------------- 4) model
@@ -200,7 +200,7 @@ if ($Llama) {
 }
 
 Write-Host ""
-if ($Mod -eq "api") { Write-Host "▸ API modu: lokal model kurulmadı. Panelde OpenRouter'a bağlan, ISA'ya ve havarilere model seç." -ForegroundColor Cyan }
-Write-Host "✓ Nova Sl kuruldu ($Mod modu; değiştirmek için: superzeka mod yerel|api)." -ForegroundColor Green
-Write-Host "  Başlat: masaüstündeki 'Nova Sl' kısayolu  ya da yeni bir terminalde:  superzeka"
-Write-Host "  Telefon: superzeka panel --telefon   ·   Model: superzeka model"
+if ($Mod -eq "api") { Write-Host "> API modu: lokal model kurulmadi. Panelde OpenRouter'a baglan, ISA'ya ve havarilere model sec." -ForegroundColor Cyan }
+Write-Host "+ Nova Sl kuruldu ($Mod modu; degistirmek icin: superzeka mod yerel|api)." -ForegroundColor Green
+Write-Host "  Baslat: masaustundeki 'Nova Sl' kisayolu  ya da yeni bir terminalde:  superzeka"
+Write-Host "  Telefon: superzeka panel --telefon   |   Model: superzeka model"
