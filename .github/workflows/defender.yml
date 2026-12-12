@@ -1,0 +1,43 @@
+name: defender
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  tarama:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Defender imza güncelle
+        shell: powershell
+        run: |
+          Get-MpComputerStatus | Select-Object AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureVersion | Format-List
+          try { Update-MpSignature -ErrorAction Stop } catch { Write-Host "imza güncellenemedi: $_" }
+          & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -SignatureUpdate | Out-Host
+          Get-MpComputerStatus | Select-Object AntivirusSignatureVersion | Format-List
+      - name: Dosyaları tara
+        shell: powershell
+        run: |
+          $d = "$env:RUNNER_TEMP\tara"; New-Item -ItemType Directory -Force $d | Out-Null
+          Invoke-WebRequest "https://github.com/${{ github.repository }}/releases/latest/download/NovaSl.apk" -OutFile "$d\NovaSl.apk" -UseBasicParsing -ErrorAction SilentlyContinue
+          Compress-Archive -Path "$env:GITHUB_WORKSPACE\*" -DestinationPath "$d\depo.zip" -Force
+          $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
+          $sonuc = @()
+          $dosyalar = @(Get-ChildItem $env:GITHUB_WORKSPACE -Recurse -File | Where-Object { $_.FullName -notmatch '\\.git\\' }) + @(Get-ChildItem $d -File)
+          foreach ($f in $dosyalar) {
+            $o = & $mp -Scan -ScanType 3 -File $f.FullName -DisableRemediation 2>&1 | Out-String
+            if ($LASTEXITCODE -ne 0 -or $o -match "Threat") { $sonuc += "$($f.FullName): $o" }
+          }
+          Write-Host "Taranan dosya: $($dosyalar.Count)"
+          Get-MpThreatDetection | Format-List | Out-Host
+          Get-MpThreat | Format-List | Out-Host
+          if ($sonuc) { Write-Host "=== BULGULAR ==="; $sonuc | ForEach-Object { Write-Host $_ } } else { Write-Host "=== TEMIZ ===" }
+      - name: PowerShell betik analizi
+        shell: powershell
+        run: |
+          Install-PackageProvider NuGet -Force -Scope CurrentUser | Out-Null
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          Invoke-ScriptAnalyzer -Path .\kur.ps1 -Severity Error,Warning | Format-Table -AutoSize | Out-String -Width 300 | Out-Host
+          $t = $null; $e = $null; [System.Management.Automation.Language.Parser]::ParseFile("$PWD\kur.ps1", [ref]$t, [ref]$e) | Out-Null
+          if ($e) { $e | Out-Host; exit 1 }
