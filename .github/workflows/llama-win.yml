@@ -1,10 +1,13 @@
 name: llama-windows-paketi
-# Her Windows işlemcisinde çalışan (AVX2, AVX-512 yok) llama-cpp-python paketi; Visual C++ çalışma
+# AVX2'li Windows işlemcilerinde çalışan (AVX-512 istemez) llama-cpp-python paketi; Visual C++ çalışma
 # kitaplığı (msvcp140) paketin içinde, ayrıca kurulum gerekmez.
-# Hazır paketler bazı işlemcilerde "0xc000001d" (desteklenmeyen komut) hatası veriyor.
+# AVX2'siz işlemcide (eski / bazı Celeron, Pentium) bu paket de "0xc000001d" verir; kur.ps1 o zaman
+# kaynaktan derlemeyi dener, o da olmazsa API moduna geçer.
+# Yalnız main dalından yayınlanır (başka dal llama-win sürümünü ezmesin).
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths: [".github/workflows/llama-win.yml"]
 permissions:
   contents: write
@@ -62,6 +65,7 @@ jobs:
           path: dist/*.whl
   yayinla:
     needs: derle
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -75,5 +79,5 @@ jobs:
         run: |
           ls -la whl
           gh release view llama-win >/dev/null 2>&1 || gh release create llama-win --prerelease --latest=false \
-            --title "llama motoru (Windows, her işlemci)" --notes "kur.ps1 bu paketi kullanır. AVX2, Visual C++ çalışma kitaplığı içinde."
+            --title "llama motoru (Windows, AVX2)" --notes "kur.ps1 bu paketi kullanır. AVX2 ister; Visual C++ çalışma kitaplığı içinde."
           gh release upload llama-win whl/*.whl --clobber

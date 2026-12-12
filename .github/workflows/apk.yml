@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" = "release" ]; then echo "NOVA_SURUM=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV;
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then T=$(gh release view --json tagName -q .tagName); echo "NOVA_SURUM=${T#v}" >> $GITHUB_ENV; else echo "NOVA_SURUM=0.8.1-dev.${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV; fi
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then T=$(gh release view --json tagName -q .tagName); echo "NOVA_SURUM=${T#v}" >> $GITHUB_ENV; else V=$(grep -Po '^version = "\K[^"]+' pyproject.toml); echo "NOVA_SURUM=${V}-dev.${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV; fi
       - name: APK derle
         working-directory: android
         run: gradle assembleRelease --no-daemon --stacktrace

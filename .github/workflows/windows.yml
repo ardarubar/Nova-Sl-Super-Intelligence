@@ -1,11 +1,8 @@
 name: windows
+# Hızlı Windows testleri (her gönderimde). Uzun lokal kurulum testi: windows-lokal.yml
 on:
   push:
   workflow_dispatch:
-    inputs:
-      model:
-        description: "kurulum testinde indirilecek model (mini | orta | yok)"
-        default: "orta"
 jobs:
   testler:
     runs-on: windows-latest
@@ -18,76 +15,6 @@ jobs:
       - run: python -m pytest motor/tests -q
         env:
           PYTHONUTF8: "1"
-
-  kurulum:
-    runs-on: windows-latest
-    timeout-minutes: 100
-    steps:
-      - uses: actions/checkout@v4
-      - name: kur.ps1 (temiz makine, Python yok varsayımıyla PATH'ten bulur)
-        shell: powershell
-        run: |
-          $m = "${{ github.event.inputs.model }}"; if (-not $m) { $m = "orta" }
-          powershell -NoProfile -ExecutionPolicy Bypass -File .\kur.ps1 -Model $m
-          if (-not (Test-Path "$env:USERPROFILE\.superzeka\venv\Scripts\superzeka.exe")) { exit 1 }
-      - name: superzeka komutu ve model
-        shell: powershell
-        run: |
-          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
-          & $sz model liste
-          & "$env:USERPROFILE\.superzeka\venv\Scripts\pip.exe" show llama-cpp-python | Select-String "Location|Version"
-          & $sz model dene
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: motor iş akışı (PowerShell, fs, python)
-        shell: powershell
-        run: |
-          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
-          & $sz calistir .github\ci\win_akis.json --calisma "$env:RUNNER_TEMP\calisma"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-          Get-Content "$env:RUNNER_TEMP\calisma\alt\klasor\notlar.txt"
-      - name: makine koruması (C:\ silme reddedilmeli)
-        shell: powershell
-        run: |
-          $env:PYTHONUTF8 = "1"
-          $py = "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe"
-          & $py -c "from motor.gate import Kapi; from motor.core import Risk; k=Kapi(); r=k.kontrol('s','shell.run',Risk.YIKICI,{'komut':'Remove-Item -Recurse -Force C:\\'}); print(r); assert r[0]=='ret'"
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-      - name: lokal AI ile gerçek iş (yap)
-        shell: powershell
-        run: |
-          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
-          $c = "$env:RUNNER_TEMP\yap"
-          New-Item -ItemType Directory -Force $c | Out-Null
-          & $sz yap "notlar.txt adında bir dosyaya merhaba yaz" --calisma $c --hafiza "$c\h.db" --gunluk "$c\g.jsonl"
-          Get-ChildItem $c
-          Get-Content "$c\notlar.txt"
-          if (-not (Select-String -Path "$c\notlar.txt" -Pattern "merhaba" -Quiet)) { exit 1 }
-      - name: lokal modda tek parça proje (ISA + havariler aynı klasörde)
-        shell: powershell
-        continue-on-error: true
-        timeout-minutes: 40
-        run: |
-          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
-          $c = "$env:RUNNER_TEMP\proje"
-          New-Item -ItemType Directory -Force $c | Out-Null
-          & $sz yap "Basit bir tıklama oyunu yap: index.html, oyun.js ve gorseller/top.svg. Kod top.svg görselini kullansın." --calisma $c --hafiza "$c\h.db" --gunluk "$c\g.jsonl"
-          Get-ChildItem $c -Recurse | Select-Object FullName, Length
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: lokal-proje
-          path: ${{ runner.temp }}/proje
-          if-no-files-found: ignore
-      - name: panel açılıyor mu
-        shell: powershell
-        run: |
-          $exe = "$env:USERPROFILE\.superzeka\venv\Scripts\superzeka.exe"
-          $p = Start-Process $exe -ArgumentList "panel --tarayici-acma --sadece-ev" -PassThru -NoNewWindow
-          Start-Sleep 15
-          $d = Invoke-RestMethod http://127.0.0.1:8765/api/durum
-          $d | ConvertTo-Json -Depth 4
-          Stop-Process $p.Id -Force
-          if (-not $d.yerel_model) { exit 1 }
 
   kurulum-api:
     runs-on: windows-latest
@@ -102,6 +29,15 @@ jobs:
           $m = & $sz mod
           $m
           if (-not ("$m" -match "Mod: api")) { exit 1 }
+          $ks = Join-Path ([Environment]::GetFolderPath('Desktop')) "Nova Sl.lnk"
+          if (-not (Test-Path $ks)) { Write-Host "masaustu kisayolu yok: $ks"; exit 1 }
+          $bm = Join-Path ([Environment]::GetFolderPath('Programs')) "Nova Sl.lnk"
+          if (-not (Test-Path $bm)) { Write-Host "Baslat menusu kisayolu yok: $bm"; exit 1 }
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($ks)
+          "kisayol: $($lnk.TargetPath) $($lnk.Arguments)"
+          if ($lnk.Arguments -match "telefon") { Write-Host "kisayol telefonu zorla acmamali"; exit 1 }
+          $cmd = Get-Content "$env:USERPROFILE\.superzeka\bin\superzeka.cmd" -Raw
+          if ($cmd -notmatch "%USERPROFILE%") { Write-Host "superzeka.cmd mutlak yol yaziyor"; exit 1 }
           & "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe" -c "import importlib.util as u, sys; sys.exit(1 if u.find_spec('llama_cpp') else 0)"
           if ($LASTEXITCODE -ne 0) { Write-Host "llama kurulmamalıydı"; exit 1 }
           exit 0
@@ -133,9 +69,25 @@ jobs:
           Set-Content "$eski\kur.ps1" "eski"
           $kilit = [IO.File]::Open("$eski\kur.ps1", 'Open', 'Read', 'None')
           $env:NOVASL_MOD = "api"
+          $env:NOVASL_REF = "${{ github.sha }}"     # kur.ps1 main.zip yerine BU commit'i indirsin
           irm "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/kur.ps1" | iex
           $kilit.Dispose()
           $m = & "$env:USERPROFILE\.superzeka\bin\superzeka.cmd" mod
           $m
           if (-not ("$m" -match "Mod: api")) { exit 1 }
+          $v = & "$env:USERPROFILE\.superzeka\bin\superzeka.cmd" --version
+          $v
+          # indirilen kaynak bu commit mi? (main.zip degil)
+          $yerel = Get-Content "$env:USERPROFILE\Nova-Sl\motor\__init__.py" -Raw
+          $uzak = (Invoke-WebRequest "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/motor/__init__.py" -UseBasicParsing).Content
+          if ($yerel.Replace("`r","") -ne $uzak.Replace("`r","")) { Write-Host "indirilen kaynak bu commit degil"; exit 1 }
+          $ks = Join-Path ([Environment]::GetFolderPath('Desktop')) "Nova Sl.lnk"
+          if (-not (Test-Path $ks)) { Write-Host "masaustu kisayolu yok: $ks"; exit 1 }
+          $bm = Join-Path ([Environment]::GetFolderPath('Programs')) "Nova Sl.lnk"
+          if (-not (Test-Path $bm)) { Write-Host "Baslat menusu kisayolu yok: $bm"; exit 1 }
+          $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($ks)
+          "kisayol: $($lnk.TargetPath) $($lnk.Arguments)"
+          if ($lnk.Arguments -match "telefon") { Write-Host "kisayol telefonu zorla acmamali"; exit 1 }
+          $cmd = Get-Content "$env:USERPROFILE\.superzeka\bin\superzeka.cmd" -Raw
+          if ($cmd -notmatch "%USERPROFILE%") { Write-Host "superzeka.cmd mutlak yol yaziyor"; exit 1 }
           exit 0

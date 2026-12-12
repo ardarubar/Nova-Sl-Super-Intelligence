@@ -24,15 +24,22 @@ jobs:
           Compress-Archive -Path "$env:GITHUB_WORKSPACE\*" -DestinationPath "$d\depo.zip" -Force
           $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
           $sonuc = @()
+          $temiz = 0
           $dosyalar = @(Get-ChildItem $env:GITHUB_WORKSPACE -Recurse -File | Where-Object { $_.FullName -notmatch '\\.git\\' }) + @(Get-ChildItem $d -File)
           foreach ($f in $dosyalar) {
             $o = & $mp -Scan -ScanType 3 -File $f.FullName -DisableRemediation 2>&1 | Out-String
-            if ($LASTEXITCODE -ne 0 -or $o -match "Threat") { $sonuc += "$($f.FullName): $o" }
+            if ($LASTEXITCODE -eq 0 -and $o -match "found no threats") { $temiz++ }
+            else { $sonuc += "$($f.FullName) (kod $LASTEXITCODE): $o" }
           }
-          Write-Host "Taranan dosya: $($dosyalar.Count)"
+          Write-Host "Taranan dosya: $($dosyalar.Count)   temiz ('found no threats'): $temiz"
           Get-MpThreatDetection | Format-List | Out-Host
           Get-MpThreat | Format-List | Out-Host
-          if ($sonuc) { Write-Host "=== BULGULAR ==="; $sonuc | ForEach-Object { Write-Host $_ } } else { Write-Host "=== TEMIZ ===" }
+          if ($dosyalar.Count -eq 0) { Write-Host "hic dosya taranmadi"; exit 1 }
+          if ($sonuc -or $temiz -ne $dosyalar.Count) {
+            Write-Host "=== BULGULAR ==="; $sonuc | ForEach-Object { Write-Host $_ }
+            exit 1
+          }
+          Write-Host "=== TEMIZ ==="
       - name: PowerShell betik analizi
         shell: powershell
         run: |
