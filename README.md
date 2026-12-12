@@ -26,12 +26,25 @@ istek → ŞEF (araştırır, ≤12 göreve böler, sıralar)
 - **Gömülü lokal AI (llama.cpp)**: kurulumla gelir; kurulum sonunda model seçip indirirsin (Qwen3 0.6B / 1.7B / 4B / 8B). Sonradan panelde, telefonda ya da `superzeka model` ile değiştir.
 - **Panel**: tarayıcıda sade, Türkçe arayüz.
 
+## Kurulum (Windows 10 / 11)
+Başlat menüsünde **PowerShell** aç, bu satırı yapıştır, Enter:
+
+```powershell
+irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
+```
+
+Python yoksa kendisi kurar, llama motorunu kurar, model menüsünü açar (önerilen: **orta**) ve masaüstüne **Nova Sl** kısayolu koyar.
+Ya da ZIP'i indir (yeşil **Code → Download ZIP**), klasörü aç, **kur.bat** dosyasına çift tıkla.
+Windows'ta motor komutları PowerShell ile çalışır; makine koruması `C:\`, `Windows`, `Users` gibi klasörleri silmeyi, diski biçimlendirmeyi ve bilgisayarı kapatmayı reddeder.
+
 ## Kurulum (Linux)
 Tek satır (git gerekmez):
 
 ```bash
-curl -fsSL https://nova-sl.pages.dev/kur.sh | bash
+curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh
 ```
+
+> Not: `nova-sl.pages.dev` Türkiye'de erişime engelli (pages.dev alan adının tamamı); Türkiye'den GitHub adreslerini kullan.
 
 Ya da elle (gerekenler: Python 3.10+, `python3-venv`, git):
 
@@ -76,7 +89,7 @@ APK kaynağı `android/` klasöründe; her sürümde GitHub Actions tarafından 
 - Denetim notları: [DENETIM_v0.7.md](DENETIM_v0.7.md)
 
 ## Bilinen sınırlar
-- Şimdilik yalnız Linux (macOS, Windows sırada).
+- Linux ve Windows destekleniyor; macOS sırada.
 - Kabuk komutları dosya sisteminde tam hapsedilmedi (bubblewrap planlanıyor).
 - Telefonda ev dışı erişim için Tailscale gibi bir VPN gerekir.
 - Erken sürüm: hatalar olabilir, issue açmaktan çekinme.
@@ -87,7 +100,7 @@ pip install pytest . && python -m pytest motor/tests -q
 ```
 
 ## English
-Nova Sl is an open-source AI orchestration engine for Linux: a chief model splits your request into up to 12 tasks, 12 worker models (any OpenRouter model per slot) solve them in parallel, and a local model drives a tool "motor" to actually build the result on your machine, with a safety gate and approval prompts. Includes a web panel and an Android phone app (PWA). Install: `./kur.sh && superzeka`. UI is in Turkish.
+Nova Sl is an open-source AI orchestration engine for Linux and Windows: a chief model splits your request into up to 12 tasks, 12 worker models (any OpenRouter model per slot) solve them in parallel, and a local model drives a tool "motor" to actually build the result on your machine, with a safety gate and approval prompts. Includes a web panel and an Android phone app (PWA). Install: `./kur.sh && superzeka` (Linux) or `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex` (Windows PowerShell). UI is in Turkish.
 
 ## Lisans
 MIT. `motor/_ucuncu/qrcode` BSD lisanslıdır.

@@ -121,13 +121,25 @@ try {
 $Llama = $false
 if (-not $Cekirdek) {
     Adim "3/4 Gömülü llama motoru kuruluyor (llama.cpp)…"
-    & $VPy -m pip install -q --disable-pip-version-check --prefer-binary --only-binary=llama-cpp-python `
-        --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu "llama-cpp-python>=0.3.0,<0.4" 2>$null
+    $Dene = "import llama_cpp; llama_cpp.llama_backend_init(); print('  ✓ llama motoru çalışıyor, sürüm', llama_cpp.__version__)"
+    # 1) Nova Sl'nin kendi paketi: her işlemcide çalışır (AVX2), ek DLL istemez
+    & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --no-deps --only-binary=llama-cpp-python `
+        --find-links "$Depo/releases/expanded_assets/llama-win" "llama-cpp-python==0.3.38" 2>$null
+    if ($LASTEXITCODE -eq 0) { & $VPy -m pip install -q --disable-pip-version-check "llama-cpp-python==0.3.38" 2>$null | Out-Null }
+    & $VPy -c $Dene 2>$null
     if ($LASTEXITCODE -ne 0) {
-        Uyari "hazır paket bulunamadı, kaynaktan derleme deneniyor (Visual Studio Build Tools + CMake gerekir)…"
-        & $VPy -m pip install -q --disable-pip-version-check "llama-cpp-python>=0.3.0,<0.4"
+        # 2) llama-cpp-python'un hazır paketi
+        & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --prefer-binary --only-binary=llama-cpp-python `
+            --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu "llama-cpp-python>=0.3.0,<0.4" 2>$null
+        & $VPy -c $Dene 2>$null
     }
-    & $VPy -c "import llama_cpp; print('  ✓ llama motoru çalışıyor, sürüm', llama_cpp.__version__)" 2>$null
+    if ($LASTEXITCODE -ne 0) {
+        # 3) kaynaktan derleme (Visual Studio Build Tools + CMake varsa)
+        Uyari "hazır paket bu işlemcide çalışmadı, kaynaktan derleme deneniyor (Visual Studio Build Tools gerekir)…"
+        $env:CMAKE_ARGS = "-DGGML_NATIVE=ON -DGGML_OPENMP=OFF -DLLAMA_CURL=OFF"
+        & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --no-binary llama-cpp-python "llama-cpp-python>=0.3.0,<0.4"
+        & $VPy -c $Dene 2>$null
+    }
     if ($LASTEXITCODE -eq 0) { $Llama = $true }
     else { Uyari "llama motoru kurulamadı. Nova Sl yine çalışır (OpenRouter modelleriyle). Tekrar denemek için kur.bat" }
 }
