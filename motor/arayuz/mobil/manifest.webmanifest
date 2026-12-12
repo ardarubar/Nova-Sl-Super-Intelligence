@@ -1,7 +1,7 @@
 {
   "name": "Nova Sl",
   "short_name": "Nova Sl",
-  "description": "Şef ve 12 havari ile bilgisayarındaki motoru telefondan yönet",
+  "description": "ISA ve 12 havari ile bilgisayarındaki motoru telefondan yönet",
   "lang": "tr",
   "start_url": "/m/",
   "scope": "/",

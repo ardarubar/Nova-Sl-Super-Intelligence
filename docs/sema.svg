@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1720" viewBox="0 0 1400 1720" font-family="DejaVu Sans, Arial, sans-serif">
+<defs><marker id="ok" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#9fb3d9"/></marker>
+<marker id="okY" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#f5b82e"/></marker>
+<marker id="okG" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="14" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#34d399"/></marker></defs>
+<rect width="1400" height="1720" fill="#0f131d"/>
+<text x="700.0" y="70" font-size="46" fill="#e8edf7" font-weight="bold" text-anchor="middle">NOVA SL · ISA MİMARİSİ</text>
+<text x="700.0" y="112" font-size="20" fill="#9fb3d9" font-weight="normal" text-anchor="middle">bir istek → bir proje haritası → 12 havari aynı klasörde → ISA birleştirir → tek parça ürün</text>
+<rect x="330" y="150" width="380" height="74" rx="22" fill="#2f3b52" stroke="#ffffff" stroke-width="2.5"/>
+<text x="520" y="186" font-size="22" fill="#e8edf7" font-weight="bold" text-anchor="middle">SEN  ·  panel ya da telefon</text>
+<text x="520" y="212" font-size="17" fill="#c9d4ea" font-weight="normal" text-anchor="middle">“Bana top oyunu yap”</text>
+<line x1="520" y1="226" x2="520" y2="268" stroke="#f5b82e" stroke-width="4" marker-end="url(#okY)"/>
+<rect x="190" y="276" width="660" height="170" rx="22" fill="#b45309" stroke="#ffffff" stroke-width="2.5"/>
+<text x="520" y="318" font-size="28" fill="#e8edf7" font-weight="bold" text-anchor="middle">① ISA · beyin  —  planla</text>
+<text x="520" y="356" font-size="19" fill="#ffe9cf" font-weight="normal" text-anchor="middle">• projenin TEK dosya haritası (yol + amaç)</text>
+<text x="520" y="386" font-size="19" fill="#ffe9cf" font-weight="normal" text-anchor="middle">• ortak kurallar: isimler, arayüzler, stil</text>
+<text x="520" y="416" font-size="19" fill="#ffe9cf" font-weight="normal" text-anchor="middle">• en çok 12 görev, sıralı ve bağımlılıklı</text>
+<line x1="520" y1="448" x2="520" y2="492" stroke="#9fb3d9" stroke-width="4" marker-end="url(#ok)"/>
+<rect x="190" y="500" width="660" height="470" rx="22" fill="#2a1f4a" stroke="#ffffff" stroke-width="2.5"/>
+<text x="210" y="540" font-size="26" fill="#e8edf7" font-weight="bold" text-anchor="start">② ÇARK · 12 havari</text>
+<text x="210" y="568" font-size="17" fill="#cbbdf5" font-weight="normal" text-anchor="start">sıralı çalışır · API modunda bağımsız görevler aynı anda</text>
+<circle cx="520" cy="760" r="165" fill="none" stroke="#6d5bd0" stroke-width="2" stroke-dasharray="6 6"/>
+<circle cx="520.0" cy="595.0" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="520.0" y="602.0" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H1</text>
+<circle cx="602.5" cy="617.1" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="602.5" y="624.1058083755677" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H2</text>
+<circle cx="662.9" cy="677.5" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="662.8941916244323" y="684.5" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H3</text>
+<circle cx="685.0" cy="760.0" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="685.0" y="767.0" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H4</text>
+<circle cx="662.9" cy="842.5" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="662.8941916244323" y="849.5" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H5</text>
+<circle cx="602.5" cy="902.9" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="602.5" y="909.8941916244323" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H6</text>
+<circle cx="520.0" cy="925.0" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="520.0" y="932.0" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H7</text>
+<circle cx="437.5" cy="902.9" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="437.50000000000006" y="909.8941916244323" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H8</text>
+<circle cx="377.1" cy="842.5" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="377.1058083755677" y="849.5" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H9</text>
+<circle cx="355.0" cy="760.0" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="355.0" y="767.0" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H10</text>
+<circle cx="377.1" cy="677.5" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="377.1058083755676" y="684.5" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H11</text>
+<circle cx="437.5" cy="617.1" r="34" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>
+<text x="437.49999999999994" y="624.1058083755677" font-size="19" fill="#e8edf7" font-weight="bold" text-anchor="middle">H12</text>
+<circle cx="520" cy="760" r="88" fill="#0f131d" stroke="#f5b82e" stroke-width="2.5"/>
+<text x="520" y="742" font-size="16" fill="#ffe9cf" font-weight="normal" text-anchor="middle">her havari</text>
+<text x="520" y="764" font-size="16" fill="#ffe9cf" font-weight="normal" text-anchor="middle">haritayı ve</text>
+<text x="520" y="786" font-size="16" fill="#ffe9cf" font-weight="normal" text-anchor="middle">mevcut dosyaları</text>
+<text x="520" y="808" font-size="16" fill="#ffe9cf" font-weight="normal" text-anchor="middle">görür</text>
+<rect x="930" y="520" width="410" height="300" rx="22" fill="#123524" stroke="#34d399" stroke-width="2.5"/>
+<text x="1135" y="562" font-size="24" fill="#e8edf7" font-weight="bold" text-anchor="middle">PROJE KLASÖRÜ</text>
+<text x="1135" y="590" font-size="17" fill="#a7f3d0" font-weight="normal" text-anchor="middle">hepsi AYNI yere yazar</text>
+<text x="970" y="632" font-size="20" fill="#e8edf7" font-weight="bold" text-anchor="start">benim-oyunum/</text>
+<text x="1010" y="664" font-size="19" fill="#e8edf7" font-weight="normal" text-anchor="start">├ index.html</text>
+<text x="1010" y="694" font-size="19" fill="#e8edf7" font-weight="normal" text-anchor="start">├ oyun.js</text>
+<text x="1010" y="724" font-size="19" fill="#e8edf7" font-weight="normal" text-anchor="start">├ stil.css</text>
+<text x="1010" y="754" font-size="19" fill="#e8edf7" font-weight="normal" text-anchor="start">├ gorseller/top.svg</text>
+<text x="1135" y="800" font-size="15" fill="#a7f3d0" font-weight="normal" text-anchor="middle">harita dışı yol → düzeltilir / reddedilir</text>
+<line x1="852" y1="700" x2="924" y2="680" stroke="#34d399" stroke-width="4" marker-end="url(#okG)"/>
+<text x="890.0" y="668" font-size="16" fill="#a7f3d0" font-weight="normal" text-anchor="middle">yazar</text>
+<rect x="930" y="850" width="410" height="190" rx="22" fill="#166534" stroke="#ffffff" stroke-width="2.5"/>
+<text x="1135" y="892" font-size="26" fill="#e8edf7" font-weight="bold" text-anchor="middle">MOTOR</text>
+<text x="1135" y="928" font-size="17" fill="#d1fae5" font-weight="normal" text-anchor="middle">her çıktıyı anında uygular</text>
+<text x="1135" y="958" font-size="17" fill="#d1fae5" font-weight="normal" text-anchor="middle">33 düğüm: dosya, komut, web, veri</text>
+<text x="1135" y="988" font-size="17" fill="#d1fae5" font-weight="normal" text-anchor="middle">makine koruması + izin kartları</text>
+<line x1="1135" y1="822" x2="1135" y2="846" stroke="#34d399" stroke-width="4" marker-end="url(#okG)"/>
+<line x1="520" y1="972" x2="520" y2="1012" stroke="#9fb3d9" stroke-width="4" marker-end="url(#ok)"/>
+<rect x="190" y="1020" width="660" height="150" rx="22" fill="#b45309" stroke="#ffffff" stroke-width="2.5"/>
+<text x="520" y="1062" font-size="28" fill="#e8edf7" font-weight="bold" text-anchor="middle">③ ISA  —  birleştir</text>
+<text x="520" y="1100" font-size="19" fill="#ffe9cf" font-weight="normal" text-anchor="middle">bütün projeyi okur, parçaları birbirine bağlar,</text>
+<text x="520" y="1130" font-size="19" fill="#ffe9cf" font-weight="normal" text-anchor="middle">eksik ya da yanlışı düzeltir (en çok 3 tur)</text>
+<path d="M930 1000 L852 1080" stroke="#34d399" stroke-width="4" fill="none" marker-end="url(#okG)"/>
+<text x="900" y="1060" font-size="16" fill="#a7f3d0" font-weight="normal" text-anchor="middle">okur</text>
+<line x1="520" y1="1172" x2="520" y2="1212" stroke="#34d399" stroke-width="4" marker-end="url(#okG)"/>
+<rect x="290" y="1220" width="460" height="74" rx="22" fill="#2f3b52" stroke="#34d399" stroke-width="2.5"/>
+<text x="520" y="1256" font-size="23" fill="#e8edf7" font-weight="bold" text-anchor="middle">✓ tek parça, çalışır ürün</text>
+<text x="520" y="1282" font-size="16" fill="#c9d4ea" font-weight="normal" text-anchor="middle">telefonda ve panelde açılır</text>
+<text x="700.0" y="1366" font-size="28" fill="#e8edf7" font-weight="bold" text-anchor="middle">İKİ ÇALIŞMA MODU · kurulumda seçilir</text>
+<rect x="90" y="1396" width="595" height="250" rx="22" fill="#1e3a8a" stroke="#ffffff" stroke-width="2.5"/>
+<text x="387" y="1440" font-size="30" fill="#e8edf7" font-weight="bold" text-anchor="middle">LOKAL</text>
+<text x="387" y="1472" font-size="18" fill="#c9d4ea" font-weight="normal" text-anchor="middle">güçlü bilgisayar</text>
+<text x="130" y="1522" font-size="19" fill="#9fb3d9" font-weight="normal" text-anchor="start">ISA (beyin):</text>
+<text x="290" y="1522" font-size="19" fill="#e8edf7" font-weight="normal" text-anchor="start">bilgisayardaki model</text>
+<text x="130" y="1560" font-size="19" fill="#9fb3d9" font-weight="normal" text-anchor="start">12 havari:</text>
+<text x="290" y="1560" font-size="19" fill="#e8edf7" font-weight="normal" text-anchor="start">aynı lokal model, sırayla</text>
+<text x="387" y="1612" font-size="18" fill="#ffe9cf" font-weight="normal" text-anchor="middle">internetsiz · ücretsiz</text>
+<rect x="715" y="1396" width="595" height="250" rx="22" fill="#4c1d95" stroke="#ffffff" stroke-width="2.5"/>
+<text x="1012" y="1440" font-size="30" fill="#e8edf7" font-weight="bold" text-anchor="middle">API</text>
+<text x="1012" y="1472" font-size="18" fill="#c9d4ea" font-weight="normal" text-anchor="middle">zayıf bilgisayar</text>
+<text x="755" y="1522" font-size="19" fill="#9fb3d9" font-weight="normal" text-anchor="start">ISA (beyin):</text>
+<text x="915" y="1522" font-size="19" fill="#e8edf7" font-weight="normal" text-anchor="start">OpenRouter vb. modeli</text>
+<text x="755" y="1560" font-size="19" fill="#9fb3d9" font-weight="normal" text-anchor="start">12 havari:</text>
+<text x="915" y="1560" font-size="19" fill="#e8edf7" font-weight="normal" text-anchor="start">her slota istediğin model</text>
+<text x="1012" y="1612" font-size="18" fill="#ffe9cf" font-weight="normal" text-anchor="middle">lokal model kurulmaz</text>
+<text x="700.0" y="1688" font-size="17" fill="#9fb3d9" font-weight="normal" text-anchor="middle">değiştirmek: panelde “Çalışma modu” · telefonda Ayarlar · superzeka mod yerel | api</text>
+</svg>

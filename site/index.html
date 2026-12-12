@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova.Sl — Yapay zekâ ekibin, senin bilgisayarında</title>
+<meta name="description" content="Nova.Sl: ortada ISA (beyin), etrafında 12 havari. İsteğini tek bir proje haritasına döker, havariler aynı klasörde yazar, ISA birleştirir. Lokal ya da API modu. Açık kaynak, ücretsiz. Windows, Linux ve Android.">
+<meta property="og:title" content="Nova.Sl — Super Intelligence">
+<meta property="og:description" content="Bir istek, ISA ve 12 havari, tek parça çalışan proje. Açık kaynak, ücretsiz.">
+<meta property="og:image" content="logo.png">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.png">
+<style>
+:root{--z:#000;--y1:#0c0c0e;--y2:#141417;--c:#232329;--t:#f5f5f7;--s:#9a9aa3;--a:#a78bfa;--a2:#60a5fa;--yesil:#34d399}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--z);color:var(--t);font:17px/1.6 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.kap{max-width:1120px;margin:0 auto;padding:0 22px}
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.72);backdrop-filter:blur(14px);border-bottom:1px solid #111}
+nav .kap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.marka{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none;letter-spacing:-.2px}
+.marka img{width:30px;height:30px;border-radius:8px}
+.marka b{color:var(--a)}
+.menu{display:flex;gap:22px;align-items:center;font-size:15px;color:var(--s)}
+.menu a{text-decoration:none}.menu a:hover{color:var(--t)}
+.dug{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:14px;font-weight:700;text-decoration:none;font-size:16px;border:1px solid transparent;transition:transform .12s,background .2s}
+.dug:hover{transform:translateY(-1px)}
+.dug.beyaz{background:var(--t);color:#000}
+.dug.koyu{background:var(--y2);border-color:var(--c);color:var(--t)}
+.dug.kucuk{padding:8px 14px;font-size:14px;border-radius:11px}
+@media(max-width:720px){.menu a.gz{display:none}}
+/* hero */
+.hero{position:relative;padding:90px 0 70px;text-align:center;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-30% -10% auto;height:620px;background:radial-gradient(closest-side,rgba(124,92,255,.28),transparent 70%);pointer-events:none}
+.yorunge{position:relative;width:190px;height:190px;margin:0 auto 34px}
+.yorunge .halka{position:absolute;inset:0;border:2px solid rgba(255,255,255,.85);border-radius:50%}
+.yorunge .cekirdek{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff;box-shadow:0 0 60px rgba(167,139,250,.9)}
+.yorunge .don{position:absolute;inset:0;animation:don 28s linear infinite}
+.yorunge i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#c4b5fd;box-shadow:0 0 0 6px #000,0 0 16px rgba(167,139,250,.8)}
+@keyframes don{to{transform:rotate(360deg)}}
+h1{font-size:clamp(40px,7vw,74px);line-height:1.04;letter-spacing:-2px;margin:0 0 18px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.alt{font-size:clamp(18px,2.4vw,22px);color:var(--s);max-width:640px;margin:0 auto 34px}
+.dugmeler{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.kucuknot{color:var(--s);font-size:14px;margin-top:16px}
+.komut{display:flex;align-items:center;gap:12px;max-width:640px;margin:26px auto 0;background:var(--y1);border:1px solid var(--c);border-radius:14px;padding:12px 12px 12px 18px;font:15px ui-monospace,SFMono-Regular,Menlo,monospace;text-align:left}
+.komut code{flex:1;overflow:auto;white-space:nowrap;color:#e5e5ea}
+.komut code b{color:var(--yesil);font-weight:400}
+.kopyala{background:var(--y2);border:1px solid var(--c);color:var(--t);border-radius:9px;padding:7px 12px;font:600 13px system-ui;cursor:pointer;flex:none}
+.goruntu{margin:60px auto 0;max-width:1000px;border-radius:22px;border:1px solid var(--c);overflow:hidden;background:var(--y1)}
+.goruntu img{display:block;width:100%}
+.goruntu p{margin:0;padding:12px 18px;color:var(--s);font-size:14px;text-align:left}
+/* sections */
+section{padding:86px 0;border-top:1px solid #0f0f12}
+h2{font-size:clamp(30px,4.4vw,46px);letter-spacing:-1px;line-height:1.1;margin:0 0 14px}
+.giris{color:var(--s);font-size:19px;max-width:700px;margin:0 0 44px}
+.uc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.kart{background:var(--y1);border:1px solid var(--c);border-radius:20px;padding:26px}
+.kart .no{color:var(--a);font:700 14px ui-monospace,monospace}
+.kart h3{margin:10px 0 8px;font-size:21px}
+.kart p{margin:0;color:var(--s)}
+table{width:100%;border-collapse:collapse;margin-top:40px;background:var(--y1);border:1px solid var(--c);border-radius:18px;overflow:hidden;font-size:16px}
+th,td{padding:15px 18px;text-align:left;border-bottom:1px solid #18181c}
+th{color:var(--s);font-weight:600;font-size:14px}
+td:last-child{color:var(--t);font-weight:600}td:nth-child(2){color:var(--s)}
+tr:last-child td{border-bottom:0}
+@media(max-width:640px){table{font-size:14px}th,td{padding:11px 10px}}
+/* akış */
+.akis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;counter-reset:a}
+.adim{background:var(--y1);border:1px solid var(--c);border-radius:18px;padding:22px;position:relative}
+.adim b{display:block;font-size:18px;margin-bottom:6px}
+.adim span{color:var(--s);font-size:15px}
+.adim:before{counter-increment:a;content:counter(a);position:absolute;right:18px;top:16px;color:#2c2c34;font:800 34px system-ui}
+.sema{margin-top:28px;border-radius:18px;border:1px solid var(--c);overflow:hidden;background:#0f131d}
+.sema img{display:block;width:100%}
+/* başla */
+.sekmeler{display:inline-flex;background:var(--y1);border:1px solid var(--c);border-radius:14px;padding:4px;margin-bottom:24px}
+.sekmeler button{background:none;border:0;color:var(--s);font:600 15px system-ui;padding:10px 18px;border-radius:10px;cursor:pointer}
+.sekmeler button.acik{background:var(--t);color:#000}
+.panel{display:none}.panel.acik{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.etiket{display:inline-block;font-size:12px;font-weight:700;color:#000;background:var(--yesil);padding:3px 9px;border-radius:20px;margin-left:8px;vertical-align:middle}
+.kart .dugmeler{justify-content:flex-start;margin-top:18px}
+.kart .komut{margin:16px 0 0;max-width:none}
+ol.adimlar{margin:14px 0 0;padding-left:20px;color:var(--s)}ol.adimlar li{margin:6px 0}
+ol.adimlar b{color:var(--t)}
+.sonra{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:44px}
+/* güvenlik */
+.liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.liste div{display:flex;gap:14px;background:var(--y1);border:1px solid var(--c);border-radius:16px;padding:18px}
+.liste div i{font-style:normal;font-size:22px}
+.liste p{margin:0;color:var(--s)}.liste strong{display:block;color:var(--t);margin-bottom:2px}
+/* footer */
+.son{text-align:center;padding:90px 0}
+.son h2{margin-bottom:22px}
+footer{border-top:1px solid #111;padding:34px 0;color:var(--s);font-size:14px}
+footer .kap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{text-decoration:none}footer a:hover{color:var(--t)}
+</style>
+<style>
+.modlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.mod{border-radius:20px;padding:28px;border:1px solid var(--c)}
+.mod.lokal{background:linear-gradient(160deg,#172554,#0c0c0e 70%)}
+.mod.api{background:linear-gradient(160deg,#3b0764,#0c0c0e 70%)}
+.mod h3{margin:0 0 4px;font-size:26px}.mod .kim{color:var(--s);margin:0 0 18px}
+.mod dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.mod dt{color:var(--s)}.mod dd{margin:0;font-weight:600}
+.yeni{display:inline-block;font-size:13px;font-weight:700;color:#000;background:var(--yesil);padding:4px 11px;border-radius:20px;margin-bottom:22px;text-decoration:none}
+</style>
+</head>
+<body>
+
+<nav><div class="kap">
+  <a class="marka" href="#"><img src="logo.png" alt=""><span>Nova<b>.</b>Sl</span></a>
+  <div class="menu">
+    <a class="gz" href="#nasil">Nasıl çalışır</a>
+    <a class="gz" href="#modlar">Modlar</a>
+    <a class="gz" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence" target="_blank" rel="noopener">GitHub</a>
+    <a class="dug beyaz kucuk" href="#basla">İndir</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="kap">
+  <a class="yeni" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest">Yeni · v0.11.0: Windows + Lokal/API modu</a>
+  <div class="yorunge" aria-hidden="true">
+    <div class="halka"></div>
+    <div class="don" id="don"></div>
+    <div class="cekirdek"></div>
+  </div>
+  <h1>Bir istek.<br><em>Tek parça proje.</em></h1>
+  <p class="alt">Ortada ISA planlar, etrafında 12 havari aynı klasörde yazar, ISA hepsini birleştirir. Sonuç bilgisayarında, çalışır hâlde.</p>
+  <div class="dugmeler">
+    <a class="dug beyaz" href="#basla">⬇ Ücretsiz indir</a>
+    <a class="dug koyu" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence" target="_blank" rel="noopener">GitHub'da gör</a>
+  </div>
+  <div class="komut"><code><b>PS&gt;</b> irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex</code><button class="kopyala" data-k="irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex">Kopyala</button></div>
+  <p class="kucuknot">Windows 10/11 · PowerShell'e yapıştır, Enter. Linux ve Android için aşağıda.</p>
+</div></header>
+
+<section id="nasil"><div class="kap">
+  <h2>Nasıl çalışır</h2>
+  <p class="giris">Dağınık parçalar yok. Her şey tek bir haritaya göre, tek bir klasörde yazılır.</p>
+  <div class="akis">
+    <div class="adim"><b>ISA planlar</b><span>Projenin tek dosya haritasını ve ortak kurallarını çizer, işi en çok 12 sıralı göreve böler.</span></div>
+    <div class="adim"><b>Çark döner</b><span>12 havari sırayla çalışır; her biri haritayı ve önceki dosyaları görür, aynı klasöre yazar.</span></div>
+    <div class="adim"><b>Motor uygular</b><span>Her çıktı anında diske yazılır, komutlar makine korumasından geçer.</span></div>
+    <div class="adim"><b>ISA birleştirir</b><span>Bütün projeyi okur, parçaları bağlar, eksiği düzeltir (en çok 3 tur). Sana çalışır ürün gelir.</span></div>
+  </div>
+  <div class="sema"><img src="sema.png" alt="Nova.Sl ISA mimarisi: ISA planlar, 12 havari aynı proje klasörüne yazar, motor uygular, ISA birleştirir" loading="lazy"></div>
+</div></section>
+
+<section id="modlar"><div class="kap">
+  <h2>İki çalışma modu</h2>
+  <p class="giris">Kurulum önce bunu sorar. Sonradan panelde “Çalışma modu”, telefonda Ayarlar ya da <code>superzeka mod</code> ile değişir.</p>
+  <div class="modlar">
+    <div class="mod lokal"><h3>Lokal</h3><p class="kim">Güçlü bilgisayar için</p>
+      <dl><dt>ISA (beyin)</dt><dd>bilgisayardaki model</dd><dt>12 havari</dt><dd>aynı lokal model, sırayla</dd><dt>İnternet</dt><dd>gerekmez, ücretsiz</dd><dt>Kurulan</dt><dd>motor + llama.cpp + model (önerilen Qwen3 4B)</dd></dl></div>
+    <div class="mod api"><h3>API</h3><p class="kim">Zayıf bilgisayar için</p>
+      <dl><dt>ISA (beyin)</dt><dd>OpenRouter vb. API modeli</dd><dt>12 havari</dt><dd>her slota istediğin model</dd><dt>İnternet</dt><dd>gerekir</dd><dt>Kurulan</dt><dd>sadece motor, lokal model yok</dd></dl></div>
+  </div>
+</div></section>
+
+<section id="basla"><div class="kap">
+  <h2>Kur ve başla</h2>
+  <p class="giris">Önce bilgisayara motoru kur, sonra istersen telefona uygulamayı.</p>
+  <div class="sekmeler"><button class="acik" data-s="windows">Windows</button><button data-s="linux">Linux</button><button data-s="android">Android</button></div>
+
+  <div class="panel acik" id="p-windows">
+    <div class="kart"><h3>Tek satırla kur <span class="etiket">Önerilen</span></h3>
+      <p>Başlat menüsünde <b>PowerShell</b> aç, yapıştır, Enter. Mod sorusuna 1 (Lokal) ya da 2 (API) yaz.</p>
+      <div class="komut"><code><b>PS&gt;</b> irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex</code><button class="kopyala" data-k="irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex">Kopyala</button></div>
+      <ol class="adimlar"><li>Python yoksa kendisi kurar.</li><li>Lokal seçtiysen model menüsünde <b>orta</b>yı seç.</li><li>Masaüstündeki <b>Nova Sl</b> kısayoluna çift tıkla.</li></ol></div>
+    <div class="kart"><h3>ZIP ile kur</h3>
+      <p>Kaynak kodu indir, klasörü aç, <b>kur.bat</b>'a çift tıkla. Windows uyarı verirse <b>Ek bilgi → Yine de çalıştır</b>.</p>
+      <div class="dugmeler"><a class="dug koyu" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.zip">⬇ Nova-Sl.zip</a></div></div>
+  </div>
+
+  <div class="panel" id="p-linux">
+    <div class="kart"><h3>Tek satırla kur <span class="etiket">Önerilen</span></h3>
+      <p>Terminali aç, yapıştır. Gerekenler: curl, Python 3.10+, python3-venv.</p>
+      <div class="komut"><code><b>$</b> curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh</code><button class="kopyala" data-k="curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh">Kopyala</button></div></div>
+    <div class="kart"><h3>Soru sormadan</h3>
+      <p>Modu ve modeli baştan söyle:</p>
+      <div class="komut"><code><b>$</b> ./kur.sh --mod yerel --model orta</code><button class="kopyala" data-k="./kur.sh --mod yerel --model orta">Kopyala</button></div>
+      <div class="komut"><code><b>$</b> ./kur.sh --mod api</code><button class="kopyala" data-k="./kur.sh --mod api">Kopyala</button></div></div>
+  </div>
+
+  <div class="panel" id="p-android">
+    <div class="kart"><h3>Telefon uygulaması</h3>
+      <p>Bilgisayarındaki Nova.Sl'yi her yerden yönet: evde, işte, 4G'de. Modem ayarı gerekmez.</p>
+      <div class="dugmeler"><a class="dug beyaz" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk">⬇ NovaSl.apk</a></div>
+      <p class="kucuknot" style="text-align:left">Android 7 ve üstü. Bilgisayarda motor kurulu olmalı.</p></div>
+    <div class="kart"><h3>Eşleştir</h3>
+      <ol class="adimlar"><li>APK'ya dokun, <b>Yükle</b> (bilinmeyen kaynak izni sorarsa ver).</li><li>Bilgisayarda panelde <b>📱 Telefonu bağla</b>.</li><li>Telefonda <b>QR kodu okut</b>, ekrandaki QR'ı okut.</li></ol></div>
+  </div>
+</div></section>
+
+<section id="guvenlik"><div class="kap">
+  <h2>Bilgisayarın güvende</h2>
+  <p class="giris">Yapay zekâ gerçek işler yapar, ama sınırı sen çizersin.</p>
+  <div class="liste">
+    <div><i>🛡️</i><p><strong>Makine koruması</strong>Sistemi silmek, diski biçimlendirmek, bilgisayarı kapatmak gibi komutlar reddedilir.</p></div>
+    <div><i>✋</i><p><strong>İzin kartı</strong>İnternete çıkmak, program kurmak, dosya silmek senin onayını bekler.</p></div>
+    <div><i>🧱</i><p><strong>İzole havariler</strong>Modeller ayrı süreçte çalışır, motora dokunamaz. Haritanın dışına yazamaz.</p></div>
+    <div><i>🔑</i><p><strong>Anahtar sende</strong>API anahtarı yalnız senin bilgisayarında, kilitli dosyada durur; telefona gitmez.</p></div>
+  </div>
+</div></section>
+
+<section class="son"><div class="kap">
+  <h2>Ekibini kurmaya hazır mısın?</h2>
+  <div class="dugmeler">
+    <a class="dug beyaz" href="#basla">⬇ İndir</a>
+    <a class="dug koyu" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest">Sürüm notları</a>
+  </div>
+</div></section>
+
+<footer><div class="kap">
+  <a class="marka" href="#"><img src="logo.png" alt=""><span>Nova<b>.</b>Sl</span></a>
+  <div>Nova.Sl: Super Intelligence · MIT lisanslı açık kaynak · © 2026 Rubar Arda</div>
+  <div style="display:flex;gap:18px"><a href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.zip">Kaynak kod</a><a href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk">Android APK</a></div>
+</div></footer>
+
+<script>
+const d=document.getElementById("don");
+for(let i=0;i<12;i++){const e=document.createElement("i");const a=i*30*Math.PI/180;e.style.transform=`translate(${Math.sin(a)*95}px,${-Math.cos(a)*95}px)`;d.appendChild(e);}
+document.querySelectorAll(".kopyala").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.k);b.textContent="Kopyalandı ✓";setTimeout(()=>b.textContent="Kopyala",1600)}catch(e){}});
+document.querySelectorAll(".sekmeler button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".sekmeler button").forEach(x=>x.classList.toggle("acik",x===b));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("acik",p.id==="p-"+b.dataset.s));
+});
+if(/Android/i.test(navigator.userAgent)) document.querySelector('[data-s="android"]').click();
+else if(/Linux|X11/i.test(navigator.userAgent)) document.querySelector('[data-s="linux"]').click();
+</script>
+</body>
+</html>

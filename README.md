@@ -1,116 +1,105 @@
 # Nova Sl: Super Intelligence
 
-🌐 **Web sitesi / Website:** https://nova-sl.pages.dev/ · 🤖 **APK:** https://nova-sl.pages.dev/NovaSl.apk
-
-
 <p align="center"><img src="motor/arayuz/mobil/ikon-192.png" width="96" alt="Nova Sl"></p>
 
-**Nova Sl**, bir isteği alıp onu yapay zekâ ekibine bölen, sonucu bilgisayarında gerçek araçlarla **kendisi inşa eden** açık kaynak bir orkestrasyon motorudur. Windows ve Linux'ta çalışır; telefondan (Android) da kullanılabilir.
+<p align="center"><b>Bir isteği yapay zekâ ekibine böler, ürünü bilgisayarında gerçek araçlarla kendisi inşa eder.</b><br>
+Açık kaynak · ücretsiz · Windows ve Linux · Android uygulamasıyla telefondan yönetilir</p>
 
-```
-istek → ISA (beyin, ortada): projenin TEK dosya haritasını ve ortak kurallarını çizer,
-        ≤12 göreve böler, sıralar, havarilere dağıtır
-      → ÇARK döner: 12 havari görevleri sırayla yapar; hepsi AYNI proje klasörüne,
-        haritadaki yollara yazar ve öncekilerin dosyalarını görür. Motor her çıktıyı hemen uygular.
-      → ISA bütün projeyi okur, parçaları birbirine bağlar, eksik/yanlışı düzeltir (en çok 3 tur)
-      → sana tek parça, çalışır ürün
-```
+<p align="center">
+<a href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest">⬇️ Son sürüm</a> ·
+<a href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk">📱 Android APK</a> ·
+<a href="https://ardarubar-debug.github.io/Nova-Sl-Super-Intelligence/">🌐 Web sitesi</a>
+</p>
+
+---
+
+## Nasıl çalışır
+
+Nova Sl'nin ortasında **ISA** (beyin) durur, etrafında **12 havari** (çark) döner. Sonuç dağınık parçalar değil, **tek klasörde tek parça, çalışan bir projedir.**
+
+1. **ISA planlar.** İsteğini okur, projenin **tek dosya haritasını** (hangi dosya nerede, ne işe yarar) ve **ortak kurallarını** (isimler, arayüzler, stil) çizer. İşi en çok 12 göreve böler, sıralar, hangisinin hangisini beklediğini yazar.
+2. **Çark döner.** Havariler görevleri sırayla yapar. Hepsi **aynı proje klasörüne**, haritadaki yollara yazar ve kendinden öncekilerin dosyalarını görür. Haritanın dışına düşen bir yol haritaya oturtulur ya da reddedilir. **Motor** her çıktıyı anında uygular.
+3. **ISA birleştirir.** Bütün projeyi okur, parçaları birbirine bağlar, eksik ya da yanlışı düzeltir (en çok 3 tur). Sana çalışır ürün teslim edilir.
+
+![Nova Sl ISA mimarisi](docs/sema.png)
 
 ### İki çalışma modu (kurulumda seçilir)
-| Mod | Kimin için | ISA (beyin) | 12 havari (çark) |
-|---|---|---|---|
-| **Lokal** | güçlü bilgisayar | bilgisayardaki model | aynı lokal model, sırayla |
-| **API** | zayıf bilgisayar | OpenRouter vb. modeli | her slota istediğin API modeli |
+
+| | **Lokal** | **API** |
+|---|---|---|
+| Kimin için | güçlü bilgisayar | zayıf bilgisayar |
+| ISA (beyin) | bilgisayardaki model | OpenRouter vb. API modeli |
+| 12 havari (çark) | aynı lokal model, sırayla | her slota istediğin API modeli |
+| İnternet | gerekmez | gerekir |
+| Kurulan | motor + llama.cpp + model | sadece motor |
 
 Sonradan değiştirmek: panelde **Çalışma modu**, telefonda **Ayarlar**, ya da `superzeka mod yerel` / `superzeka mod api`.
 
-![Şema](docs/sema.png)
+## Kurulum
 
-## Özellikler
-- **ISA + 12 Havari**: API modunda her slota OpenRouter'daki 400+ modelden istediğini seç (Claude, GPT, Gemini, DeepSeek, Qwen…), istediğin an değiştir.
-- **Tek tıkla OpenRouter bağlantısı**: API anahtarı kopyalamak yok.
-- **Motor**: 33 düğüm (dosya, sistem, web, veri, geliştirme), n8n tarzı akışlar, eklenti desteği.
-- **Makine koruması**: tehlikeli komutlar (ör. `rm -rf /`) engellenir; internete çıkmak, program kurmak, dosya silmek senin iznini ister.
-- **İzole havariler**: modeller ayrı süreçte çalışır, motora dokunamaz; motoru yalnızca çark sürer.
-- **Telefon uygulaması (Android)**: QR ile eşleş, **her yerden** motora talimat ver, kadroyu yönet, izin ver, dosyaları aç.
-- **Gömülü lokal AI (llama.cpp)**: kurulumla gelir; kurulum sonunda model seçip indirirsin (Qwen3 0.6B / 1.7B / 4B / 8B). Sonradan panelde, telefonda ya da `superzeka model` ile değiştir.
-- **Panel**: tarayıcıda sade, Türkçe arayüz.
-
-## Kurulum (Windows 10 / 11)
+### Windows 10 / 11
 Başlat menüsünde **PowerShell** aç, bu satırı yapıştır, Enter:
 
 ```powershell
 irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
 ```
 
-Python yoksa kendisi kurar, llama motorunu kurar, model menüsünü açar (önerilen: **orta**) ve masaüstüne **Nova Sl** kısayolu koyar.
-Ya da ZIP'i indir (yeşil **Code → Download ZIP**), klasörü aç, **kur.bat** dosyasına çift tıkla.
-Windows'ta motor komutları PowerShell ile çalışır; makine koruması `C:\`, `Windows`, `Users` gibi klasörleri silmeyi, diski biçimlendirmeyi ve bilgisayarı kapatmayı reddeder.
+Kurulum önce modu sorar:
+- **1) Lokal**: Python (yoksa kendisi kurar) → motor → llama motoru → model menüsü. Önerilen **orta** (Qwen3 4B, ~2,5 GB); çok güçlü bilgisayarda **buyuk** (8B).
+- **2) API**: Python → motor. Lokal model kurulmaz; panelde OpenRouter'a bağlanıp ISA'ya ve havarilere model seçersin.
 
-## Kurulum (Linux)
-Tek satır (git gerekmez):
+Bitince masaüstüne **Nova Sl** kısayolu gelir. Tek satır istemezsen: yeşil **Code → Download ZIP**, klasörü aç, **kur.bat**'a çift tıkla. Windows "bilinmeyen yayıncı" derse **Ek bilgi → Yine de çalıştır**.
 
+### Linux
 ```bash
 curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh
 ```
+Gerekenler: curl, Python 3.10+, `python3-venv`. `superzeka` bulunamazsa: `export PATH="$HOME/.local/bin:$PATH"`
 
-> Not: `nova-sl.pages.dev` Türkiye'de erişime engelli (pages.dev alan adının tamamı); Türkiye'den GitHub adreslerini kullan.
-
-Ya da elle (gerekenler: Python 3.10+, `python3-venv`, git):
-
-```bash
-git clone https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence.git
-cd Nova-Sl-Super-Intelligence
-./kur.sh            # motor + gömülü llama motoru, sonunda model seçme menüsü
-# ./kur.sh --model orta   # menü sormadan önerilen modeli indir
-superzeka           # paneli açar: http://localhost:8765
-```
-
-`superzeka` bulunamazsa: `export PATH="$HOME/.local/bin:$PATH"`
-
-Lokal model sonradan: `superzeka model` (menü) · `superzeka model liste` · `superzeka model dene`
+Soru sormadan kurmak: `./kur.sh --mod yerel --model orta` ya da `./kur.sh --mod api` (Windows'ta `-Mod yerel -Model orta`).
 
 ## Kullanım
-1. Panelde **OpenRouter'a bağlan**.
-2. **Hızlı kurulum** ile tüm slotlara önerilen modelleri ata (ya da tek tek seç).
-3. İsteğini yaz: “Bana basit bir kişisel web sitesi yap”.
-4. Çıkan dosyalar `~/SuperZeka/isler/<id>` altına düşer.
+1. Masaüstündeki **Nova Sl**'ye tıkla ya da `superzeka` yaz: panel tarayıcıda açılır (`http://localhost:8765`).
+2. **Lokal** modda hemen yazabilirsin. **API** modunda önce **OpenRouter'a bağlan** (tek tık, anahtar kopyalamak yok), sonra **Hızlı kurulum** ISA'ya ve 12 havariye önerilen modelleri atar.
+3. İsteğini yaz: "Bana top oyunu yap". ISA'nın planını ve havarileri canlı izlersin.
+4. Proje `~/SuperZeka/isler/<id>` klasörüne düşer; panelden ve telefondan açılır.
 
 Komut satırı:
 ```bash
-superzeka yap "2 üzeri 20'yi hesaplayan bir python betiği yaz ve çalıştır"
-superzeka odacik liste
-superzeka dugumler
+superzeka yap "notlar.txt adında bir dosyaya merhaba yaz"
+superzeka mod             # şu anki mod; superzeka mod yerel | api
+superzeka model           # lokal model menüsü (liste, indir, dene)
+superzeka dugumler        # motorun araçları
 ```
 
-## Telefon uygulaması (Android APK)
-1. Telefondan **https://nova-sl.pages.dev/NovaSl.apk** adresini aç, APK iner. (Aynı dosya [Sürümler](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases) sayfasında da bulunur.)
-2. Dosyaya dokun. Android “bilinmeyen kaynak” izni sorarsa Chrome'a (ya da Dosyalar'a) izin ver, **Yükle**'ye bas.
-3. Bilgisayarda: `superzeka panel --telefon`, panelde **📱 Telefonu bağla**.
-4. Telefonda Nova Sl'yi aç, **QR kodu okut**'a bas, ekrandaki QR'ı okut.
+## Telefon uygulaması (Android)
+1. Telefonda **[NovaSl.apk](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk)** bağlantısını aç, inen dosyaya dokun, **Yükle** (bilinmeyen kaynak izni sorarsa ver).
+2. Bilgisayarda: `superzeka panel --telefon` ya da panelde **📱 Telefonu bağla**.
+3. Telefonda **QR kodu okut** → ekrandaki QR'ı okut.
 
-**Her yerden çalışır** (evde, 4G'de): bilgisayar sana özel, şifreli bir tünel açar; sadece eşleşmiş telefonun girebilir, tünel adresi değişse de uygulama imzalı yeni adresi kendisi bulur. Modem ayarı gerekmez. Ayrıntılar: [TELEFON.md](TELEFON.md)
-
-APK kaynağı `android/` klasöründe; her sürümde GitHub Actions tarafından derlenir. Not: varsayılan imza anahtarı (`android/imza/topluluk.p12`) herkese açıktır; yalnız nova-sl.pages.dev ya da bu deponun Sürümler sayfasından indir. Kendi çatalında `NOVA_KEYSTORE` ile kendi anahtarını kullanabilirsin.
+**Her yerden çalışır** (evde, işte, 4G'de): bilgisayar sana özel şifreli bir tünel açar, yalnız eşleşmiş telefonun girebilir. Modem ayarı gerekmez. Ayrıntılar: [TELEFON.md](TELEFON.md)
 
 ## Güvenlik
-- OpenRouter anahtarı `~/.superzeka/anahtarlar.json` içinde (izin 0600), hiçbir yere gönderilmez.
-- Telefon cihaz anahtarları özetlenmiş (sha256) saklanır; panelden iptal edilebilir.
-- Denetim notları: [DENETIM_v0.7.md](DENETIM_v0.7.md)
+- **Makine koruması**: `rm -rf /`, disk biçimlendirme, `C:\Windows` silme, bilgisayarı kapatma gibi komutlar reddedilir.
+- **İzin kartı**: internete çıkmak, program kurmak, dosya silmek senin onayını bekler.
+- **İzole havariler**: modeller ayrı süreçte çalışır, motora dokunamaz; motoru yalnızca çark sürer.
+- **Anahtar sende**: OpenRouter anahtarı yalnız bilgisayarında, kilitli dosyada (`~/.superzeka/anahtarlar.json`) durur; telefona gitmez.
+- Telefon anahtarları özet (sha256) olarak saklanır, panelden tek tıkla iptal edilir.
 
 ## Bilinen sınırlar
-- Linux ve Windows destekleniyor; macOS sırada.
-- Kabuk komutları dosya sisteminde tam hapsedilmedi (bubblewrap planlanıyor).
-- Telefonda ev dışı erişim için Tailscale gibi bir VPN gerekir.
-- Erken sürüm: hatalar olabilir, issue açmaktan çekinme.
+- Lokal mod işlemciye yüklenir: 4 çekirdekli bir bilgisayarda küçük bir oyun 10 ila 15 dakika sürebilir. Ekran kartı ya da API modu çok daha hızlıdır.
+- Telefondan erişim için bilgisayar açık kalmalı.
+- macOS henüz yok.
+- Erken sürüm: hata görürsen [issue aç](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/issues).
 
-## Testler
+## Geliştiriciler
 ```bash
 pip install pytest . && python -m pytest motor/tests -q
 ```
+Belgeler: [KURULUM.md](KURULUM.md) · [TELEFON.md](TELEFON.md) · [PLAN.md](PLAN.md)
 
 ## English
-Nova Sl is an open-source AI orchestration engine for Linux and Windows: a chief model splits your request into up to 12 tasks, 12 worker models (any OpenRouter model per slot) solve them in parallel, and a local model drives a tool "motor" to actually build the result on your machine, with a safety gate and approval prompts. Includes a web panel and an Android phone app (PWA). Install: `./kur.sh && superzeka` (Linux) or `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex` (Windows PowerShell). UI is in Turkish.
+Nova Sl is an open-source AI orchestration engine for Windows and Linux. A planner model, **ISA**, draws one file map and shared rules for the whole project and splits the request into up to 12 ordered tasks. **12 worker models** (the wheel) write into the same project folder, each seeing the map and the files already written, while a tool engine applies every output immediately behind a safety gate and approval prompts. ISA then reads the whole project, links and fixes it, and hands you one working result. Choose **Local** mode (one local llama.cpp model plays ISA and all 12 workers, offline) or **API** mode (OpenRouter models, nothing heavy installed). Includes a web panel and an Android app that works from anywhere. Windows: `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex`. UI is in Turkish.
 
 ## Lisans
 MIT. `motor/_ucuncu/qrcode` BSD lisanslıdır.

@@ -22,5 +22,5 @@ Windows "bilinmeyen yayıncı" uyarısı verirse: **Ek bilgi → Yine de çalı�
 - API modu: panelde OpenRouter'a bağlan → Hızlı kurulum (ISA + 12 havariye model atanır).
 - Anahtarlar sadece senin bilgisayarında durur.
 
-## Not
-`nova-sl.pages.dev` Türkiye'de erişime engelli (pages.dev'in tamamı). Türkiye'den GitHub adreslerini kullan.
+## Telefon
+APK: https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk · eşleştirme: [TELEFON.md](TELEFON.md)

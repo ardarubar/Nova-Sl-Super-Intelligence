@@ -4,7 +4,7 @@ Telefon, bilgisayarındaki Nova Sl motoruna **her yerden** bağlanır: evde, iş
 sabit IP gerekmez. Motor her zaman bilgisayarda çalışır; telefon ona uzaktan talimat verir.
 
 ## Bir kez kurulum (2 dakika)
-1. Telefona APK'yı kur: https://nova-sl.pages.dev/NovaSl.apk (Android "bilinmeyen kaynak" izni sorarsa izin ver).
+1. Telefona APK'yı kur: https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk (Android "bilinmeyen kaynak" izni sorarsa izin ver).
 2. Bilgisayarda: `superzeka panel --telefon` (ya da panelde **📱 Telefonu bağla** → **Telefon erişimini aç**).
    İlk seferde uzaktan erişim aracı (cloudflared, ~40 MB) kendiliğinden iner. Ekranda QR çıkar.
 3. Telefonda Nova Sl'yi aç → **QR kodu okut** → bilgisayardaki QR'ı okut. Bitti.
@@ -22,11 +22,11 @@ sabit IP gerekmez. Motor her zaman bilgisayarda çalışır; telefon ona uzaktan
 - Sadece ev Wi-Fi'ı istiyorsan: `superzeka panel --telefon --sadece-ev` (geri açmak için `--her-yerden`), ya da paneldeki düğme.
 
 ## Kullanım
-- **Kadro**: OpenRouter → **Bağlan** → açılan sayfada giriş yap, **Authorize** → çıkan kodu kopyala, uygulamaya yapıştır, **Bağla**.
-  Sonra Şef ve havari kartlarına dokun, modeli ara, seç. **⚡ Hızlı kurulum** hepsine önerilen modelleri atar.
-- **Sohbet**: isteğini yaz, gönder. Şef'in ilerlemesi canlı görünür. İnternete bağlanma, program kurma, silme gibi işlerde
+- **Kadro** (API modu): OpenRouter → **Bağlan** → açılan sayfada giriş yap, **Authorize** → çıkan kodu kopyala, uygulamaya yapıştır, **Bağla**.
+  Sonra ISA ve havari kartlarına dokun, modeli ara, seç. **⚡ Hızlı kurulum** hepsine önerilen modelleri atar.
+- **Sohbet**: isteğini yaz, gönder. ISA'nın planı ve havarilerin ilerlemesi canlı görünür. İnternete bağlanma, program kurma, silme gibi işlerde
   **Onay gerekiyor** kartı çıkar: İzin ver / Hepsine izin / Reddet. **Durdur** ile işi kesebilirsin.
-- **Ayarlar**: eşleşmeyi kaldır.
+- **Ayarlar**: çalışma modunu (Lokal / API) ve lokal modeli değiştir, eşleşmeyi kaldır.
 
 ## Güvenlik
 - Telefon erişimi kapalı başlar; sen açınca açılır. **Erişimi kapat** tüneli de kapatır.

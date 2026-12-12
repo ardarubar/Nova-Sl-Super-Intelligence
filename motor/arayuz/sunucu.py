@@ -1,5 +1,5 @@
 """SÜPERZEKA paneli: teknik bilgi gerektirmeyen yerel arayüz.
-OpenRouter'a tek tıkla bağlan, Şef ve 12 havariye tıklayarak model seç, isteğini yaz, canlı izle."""
+OpenRouter'a tek tıkla bağlan, ISA ve 12 havariye tıklayarak model seç, isteğini yaz, canlı izle."""
 from __future__ import annotations
 
 import json
