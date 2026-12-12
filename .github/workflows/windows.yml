@@ -78,9 +78,11 @@ jobs:
           $v = & "$env:USERPROFILE\.superzeka\bin\superzeka.cmd" --version
           $v
           # indirilen kaynak bu commit mi? (main.zip degil)
-          $yerel = Get-Content "$env:USERPROFILE\Nova-Sl\motor\__init__.py" -Raw
-          $uzak = (Invoke-WebRequest "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/motor/__init__.py" -UseBasicParsing).Content
-          if ($yerel.Replace("`r","") -ne $uzak.Replace("`r","")) { Write-Host "indirilen kaynak bu commit degil"; exit 1 }
+          # (bayt bayt karsilastir: PS 5.1 Get-Content UTF-8'i ANSI okur)
+          Invoke-WebRequest "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/motor/__init__.py" -OutFile "$env:RUNNER_TEMP\init.py" -UseBasicParsing
+          $h1 = (Get-FileHash "$env:USERPROFILE\Nova-Sl\motor\__init__.py").Hash
+          $h2 = (Get-FileHash "$env:RUNNER_TEMP\init.py").Hash
+          if ($h1 -ne $h2) { Write-Host "indirilen kaynak bu commit degil ($h1 / $h2)"; exit 1 }
           $ks = Join-Path ([Environment]::GetFolderPath('Desktop')) "Nova Sl.lnk"
           if (-not (Test-Path $ks)) { Write-Host "masaustu kisayolu yok: $ks"; exit 1 }
           $bm = Join-Path ([Environment]::GetFolderPath('Programs')) "Nova Sl.lnk"
