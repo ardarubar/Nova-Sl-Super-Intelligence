@@ -3,8 +3,10 @@
 # Tek satır (PowerShell'e yapıştır):
 #   irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
 # İndirdiğin klasörden: kur.bat dosyasına çift tıkla
-# Seçenekler:  -Model mini|kucuk|orta|buyuk|yok    -Cekirdek  (llama motoru olmadan)
-param([string]$Model = $env:NOVASL_MODEL, [switch]$Cekirdek)
+# Seçenekler:  -Mod yerel|api   -Model mini|kucuk|orta|buyuk|yok    -Cekirdek  (llama motoru olmadan)
+#   yerel (Lokal): bilgisayardaki model hem ISA (beyin) hem 12 havari (çark) — güçlü bilgisayar
+#   api          : ISA ve 12 havari internetteki modeller, lokal model kurulmaz — zayıf bilgisayar
+param([string]$Mod = $env:NOVASL_MOD, [string]$Model = $env:NOVASL_MODEL, [switch]$Cekirdek)
 
 $ErrorActionPreference = "Continue"   # yerel programların stderr çıktısı kurulumu durdurmasın
 $ProgressPreference = "SilentlyContinue"
@@ -42,6 +44,24 @@ if (-not $Kaynak) {
     Tamam "indirildi: $Hedef"
 }
 Set-Location $Kaynak
+
+# ---------------------------------------------------------------- mod seçimi
+if (-not $Mod) {
+    if ($Model -or $Cekirdek -or $env:CI) { $Mod = "yerel" }
+    else {
+        Write-Host ""
+        Write-Host "Nova Sl nasıl çalışsın?" -ForegroundColor Cyan
+        Write-Host "  1) Lokal: bilgisayardaki model hem ISA (beyin) hem 12 havari (çark) — güçlü bilgisayar, internetsiz"
+        Write-Host "  2) API:   ISA ve 12 havari internetteki modeller — zayıf bilgisayar, lokal model kurulmaz"
+        $c = $null
+        try { $c = Read-Host "Seçim [1/2] (varsayılan 1)" } catch {}
+        $Mod = if ("$c".Trim() -in @("2", "api", "a")) { "api" } else { "yerel" }
+    }
+}
+if ($Mod -eq "lokal") { $Mod = "yerel" }
+if ($Mod -notin @("yerel", "api")) { Dur "-Mod yerel ya da api olmalı" }
+if ($Mod -eq "api") { $Cekirdek = $true }
+Tamam "mod: $Mod"
 
 # ---------------------------------------------------------------- 1) Python
 function Python-Bul {
@@ -100,6 +120,7 @@ if (($kp -split ";") -notcontains $Bin) {
 }
 $env:Path = "$Bin;$env:Path"
 Tamam "superzeka komutu eklendi"
+& (Join-Path $Venv "Scripts\superzeka.exe") mod $Mod | Out-Null
 
 # Masaüstü ve Başlat menüsü kısayolu
 try {
@@ -153,6 +174,7 @@ if ($Llama) {
 }
 
 Write-Host ""
-Write-Host "✓ Nova Sl kuruldu." -ForegroundColor Green
+if ($Mod -eq "api") { Write-Host "▸ API modu: lokal model kurulmadı. Panelde OpenRouter'a bağlan, ISA'ya ve havarilere model seç." -ForegroundColor Cyan }
+Write-Host "✓ Nova Sl kuruldu ($Mod modu; değiştirmek için: superzeka mod yerel|api)." -ForegroundColor Green
 Write-Host "  Başlat: masaüstündeki 'Nova Sl' kısayolu  ya da yeni bir terminalde:  superzeka"
 Write-Host "  Telefon: superzeka panel --telefon   ·   Model: superzeka model"

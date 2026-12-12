@@ -5,7 +5,7 @@ import os
 
 SLOTLAR = ["sef"] + [f"h{i}" for i in range(1, 13)]
 VARSAYILAN_ROLLER = {
-    "sef": "Şef: araştırır, ≤12 göreve böler, sıralar, değerlendirir",
+    "sef": "ISA (beyin): proje haritasını çizer, ≤12 göreve böler, sıralar, sonunda hepsini birleştirir",
     "h1": "Mimar: yapıyı ve planı kurar", "h2": "Kodcu: kodu yazar",
     "h3": "Test ve hata avcısı: kodu sınar, hataları bulur", "h4": "Araştırmacı: bilgi toplar",
     "h5": "Yazar: metin, belge, açıklama", "h6": "Çevirmen", "h7": "Veri analisti",

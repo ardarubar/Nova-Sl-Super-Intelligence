@@ -228,6 +228,8 @@ def main(argv=None):
     pn.add_argument("--sadece-ev", action="store_true", help="uzaktan erişimi (tünel) kapat, telefon sadece ev Wi-Fi'ından bağlansın")
     pn.add_argument("--her-yerden", action="store_true", help="uzaktan erişimi (tünel) yeniden aç")
     alt.add_parser("dugumler")
+    mo = alt.add_parser("mod", help="çalışma modu: yerel (lokal model ISA + 12 havari) | api (ISA + 12 havari API'den)")
+    mo.add_argument("secim", nargs="?", choices=["yerel", "api", "sec"])
     md = alt.add_parser("model", help="lokal AI modeli: liste | indir AD | sec AD | sil AD | kur (menü)")
     md.add_argument("eylem", nargs="?", default="kur", choices=["liste", "indir", "sec", "sil", "kur", "dene"])
     md.add_argument("ad", nargs="?")
@@ -261,13 +263,26 @@ def main(argv=None):
         p.add_argument("--model", default=None, help="gömülü GGUF model yolu")
         p.add_argument("--uzak", default=None, help="OpenAI uyumlu yerel sunucu, ör. http://127.0.0.1:8000/v1")
         p.add_argument("--model-adi", default="qwen4-35b-a3b")
-        p.add_argument("--baglam", type=int, default=8192)
+        p.add_argument("--baglam", type=int, default=16384)
         p.add_argument("--onbellek", default="./plan_onbellek.json")
         p.add_argument("--onay", default="", help="onaylanan adım id'leri, virgülle")
     a = ap.parse_args(argv)
 
     if a.komut == "model":
         return model_komutu(a)
+    if a.komut == "mod":
+        from . import mod as M
+        if a.secim in ("yerel", "api"):
+            M.kaydet(a.secim)
+        elif a.secim == "sec":
+            M.etkilesimli_sec()
+        m = M.secili()
+        print(f"Mod: {m or 'seçilmemiş'}" + (f" — {M.ACIKLAMA[m]}" if m else "  (seç: superzeka mod yerel | api)"))
+        if m == "yerel" and not __import__("motor.modeller", fromlist=["aktif_yol"]).aktif_yol():
+            print("  Lokal model yok: superzeka model")
+        if m == "api":
+            print("  ISA ve havarileri seç: panelde OpenRouter'a bağlan (superzeka)")
+        return 0
     hazirla(getattr(a, "eklentiler", None))
     if a.komut == "dugumler":
         for d in KAYIT.liste():
@@ -304,7 +319,7 @@ def main(argv=None):
                 raise RuntimeError("lokal AI modeli yok: Ayarlar → Lokal model'den indir (ya da terminalde: superzeka model)")
             return k
         uyg = Uygulama(kontrolcu_yap, kadro, OpenRouter(), os.path.join(a.calisma, "isler"),
-                       Hafiza(os.path.join(a.calisma, "hafiza.db")))
+                       Hafiza(os.path.join(a.calisma, "hafiza.db")), motor_yap=lambda: motor_olustur(set(), gunluk))
         uyg.telefon.port = uyg.telefon.ayar().get("port", a.telefon_port) if not a.telefon else a.telefon_port
         srv = calistir(uyg, a.port, not a.tarayici_acma)
         if a.telefon:
@@ -338,18 +353,22 @@ def main(argv=None):
         from .cark import Cark
         from .hafiza import Hafiza
         onay = {x for x in a.onay.split(",") if x}
-        k = kontrolcu_olustur(a, motor_olustur(onay, a.gunluk))
-        if k is None:
-            print("--model <gguf> ya da --uzak <url> gerekli"); return 2
+        from . import mod as M
+        mod = M.etkin(kadro)
+        motor = motor_olustur(onay, a.gunluk)
+        k = kontrolcu_olustur(a, motor) if (mod != "api" or a.model or a.uzak) else None
+        if mod != "api" and k is None:
+            print("Lokal mod: model yok (superzeka model) — ya da API moduna geç: superzeka mod api"); return 2
         if sys.stdin.isatty():      # terminalde onay gereken adımı anında sor
             def sor(bilgi):
                 print(f"\n⚠ ONAY: {bilgi['dugum']} ({bilgi['risk']}) {json.dumps(bilgi['params'], ensure_ascii=False, default=str)[:400]}")
                 return input("  İzin verilsin mi? [e/H] ").strip().lower() in ("e", "evet", "y", "yes")
-            k.motor.kapi.onay_sor = sor
-        r = Cark(k, kadro, Hafiza(a.hafiza), olay=lambda m: print("·", m, flush=True)).yap(a.istek, os.path.abspath(a.calisma))
+            motor.kapi.onay_sor = sor
+        r = Cark(k, kadro, Hafiza(a.hafiza), olay=lambda m: print("·", m, flush=True), mod=mod or "api",
+                 motor=motor).yap(a.istek, os.path.abspath(a.calisma))
         with open(os.path.join(a.calisma, "son_rapor.json"), "w", encoding="utf-8") as f:
             json.dump(r, f, ensure_ascii=False, indent=2, default=str)
-        print("\nŞEF:", r.get("kullaniciya") or r.get("uyari") or "-")
+        print("\nISA:", r.get("kullaniciya") or r.get("uyari") or "-")
         print("DOSYALAR:", ", ".join(r["dosyalar"]) or "-")
         print(f"DURUM: {r['durum']} · {len(r['turlar'])} tur · {r['sure_sn']} sn · ayrıntı: son_rapor.json")
         return 0 if r["durum"] == "basarili" else 1

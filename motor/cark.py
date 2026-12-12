@@ -1,14 +1,20 @@
-"""ÇARK: kullanıcı odacığı (1 Şef + 12 Havari) ile motor arasındaki yerel model.
+"""ÇARK: ISA (beyin, ortada) + 12 havari (çark) motoru TEK BİR PROJE olarak çalıştırır.
 
-  KULLANICI ─► ŞEF: araştır, ≤12 göreve böl, sırala ─► 12 HAVARİ: çözüm üret
-           ─► ÇARK KUYRUĞU (sıralı) ─► LOKAL AI motorla tek tek yapar ─► RAPOR ─► ŞEF değerlendirir
-           ─► eksik varsa tamamlama işleri tekrar çarka (en çok N tur) ─► ŞEF kullanıcıya geri bildirir
+  KULLANICI ─► ISA: isteği incele, TEK proje haritası + ortak sözleşmeler, ≤12 göreve böl, sırala
+           ─► ÇARK DÖNER: havariler görevleri sırayla yapar; her biri haritayı ve projenin o anki
+              dosyalarını görür, AYNI klasöre yazar, motor her çıktıyı hemen uygular
+           ─► ISA bütün projeyi okur, parçaları bağlar, eksik/yanlışı düzeltir (en çok N tur)
+           ─► ISA kullanıcıya tek parça ürünü sunar
 
-Odacık ayrı, izole bir süreçtir; motora erişemez. Motoru SADECE çark çalıştırır."""
+İki mod (kurulumda seçilir, motor/mod.py):
+  yerel : lokal model hem ISA hem 12 havari; havariler tek tek sırayla.
+  api   : ISA ve havariler API modelleri; izole süreçte (python -I), bağımsız görevler aynı anda.
+Odacık motora erişemez. Motoru SADECE çark çalıştırır; her adım makine koruma kapısından geçer."""
 from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -70,139 +76,314 @@ def _dosyalari_temizle(dosyalar) -> list[dict]:
     return temiz[:50]
 
 
+def _yerel_isci():
+    """calisan.py'yi (stdlib) lokal modda modül olarak yükler."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("novasl_calisan", ISCI)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def yol_duzelt(yol: str, harita: list[str]) -> str | None:
+    """Havarinin yazdığı yolu tek proje klasörüne oturtur. Dışarı kaçan yol → None."""
+    y = str(yol).strip().replace("\\", "/")
+    while y.startswith("./"):
+        y = y[2:]
+    if not y or y.startswith(("/", "~")) or re.match(r"^[A-Za-z]:", y) or ".." in y.split("/"):
+        return None
+    if y in harita:
+        return y
+    sonu = [h for h in harita if y.endswith("/" + h)]           # "oyunum/js/oyun.js" → "js/oyun.js"
+    if len(sonu) == 1:
+        return sonu[0]
+    ayni_ad = [h for h in harita if h.rsplit("/", 1)[-1] == y.rsplit("/", 1)[-1]]
+    if len(ayni_ad) == 1 and "/" not in y:                       # "oyuncu.svg" → "assets/oyuncu.svg"
+        return ayni_ad[0]
+    return y
+
+
+ATLA = {".git", "node_modules", "__pycache__", ".venv", "venv", ".superzeka"}
+
+
+def proje_durumu(dizin: str, sinir: int = 40000, oncelik: list[str] | None = None) -> dict:
+    """Projenin o anki hali: dosya ağacı + metin dosyalarının içeriği (ISA ve havariler görsün diye)."""
+    agac = []
+    for kok, dizinler, dosyalar in os.walk(dizin):
+        dizinler[:] = sorted(d for d in dizinler if d not in ATLA)
+        for d in sorted(dosyalar):
+            agac.append(os.path.relpath(os.path.join(kok, d), dizin).replace(os.sep, "/"))
+    agac = agac[:300]
+    sira = [y for y in (oncelik or []) if y in agac] + [y for y in agac if y not in (oncelik or [])]
+    icerik, toplam = {}, 0
+    for y in sira:
+        if toplam >= sinir:
+            break
+        tam = os.path.join(dizin, y)
+        try:
+            boy = os.path.getsize(tam)
+            with open(tam, "rb") as f:
+                ham = f.read(min(boy, 30000))
+            metin = ham.decode("utf-8")
+            if boy > 30000:
+                metin += "\n…(dosya uzun, kısaltıldı)"
+        except UnicodeDecodeError:
+            metin = f"(ikili dosya, {boy} bayt)"
+        except OSError:
+            continue
+        icerik[y] = metin
+        toplam += len(metin)
+    return {"agac": agac, "icerik": icerik}
+
+
 class Cark:
-    def __init__(self, kontrolcu, kadro: Kadro | None = None, hafiza=None, danis=odaciga_danis,
-                 max_tamamlama: int = 2, olay=None, iptal=None):
+    def __init__(self, kontrolcu=None, kadro: Kadro | None = None, hafiza=None, danis=None,
+                 max_tamamlama: int = 2, olay=None, iptal=None, mod: str | None = None, motor=None, router=None):
         import threading
-        self.kontrolcu = kontrolcu          # yerel model + motor (beyin.Kontrolcu)
-        self.motor = kontrolcu.motor
+        from . import mod as modlar
+        self.kontrolcu = kontrolcu          # lokal mod: lokal model (+ eski motor_istegi için kontrolcü)
+        self.motor = motor or getattr(kontrolcu, "motor", None)
+        if self.motor is None:
+            from .workflow import Motor
+            self.motor = Motor()
         self.kadro = kadro or Kadro()
-        self.hafiza, self.danis, self.max_tamamlama = hafiza, danis, max_tamamlama
+        self.hafiza, self.max_tamamlama = hafiza, max_tamamlama
         self.olay = olay or (lambda m: None)   # canlı ilerleme bildirimi (CLI yazar, sunucu kaydeder)
         self.iptal = iptal or getattr(self.motor, "iptal", None) or threading.Event()
+        self.mod = mod or modlar.etkin(self.kadro) or ("yerel" if kontrolcu is not None else "api")
+        self.router = router
+        self._ozel_danis = danis
+        self._isci = None
 
-    # ------------------------------------------------------------ kuyruktaki tek iş
-    def _is_yap(self, is_: dict, b: Baglam) -> dict:
+    # ------------------------------------------------------------ beyin: API ya da lokal
+    def _danis(self, kip: str, yuk: dict) -> dict:
+        if self._ozel_danis is not None:
+            r = self._ozel_danis(kip, yuk, self.kadro)
+        elif self.mod == "yerel":
+            r = self._yerel_danis(kip, yuk)
+        else:
+            r = odaciga_danis(kip, yuk, self.kadro, router=self.router, iptal=self.iptal)
+        return r if isinstance(r, dict) else {"ok": False, "hata": "odacık geçersiz cevap verdi"}
+
+    def _yerel_model(self):
+        return getattr(self.kontrolcu, "model", None)
+
+    def _yerel_danis(self, kip: str, yuk: dict) -> dict:
+        model = self._yerel_model()
+        if self._isci is None:
+            self._isci = _yerel_isci()
+        roller = {s: self.kadro.slotlar[s].get("rol") for s in self.kadro.slotlar}
+        paket = {"sef": {"slot": "sef", "model": "yerel", "rol": roller["sef"]},
+                 "havariler": [{"slot": s, "model": "yerel", "rol": roller[s]} for s in roller if s != "sef"]}
+
+        def cagir(slot, sistem, kullanici, zaman, json_mod):
+            if self.iptal.is_set():
+                raise RuntimeError("durduruldu")
+            return model.sohbet(sistem, kullanici, json_mod=json_mod)
+        return self._isci.calistir({"kip": kip, **yuk, **paket, "sirali": True, "zaman_asimi": 1800}, cagir)
+
+    def _hazir_degil(self) -> str | None:
+        if self._ozel_danis is not None:
+            return None
+        if self.mod == "yerel":
+            m = self._yerel_model()
+            if m is None or not hasattr(m, "sohbet"):
+                return "Lokal mod seçili ama lokal model yok: Ayarlar → Lokal AI modeli'nden indir (terminal: superzeka model)"
+            return None
+        if not self.kadro.hazir_mi():
+            return "API modu seçili ama ISA'ya (şef) model atanmamış: OpenRouter'a bağlan ve ISA'ya model seç"
+        return None
+
+    # ------------------------------------------------------------ bir çıktıyı motorla uygula
+    def _uygula(self, is_: dict, b: Baglam, harita: list[str]) -> dict:
         sonuc = {"sira": is_.get("sira"), "baslik": is_.get("baslik", ""), "havari": is_.get("havari", "")}
         if is_.get("ok") is False:
-            return {**sonuc, "durum": "atlandi", "neden": is_.get("hata", "havari çözüm üretemedi")}
+            return {**sonuc, "durum": "atlandi", "neden": str(is_.get("hata", "havari çözüm üretemedi"))[:300]}
         adimlar = {}
-        dosyalar = _dosyalari_temizle(is_.get("dosyalar"))
-        if dosyalar:   # içerik değişken olarak verilir: dosyadaki {{ }} şablon diye çözülmez
-            akis = {"degiskenler": {f"icerik_{i + 1}": f["icerik"] for i, f in enumerate(dosyalar[:50])},
-                    "adimlar": [{"id": f"d{i + 1}", "dugum": "fs.yaz",
-                                 "params": {"yol": f["yol"], "icerik": f"{{{{ var.icerik_{i + 1} }}}}"}}
-                                for i, f in enumerate(dosyalar[:50])]}
-            r = self.motor.akis_calistir(akis, b)
-            adimlar["dosyalar"] = {"durum": r["durum"], "yazilan": [f["yol"] for f in dosyalar
-                                                                   if r["adimlar"].get(f"d{dosyalar.index(f) + 1}", {}).get("ok")],
-                                   "hatalar": {k: v["hata"] for k, v in r["adimlar"].items() if not v["ok"]}}
+        dosyalar, reddedilen = [], []
+        for f in _dosyalari_temizle(is_.get("dosyalar")):
+            y = yol_duzelt(f["yol"], harita)
+            if y is None:
+                reddedilen.append(f["yol"])
+            else:
+                dosyalar.append({"yol": y, "icerik": f["icerik"]})
+        if dosyalar or reddedilen:
+            hatalar = {f"red{i + 1}": f"proje klasörü dışına yazamaz: {y}" for i, y in enumerate(reddedilen)}
+            yazilan = []
+            if dosyalar:   # içerik değişken olarak verilir: dosyadaki {{ }} şablon diye çözülmez
+                akis = {"degiskenler": {f"icerik_{i + 1}": f["icerik"] for i, f in enumerate(dosyalar)},
+                        "adimlar": [{"id": f"d{i + 1}", "dugum": "fs.yaz",
+                                     "params": {"yol": f["yol"], "icerik": f"{{{{ var.icerik_{i + 1} }}}}"}}
+                                    for i, f in enumerate(dosyalar)]}
+                r = self.motor.akis_calistir(akis, b)
+                yazilan = [f["yol"] for i, f in enumerate(dosyalar) if r["adimlar"].get(f"d{i + 1}", {}).get("ok")]
+                hatalar.update({k: v["hata"] for k, v in r["adimlar"].items() if not v["ok"]})
+                for y in yazilan:
+                    if y not in harita:
+                        harita.append(y)
+            durum = "basarili" if not hatalar else ("iptal" if self.iptal.is_set() else "basarisiz")
+            if not hatalar and dosyalar and r["durum"] != "basarili":
+                durum = r["durum"]
+            adimlar["dosyalar"] = {"durum": durum, "yazilan": yazilan, "hatalar": hatalar}
+        plan = []
+        for a in is_.get("adimlar") if isinstance(is_.get("adimlar"), list) else []:
+            if isinstance(a, dict) and isinstance(a.get("dugum"), str):
+                plan.append({"id": str(a.get("id") or f"s{len(plan) + 1}"), "dugum": a["dugum"],
+                             "params": a.get("params") if isinstance(a.get("params"), dict) else {},
+                             "bagimli": [x for x in a.get("bagimli") or [] if isinstance(x, str)]
+                             if isinstance(a.get("bagimli"), list) else []})
+        plan = plan[:10]
+        if plan:
+            from .beyin import MODELE_KAPALI, Kontrolcu
+            plan = [a for a in plan if a.get("dugum") not in MODELE_KAPALI]
+            try:
+                hatalar = Kontrolcu.dogrula({"adimlar": plan}) if plan else ["izin verilmeyen düğüm"]
+            except Exception as e:
+                hatalar = [f"plan bozuk: {type(e).__name__}: {e}"]
+            if hatalar:
+                adimlar["motor"] = {"durum": "basarisiz", "plan": plan, "hatalar": {"plan": "; ".join(hatalar)[:500]}}
+            else:
+                try:
+                    s = self.motor.akis_calistir({"adimlar": plan}, Baglam(b.calisma_dizini))
+                except Exception as e:
+                    s = {"durum": "basarisiz", "adimlar": {"motor": {"ok": False, "hata": f"{type(e).__name__}: {e}"}}}
+                adimlar["motor"] = {"durum": s["durum"], "plan": plan,
+                                    "ciktilar": {k: str(v.get("veri"))[:800] for k, v in s.get("adimlar", {}).items()},
+                                    "hatalar": {k: v.get("hata") for k, v in s.get("adimlar", {}).items() if not v.get("ok")}}
         mi = str(is_.get("motor_istegi") or "").strip()
-        if mi:
-            if dosyalar:
-                mi += "\n(Bu dosyalar zaten yazıldı: " + ", ".join(f["yol"] for f in dosyalar) + ")"
+        if mi and self.kontrolcu is not None and hasattr(self.kontrolcu, "yap"):   # eski biçim
             try:
                 r = self.kontrolcu.yap(mi, Baglam(b.calisma_dizini))
-            except Exception as e:   # model zaman aşımı vb. döngüyü öldürmez, rapora yazılır
+            except Exception as e:
                 r = {"plan": {"plan": {"adimlar": []}}, "sonuc": {"durum": "basarisiz", "adimlar": {
                     "kontrolcu": {"ok": False, "hata": f"{type(e).__name__}: {e}"}}}}
             s = r["sonuc"]
-            adimlar["motor"] = {"durum": s["durum"], "plan": r["plan"]["plan"].get("adimlar", []),
-                                "ciktilar": {k: str(v.get("veri"))[:800] for k, v in s.get("adimlar", {}).items()},
+            adimlar["istek"] = {"durum": s["durum"], "plan": r["plan"]["plan"].get("adimlar", []),
                                 "hatalar": {k: v.get("hata") for k, v in s.get("adimlar", {}).items() if not v.get("ok")}}
         durumlar = [a["durum"] for a in adimlar.values()]
         durum = ("basarili" if all(d == "basarili" for d in durumlar) else
                  "onay_bekliyor" if "onay_bekliyor" in durumlar else "iptal" if "iptal" in durumlar else "basarisiz")
         return {**sonuc, "durum": durum if adimlar else "bos", **adimlar}
 
-    def _kuyrugu_isle(self, kuyruk: list[dict], b: Baglam, tur: int) -> list[dict]:
-        rapor = []
-        for i, is_ in enumerate(kuyruk, 1):   # TEK TEK, sırayla
-            if self.iptal.is_set():
-                rapor.append({"sira": is_.get("sira"), "baslik": is_.get("baslik", ""), "durum": "iptal"})
-                continue
-            self.olay(f"tur {tur} · iş {i}/{len(kuyruk)} · {is_.get('havari', '')} · {is_.get('baslik', '')}")
-            r = self._is_yap(is_, b)
-            self.olay(f"   → {r['durum']}")
-            rapor.append(r)
-        return rapor
+    # ------------------------------------------------------------ çark sırası
+    def _dalgalar(self, gorevler: list[dict]) -> list[list[dict]]:
+        """Sırayla: lokal modda her görev tek başına; API modunda birbirini beklemeyen
+        görevler aynı turda (hepsi yine aynı haritaya ve aynı klasöre yazar)."""
+        if self.mod == "yerel":
+            return [[g] for g in gorevler]
+        seviye = {}
+        for g in gorevler:
+            seviye[g["sira"]] = 1 + max([seviye.get(b, 0) for b in g.get("bagimli") or []] or [0])
+        dalgalar: dict[int, list] = {}
+        for g in gorevler:
+            dalgalar.setdefault(seviye[g["sira"]], []).append(g)
+        return [dalgalar[k] for k in sorted(dalgalar)]
+
+    @staticmethod
+    def _ozet(r: dict) -> dict:
+        o = {k: r.get(k) for k in ("sira", "havari", "baslik", "durum", "neden")}
+        for k in ("dosyalar", "motor", "istek"):
+            if k in r:
+                o[k] = {"durum": r[k]["durum"], "yazilan": r[k].get("yazilan"), "hatalar": r[k].get("hatalar"),
+                        "ciktilar": {a: str(v)[:300] for a, v in (r[k].get("ciktilar") or {}).items()}}
+        return o
 
     # ------------------------------------------------------------ ana döngü
     def yap(self, istek: str, calisma_dizini: str) -> dict:
         t0 = time.time()
         os.makedirs(calisma_dizini, exist_ok=True)
         b = Baglam(os.path.abspath(calisma_dizini))
-        sonuc: dict = {"istek": istek, "turlar": [], "calisma_dizini": b.calisma_dizini}
-
-        if not self.kadro.hazir_mi():
-            self.olay("odacıkta şef yok: lokal AI tek başına çalışıyor")
-            r = self._is_yap({"sira": 1, "baslik": istek[:60], "havari": "yerel", "motor_istegi": istek}, b)
-            sonuc.update(durum="basarili" if r["durum"] == "basarili" else ("iptal" if r["durum"] == "iptal" else "kismi"),
-                         turlar=[{"tur": 1, "rapor": [r]}],
-                         kullaniciya="", uyari="odacıkta şef atanmamış, lokal AI tek başına çalıştı")
+        sonuc: dict = {"istek": istek, "mod": self.mod, "turlar": [], "calisma_dizini": b.calisma_dizini}
+        eksik = self._hazir_degil()
+        if eksik:
+            self.olay(eksik)
+            sonuc.update(durum="hata", uyari=eksik, kullaniciya=eksik)
             return self._bitir(sonuc, t0)
+        from .beyin import katalog
+        sinir = 9000 if self.mod == "yerel" else 40000
+        ortak = {"gorev": istek, "katalog": katalog(), "durum_sinir": sinir,
+                 "azami_gorev": 6 if self.mod == "yerel" else 12}
 
-        # 1) Şef böler + havariler çözer (odacık, izole)
-        self.olay("şef isteği inceliyor, görevlere bölüyor; havariler çözüyor")
-        plan = self.danis("planla", {"gorev": istek}, self.kadro)
-        if not isinstance(plan, dict):
-            plan = {"ok": False, "hata": "odacık geçersiz cevap"}
-        sonuc["odacik_plan"] = {k: plan.get(k) for k in ("ok", "analiz", "gorevler", "hata", "sure")}
-        if not plan.get("ok") or not isinstance(plan.get("kuyruk"), list) or not plan["kuyruk"]:
+        # 1) ISA: tek proje haritası + görevler
+        self.olay("ISA isteği inceliyor: proje haritası, ortak kurallar, görevler")
+        plan = self._danis("planla", ortak)
+        if not plan.get("ok") or not isinstance(plan.get("gorevler"), list) or not plan["gorevler"]:
             neden = str(plan.get("hata") or "plan boş")[:300]
-            self.olay(f"odacık plan veremedi ({neden}): lokal AI tek başına devam ediyor")
-            plan = {"kuyruk": [{"sira": 1, "baslik": istek[:60], "havari": "yerel", "motor_istegi": istek}]}
-            sonuc["uyari"] = f"odacık başarısız ({neden}), lokal AI tek başına devam etti"
-        for h in plan["kuyruk"]:
-            if isinstance(h, dict) and h.get("ok") is False:
-                self.olay(f"   {h.get('havari', '?')} çözüm üretemedi: {str(h.get('hata', ''))[:200]}")
-        plan["kuyruk"] = [h for h in plan["kuyruk"] if isinstance(h, dict)]
+            self.olay(f"ISA plan veremedi: {neden}")
+            sonuc.update(durum="hata", uyari=f"ISA plan veremedi ({neden})", kullaniciya="")
+            return self._bitir(sonuc, t0)
+        plan = {k: plan.get(k) for k in ("analiz", "proje", "yapi", "sozlesmeler", "gorevler")}
+        sonuc["plan"] = plan
+        harita = [d["yol"] for d in plan.get("yapi") or [] if isinstance(d, dict) and d.get("yol")]
+        self.olay(f"ISA {len(plan['gorevler'])} göreve böldü · {plan.get('proje') or ''}".rstrip(" ·"))
 
-        kuyruk, tum_rapor, son_deger = plan["kuyruk"], [], {}
+        # 2) Çark döner: havariler sırayla, aynı klasörde
+        rapor = []
+        for dalga in self._dalgalar(plan["gorevler"]):
+            if self.iptal.is_set():
+                rapor += [{"sira": g["sira"], "havari": g["havari"], "baslik": g["baslik"], "durum": "iptal"} for g in dalga]
+                continue
+            for g in dalga:
+                self.olay(f"çark · görev {g['sira']}/{len(plan['gorevler'])} · {g['havari']} · {g['baslik']}")
+            r = self._danis("dalga", {**ortak, "plan": plan, "isler": dalga,
+                                       "durum": proje_durumu(b.calisma_dizini, sinir, harita)})
+            cikti = r.get("sonuclar") if r.get("ok") and isinstance(r.get("sonuclar"), list) else \
+                [{**g, "ok": False, "hata": r.get("hata", "havari cevap vermedi")} for g in dalga]
+            for c in sorted((c for c in cikti if isinstance(c, dict)), key=lambda c: c.get("sira") or 0):
+                if self.iptal.is_set():
+                    rapor.append({"sira": c.get("sira"), "havari": c.get("havari"), "baslik": c.get("baslik"), "durum": "iptal"})
+                    continue
+                u = self._uygula(c, b, harita)
+                if c.get("ok") is False:
+                    self.olay(f"   {c.get('havari', '?')} yapamadı: {str(c.get('hata', ''))[:200]}")
+                else:
+                    self.olay(f"   → {u['durum']}" + (f" · {', '.join(u['dosyalar']['yazilan'])}" if u.get("dosyalar", {}).get("yazilan") else ""))
+                rapor.append(u)
+        sonuc["turlar"].append({"tur": 1, "asama": "havariler", "rapor": rapor})
+
+        # 3) ISA birleştirir, eksikleri tamamlar
+        son: dict = {}
         for tur in range(1, self.max_tamamlama + 2):
-            # 2) Çark kuyruğu sırayla motorla yapar
-            rapor = self._kuyrugu_isle(kuyruk, b, tur)
-            tum_rapor += rapor
-            sonuc["turlar"].append({"tur": tur, "rapor": rapor})
-            if not self.kadro.hazir_mi() or sonuc.get("uyari") or self.iptal.is_set():
+            if self.iptal.is_set():
                 break
-            # 3) Rapor Şefe; Şef değerlendirir
-            self.olay(f"tur {tur} raporu şefe gitti, değerlendiriyor")
-            son_deger = self.danis("degerlendir", {"gorev": istek, "rapor": tum_rapor,
-                                                   "dosyalar": sorted(self._dosya_listesi(b))}, self.kadro)
-            sonuc["turlar"][-1]["sef"] = son_deger
-            if not isinstance(son_deger, dict):
-                son_deger = {"ok": False}
-            if not son_deger.get("ok"):
-                self.olay(f"şef değerlendiremedi: {str(son_deger.get('hata', ''))[:200]}")
-            if not son_deger.get("ok") or son_deger.get("tamam") or not son_deger.get("eksikler"):
+            self.olay("ISA projeyi birleştiriyor, eksikleri arıyor" if tur == 1 else f"ISA tekrar denetliyor ({tur}. tur)")
+            son = self._danis("birlestir", {**ortak, "plan": plan, "rapor": [self._ozet(x) for x in rapor][-30:],
+                                            "durum": proje_durumu(b.calisma_dizini, sinir * 3 // 2, harita)})
+            if not son.get("ok"):
+                self.olay(f"ISA birleştiremedi: {str(son.get('hata', ''))[:200]}")
                 break
-            if tur > self.max_tamamlama:
+            duzeltme = son.get("dosyalar") or son.get("adimlar")
+            kayit = {"tur": tur + 1, "asama": "isa", "isa": {k: son.get(k) for k in ("tamam", "degerlendirme")}, "rapor": []}
+            if duzeltme:
+                self.olay(f"ISA {len(son.get('dosyalar') or [])} dosyayı düzeltiyor/bağlıyor")
+                u = self._uygula({"sira": "ISA", "havari": "ISA", "baslik": f"birleştirme {tur}",
+                                  "dosyalar": son.get("dosyalar"), "adimlar": son.get("adimlar")}, b, harita)
+                kayit["rapor"].append(u)
+                rapor.append(u)
+            sonuc["turlar"].append(kayit)
+            if son.get("tamam") or not duzeltme:
                 break
-            # 4) Eksik varsa çark tamamlar
-            self.olay(f"şef {len(son_deger['eksikler'])} eksik buldu, çark tamamlıyor")
-            kuyruk = [{"sira": i + 1, "havari": "sef", **e} for i, e in enumerate(son_deger["eksikler"]) if isinstance(e, dict)]
 
-        hepsi_ok = all(r["durum"] in ("basarili", "bos") for r in sonuc["turlar"][-1]["rapor"])
+        tamam_ = lambda r: r["durum"] in ("basarili", "bos")
+        isa_rapor = [r for t in sonuc["turlar"][1:] for r in t["rapor"]]
+        # havarinin yapamadığını ISA birleştirmede düzelttiyse sayılmaz
+        son_ok = all(map(tamam_, isa_rapor)) and (all(map(tamam_, sonuc["turlar"][0]["rapor"])) or bool(isa_rapor))
         sonuc["durum"] = ("iptal" if self.iptal.is_set() else
-                          "basarili" if (son_deger.get("tamam") or (not son_deger and hepsi_ok)) and hepsi_ok else "kismi")
-        sonuc["kullaniciya"] = son_deger.get("kullaniciya", "")
-        sonuc["degerlendirme"] = son_deger.get("degerlendirme", "")
+                          "basarili" if son.get("ok") and son.get("tamam") and son_ok else "kismi")
+        sonuc["kullaniciya"] = son.get("kullaniciya", "")
+        sonuc["degerlendirme"] = son.get("degerlendirme", "")
         return self._bitir(sonuc, t0)
 
     @staticmethod
     def _dosya_listesi(b: Baglam) -> list[str]:
-        out = []
-        for kok, _, ds in os.walk(b.calisma_dizini):
-            out += [os.path.relpath(os.path.join(kok, d), b.calisma_dizini) for d in ds]
-        return out[:300]
+        return proje_durumu(b.calisma_dizini, 0)["agac"]
 
     def _bitir(self, sonuc: dict, t0: float) -> dict:
         sonuc["dosyalar"] = sorted(self._dosya_listesi(Baglam(sonuc["calisma_dizini"])))
         sonuc["sure_sn"] = round(time.time() - t0, 1)
         if self.hafiza:
             gorevler = [{"yetenek": g.get("havari", ""), "istem": g.get("baslik", "")}
-                        for g in (sonuc.get("odacik_plan", {}).get("gorevler") or [])]
+                        for g in ((sonuc.get("plan") or {}).get("gorevler") or [])]
             try:
                 self.hafiza.kaydet(sonuc["istek"], {"gorevler": gorevler}, {"durum": sonuc["durum"]}, sonuc["durum"])
             except Exception as e:      # hafıza hatası işi bozmaz

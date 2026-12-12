@@ -54,6 +54,16 @@ class GomuluModel:
         return r["choices"][0]["message"]["content"]
 
 
+    def sohbet(self, sistem, kullanici, json_mod=True, max_tokens=3000):
+        """Serbest JSON/metin (ISA ve havari rolleri için, lokal mod)."""
+        kw = {"response_format": {"type": "json_object"}} if json_mod else {}
+        with self.kilit:
+            r = self.llm.create_chat_completion(
+                messages=[{"role": "system", "content": sistem}, {"role": "user", "content": kullanici + "\n/no_think"}],
+                temperature=0.2, max_tokens=max_tokens, seed=42, **kw)
+        return r["choices"][0]["message"]["content"] or ""
+
+
 class UzakModel:
     """vLLM / Ollama / llama-server gibi OpenAI uyumlu yerel sunucu (ör. Qwen4-35B-A3B)."""
 
@@ -70,6 +80,17 @@ class UzakModel:
                                               "Authorization": f"Bearer {self.anahtar}"})
         with urllib.request.urlopen(req, timeout=int(os.environ.get("SUPERZEKA_ZAMAN_ASIMI", "900"))) as r:
             return json.loads(r.read())["choices"][0]["message"]["content"]
+
+    def sohbet(self, sistem, kullanici, json_mod=True, max_tokens=3000):
+        import urllib.request
+        govde = {"model": self.model, "temperature": 0.2, "max_tokens": max_tokens,
+                 "messages": [{"role": "system", "content": sistem}, {"role": "user", "content": kullanici}]}
+        if json_mod:
+            govde["response_format"] = {"type": "json_object"}
+        req = urllib.request.Request(self.url + "/chat/completions", data=json.dumps(govde).encode(),
+                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.anahtar}"})
+        with urllib.request.urlopen(req, timeout=int(os.environ.get("SUPERZEKA_ZAMAN_ASIMI", "900"))) as r:
+            return json.loads(r.read())["choices"][0]["message"]["content"] or ""
 
 
 # ------------------------------------------------------------------ şema + istem

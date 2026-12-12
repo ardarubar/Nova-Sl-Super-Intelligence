@@ -33,10 +33,12 @@ def _yerel_secili():
 
 class Uygulama:
     def __init__(self, kontrolcu_yap, kadro: Kadro, router: OpenRouter, isler_dizini: str, hafiza=None, cark_sinifi=None,
-                 telefon: Telefon | None = None):
+                 telefon: Telefon | None = None, motor_yap=None):
         self.telefon = telefon or Telefon()
         self.uzak = Uzak(self.telefon)
-        self.kontrolcu_yap = kontrolcu_yap          # tembel: ilk işte lokal modeli yükler
+        self.kontrolcu_yap = kontrolcu_yap          # tembel: ilk işte lokal modeli yükler (sadece lokal mod)
+        self.motor_yap = motor_yap
+        self._motor = None                          # API modu: modelsiz motor
         self._kontrolcu = None
         self.kadro, self.router, self.hafiza = kadro, router, hafiza
         self.isler_dizini = isler_dizini
@@ -59,6 +61,18 @@ class Uygulama:
         if self._kontrolcu is None:
             self._kontrolcu = self.kontrolcu_yap()
         return self._kontrolcu
+
+    def mod(self) -> str:
+        from .. import mod as M
+        return M.etkin(self.kadro) or "yerel"
+
+    def api_motoru(self):
+        if self._motor is None:
+            if self.motor_yap is None:
+                from ..workflow import Motor
+                self.motor_yap = Motor
+            self._motor = self.motor_yap()
+        return self._motor
 
     def is_baslat(self, istek: str) -> str:
         if not istek.strip():
@@ -95,25 +109,28 @@ class Uygulama:
                 if is_["_iptal"].is_set():
                     is_["durum"] = "iptal"; return
                 is_["durum"] = "calisiyor"
-                k = None
+                k = motor = None
                 try:
-                    if self._kontrolcu is None:
-                        olay("lokal AI (çark) yükleniyor")
-                    k = self.kontrolcu()
-                    k.motor.iptal = is_["_iptal"]
-                    k.motor.kapi.onay_sor = onay_sor
-                    from ..cark import odaciga_danis
-                    danis = lambda kip, yuk, kd: odaciga_danis(kip, yuk, kd, router=self.router, iptal=is_["_iptal"])
-                    is_["sonuc"] = self.Cark(k, self.kadro, self.hafiza, danis=danis, olay=olay,
-                                             iptal=is_["_iptal"]).yap(istek, is_["dizin"])
+                    mod = self.mod()
+                    if mod == "yerel":
+                        if self._kontrolcu is None:
+                            olay("lokal AI (ISA + 12 havari) yükleniyor")
+                        k = self.kontrolcu()
+                        motor = k.motor
+                    else:
+                        motor = self.api_motoru()
+                    motor.iptal = is_["_iptal"]
+                    motor.kapi.onay_sor = onay_sor
+                    is_["sonuc"] = self.Cark(k, self.kadro, self.hafiza, olay=olay, iptal=is_["_iptal"],
+                                             mod=mod, motor=motor, router=self.router).yap(istek, is_["dizin"])
                     is_["durum"] = is_["sonuc"]["durum"]
                 except Exception as e:
                     olay(f"hata: {type(e).__name__}: {e}")
                     is_["durum"] = "hata"
                 finally:
                     is_["onay"] = None
-                    if k is not None:
-                        k.motor.kapi.onay_sor = None
+                    if motor is not None:
+                        motor.kapi.onay_sor = None
         threading.Thread(target=calis, daemon=True).start()
         return kimlik
 
@@ -254,7 +271,7 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                 if u.path == "/api/durum":
                     return self._json(200, {"bagli": uyg.router.bagli_mi(), "kadro": uyg.kadro.liste(),
                                             "lokal_hazir": uyg._kontrolcu is not None,
-                                            "yerel_model": _yerel_secili()})
+                                            "yerel_model": _yerel_secili(), "mod": uyg.mod()})
                 if u.path == "/api/yerel":
                     from .. import modeller
                     return self._json(200, {**modeller.durum(), "yuklu": uyg._kontrolcu is not None})
@@ -319,6 +336,9 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                     uyg.onayla(u.path.split("/")[3], self._govde().get("karar", "")); return self._json(200, {"ok": True})
                 if u.path.startswith("/api/is/") and u.path.endswith("/durdur"):
                     uyg.durdur(u.path.split("/")[3]); return self._json(200, {"ok": True})
+                if u.path == "/api/mod":
+                    from .. import mod as M
+                    return self._json(200, {"mod": M.kaydet(self._govde().get("mod", ""))})
                 if u.path.startswith("/api/yerel/"):
                     from .. import modeller
                     eylem, ad = u.path.rsplit("/", 1)[1], self._govde().get("ad", "")

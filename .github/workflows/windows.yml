@@ -21,7 +21,7 @@ jobs:
 
   kurulum:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - name: kur.ps1 (temiz makine, Python yok varsayımıyla PATH'ten bulur)
@@ -62,6 +62,22 @@ jobs:
           Get-ChildItem $c
           Get-Content "$c\notlar.txt"
           if (-not (Select-String -Path "$c\notlar.txt" -Pattern "merhaba" -Quiet)) { exit 1 }
+      - name: lokal modda tek parça proje (ISA + havariler aynı klasörde)
+        shell: powershell
+        continue-on-error: true
+        timeout-minutes: 40
+        run: |
+          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
+          $c = "$env:RUNNER_TEMP\proje"
+          New-Item -ItemType Directory -Force $c | Out-Null
+          & $sz yap "Basit bir tıklama oyunu yap: index.html, oyun.js ve gorseller/top.svg. Kod top.svg görselini kullansın." --calisma $c --hafiza "$c\h.db" --gunluk "$c\g.jsonl"
+          Get-ChildItem $c -Recurse | Select-Object FullName, Length
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lokal-proje
+          path: ${{ runner.temp }}/proje
+          if-no-files-found: ignore
       - name: panel açılıyor mu
         shell: powershell
         run: |
@@ -72,3 +88,34 @@ jobs:
           $d | ConvertTo-Json -Depth 4
           Stop-Process $p.Id -Force
           if (-not $d.yerel_model) { exit 1 }
+
+  kurulum-api:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: kur.ps1 -Mod api (lokal model kurulmaz)
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File .\kur.ps1 -Mod api
+          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
+          $m = & $sz mod
+          $m
+          if (-not ("$m" -match "Mod: api")) { exit 1 }
+          & "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe" -c "import llama_cpp" 2>$null
+          if ($LASTEXITCODE -eq 0) { Write-Host "llama kurulmamalıydı"; exit 1 }
+          exit 0
+      - name: API modunda panel ve açık uyarı
+        shell: powershell
+        run: |
+          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
+          $c = "$env:RUNNER_TEMP\yap"
+          & $sz yap "merhaba yaz" --calisma $c --hafiza "$c\h.db" --gunluk "$c\g.jsonl"
+          $exe = "$env:USERPROFILE\.superzeka\venv\Scripts\superzeka.exe"
+          $p = Start-Process $exe -ArgumentList "panel --tarayici-acma --sadece-ev" -PassThru -NoNewWindow
+          Start-Sleep 12
+          $d = Invoke-RestMethod http://127.0.0.1:8765/api/durum
+          Stop-Process $p.Id -Force
+          $d.mod
+          if ($d.mod -ne "api") { exit 1 }
+          exit 0

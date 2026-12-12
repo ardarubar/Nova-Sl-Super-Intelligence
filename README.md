@@ -5,19 +5,29 @@
 
 <p align="center"><img src="motor/arayuz/mobil/ikon-192.png" width="96" alt="Nova Sl"></p>
 
-**Nova Sl**, bir isteği alıp onu yapay zekâ ekibine bölen, sonucu bilgisayarında gerçek araçlarla **kendisi inşa eden** açık kaynak bir orkestrasyon motorudur. Linux'ta çalışır; telefondan (Android) da kullanılabilir.
+**Nova Sl**, bir isteği alıp onu yapay zekâ ekibine bölen, sonucu bilgisayarında gerçek araçlarla **kendisi inşa eden** açık kaynak bir orkestrasyon motorudur. Windows ve Linux'ta çalışır; telefondan (Android) da kullanılabilir.
 
 ```
-istek → ŞEF (araştırır, ≤12 göreve böler, sıralar)
-      → 12 HAVARİ paralel çalışır (her slota istediğin model)
-      → ÇARK (lokal AI) sırayla MOTOR'u sürer: dosya, komut, web, paketleme
-      → ŞEF değerlendirir, eksik varsa tamamlatır (en çok 2 tur) → sana rapor
+istek → ISA (beyin, ortada): projenin TEK dosya haritasını ve ortak kurallarını çizer,
+        ≤12 göreve böler, sıralar, havarilere dağıtır
+      → ÇARK döner: 12 havari görevleri sırayla yapar; hepsi AYNI proje klasörüne,
+        haritadaki yollara yazar ve öncekilerin dosyalarını görür. Motor her çıktıyı hemen uygular.
+      → ISA bütün projeyi okur, parçaları birbirine bağlar, eksik/yanlışı düzeltir (en çok 3 tur)
+      → sana tek parça, çalışır ürün
 ```
+
+### İki çalışma modu (kurulumda seçilir)
+| Mod | Kimin için | ISA (beyin) | 12 havari (çark) |
+|---|---|---|---|
+| **Lokal** | güçlü bilgisayar | bilgisayardaki model | aynı lokal model, sırayla |
+| **API** | zayıf bilgisayar | OpenRouter vb. modeli | her slota istediğin API modeli |
+
+Sonradan değiştirmek: panelde **Çalışma modu**, telefonda **Ayarlar**, ya da `superzeka mod yerel` / `superzeka mod api`.
 
 ![Şema](docs/sema.png)
 
 ## Özellikler
-- **1 Şef + 12 Havari**: her slota OpenRouter'daki 400+ modelden istediğini seç (Claude, GPT, Gemini, DeepSeek, Qwen…), istediğin an değiştir.
+- **ISA + 12 Havari**: API modunda her slota OpenRouter'daki 400+ modelden istediğini seç (Claude, GPT, Gemini, DeepSeek, Qwen…), istediğin an değiştir.
 - **Tek tıkla OpenRouter bağlantısı**: API anahtarı kopyalamak yok.
 - **Motor**: 33 düğüm (dosya, sistem, web, veri, geliştirme), n8n tarzı akışlar, eklenti desteği.
 - **Makine koruması**: tehlikeli komutlar (ör. `rm -rf /`) engellenir; internete çıkmak, program kurmak, dosya silmek senin iznini ister.

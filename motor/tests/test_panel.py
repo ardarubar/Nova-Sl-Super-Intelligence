@@ -102,11 +102,14 @@ def test_panel_baglan_sec_calistir(tmp_path, monkeypatch):
             assert e.code == 400
 
         # 4) iş başlat, canlı izle, dosya indir (odacık sahte)
-        uyg.Cark = lambda k, kd, h, danis, olay, iptal=None: __import__("motor.cark", fromlist=["Cark"]).Cark(
-            k, kd, h, olay=olay, danis=lambda kip, y, kk: (
-                {"ok": True, "kuyruk": [{"sira": 1, "havari": "h3", "baslik": "rapor",
-                                         "dosyalar": [{"yol": "rapor.md", "icerik": "# tamam"}], "motor_istegi": ""}]}
-                if kip == "planla" else {"ok": True, "tamam": True, "kullaniciya": "Rapor hazır.", "eksikler": []}))
+        def sahte_danis(kip, y, kk):
+            if kip == "planla":
+                return {"ok": True, "proje": "rapor", "yapi": [{"yol": "rapor.md"}],
+                        "gorevler": [{"sira": 1, "havari": "h3", "baslik": "rapor", "tarif": "yaz", "bagimli": []}]}
+            if kip == "dalga":
+                return {"ok": True, "sonuclar": [{**y["isler"][0], "ok": True, "dosyalar": [{"yol": "rapor.md", "icerik": "# tamam"}]}]}
+            return {"ok": True, "tamam": True, "kullaniciya": "Rapor hazır."}
+        uyg.Cark = lambda k, kd, h, **kw: __import__("motor.cark", fromlist=["Cark"]).Cark(k, kd, h, danis=sahte_danis, **kw)
         is_id = json.loads(iste(adres + "/api/is", "POST", {"istek": "rapor yaz"})[2])["id"]
         for _ in range(50):
             d = json.loads(iste(adres + f"/api/is/{is_id}")[2])
@@ -114,7 +117,7 @@ def test_panel_baglan_sec_calistir(tmp_path, monkeypatch):
                 break
             time.sleep(0.1)
         assert d["durum"] == "basarili" and d["sonuc"]["kullaniciya"] == "Rapor hazır."
-        assert any("şefe gitti" in o["m"] for o in d["olaylar"])
+        assert any("ISA projeyi birleştiriyor" in o["m"] for o in d["olaylar"])
         assert iste(adres + f"/api/dosya?is={is_id}&yol=rapor.md")[2] == b"# tamam"
         try:
             iste(adres + f"/api/dosya?is={is_id}&yol=../../anahtar.json"); assert False

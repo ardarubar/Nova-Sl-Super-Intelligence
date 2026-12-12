@@ -9,6 +9,8 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
+from conftest import TekIsModeli
+
 from motor.__main__ import hazirla
 from motor.arayuz.sunucu import Uygulama, calistir
 from motor.arayuz.telefon import Telefon, qr_svg, qr_terminal
@@ -21,12 +23,13 @@ hazirla()
 
 @pytest.fixture
 def ortam(tmp_path, monkeypatch):
+    monkeypatch.setenv("SUPERZEKA_MOD", "yerel")
     for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
         monkeypatch.delenv(v, raising=False)
     monkeypatch.setenv("NO_PROXY", "*")
 
     class K:
-        def __init__(self): self.motor = Motor()
+        def __init__(self): self.motor, self.model = Motor(), TekIsModeli()
         def yap(self, istek, b):
             akis = {"adimlar": [{"id": "s1", "dugum": "fs.yaz", "params": {"yol": "cikti.txt", "icerik": "telefondan"}}]}
             return {"plan": {"plan": akis}, "sonuc": self.motor.akis_calistir(akis, b)}

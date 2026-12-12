@@ -47,7 +47,7 @@ label.kutu{display:flex;gap:6px;align-items:center;color:var(--soluk);font-size:
 </head>
 <body>
 <header>
-  <h1>Nova Sl <small>Şef · 12 Havari · Çark · Motor</small></h1>
+  <h1>Nova Sl <small>ISA · 12 Havari · Çark · Motor</small></h1>
   <div class="satir" style="margin:0">
     <span class="rozet"><span id="bnokta" class="nokta"></span><span id="byazi">OpenRouter bağlı değil</span></span>
     <button onclick="telefonAc()">📱 Telefonu bağla</button>
@@ -58,14 +58,23 @@ label.kutu{display:flex;gap:6px;align-items:center;color:var(--soluk);font-size:
   <div id="uyari" class="uyari"></div>
 
   <section>
-    <h2>0 · Lokal AI modeli (çark)</h2>
-    <p class="ipucu">Motoru yöneten gömülü yapay zekâ. llama motoru kurulumla geldi; burada modeli seçip indir. İnternetsiz, bilgisayarında çalışır.</p>
+    <h2>Çalışma modu</h2>
+    <p class="ipucu">ISA (beyin) isteği görevlere böler, 12 havari (çark) aynı proje klasöründe sırayla yapar, ISA sonunda hepsini tek parça halinde birleştirir.</p>
+    <div class="satir">
+      <button id="mod_yerel" onclick="modSec('yerel')">💻 Lokal — bilgisayardaki model hem ISA hem 12 havari</button>
+      <button id="mod_api" onclick="modSec('api')">☁️ API — ISA ve 12 havari internetteki modeller</button>
+    </div>
+  </section>
+
+  <section id="yerelbolum">
+    <h2>0 · Lokal AI modeli (ISA + 12 havari)</h2>
+    <p class="ipucu">Lokal modda bu model hem beyin hem çark olur. İnternetsiz, bilgisayarında çalışır. Güçlü bilgisayar için: orta (4B) ya da büyük (8B).</p>
     <div id="yerel" class="izgara"></div>
   </section>
 
-  <section>
-    <h2>1 · Odacık kadrosu</h2>
-    <p class="ipucu">Bir karta dokun, modeli ara ve seç. İstediğin zaman değiştirebilirsin. Şef zorunlu, havariler isteğe bağlı.</p>
+  <section id="kadrobolum">
+    <h2>1 · ISA ve 12 havari (API)</h2>
+    <p class="ipucu">Bir karta dokun, modeli ara ve seç. İstediğin zaman değiştirebilirsin. ISA zorunlu, havariler isteğe bağlı (yoksa ISA hepsini kendisi yapar).</p>
     <div class="satir" style="margin-bottom:12px">
       <button onclick="hizliKur()">Hızlı kurulum: tüm slotlara önerilen modeller</button>
     </div>
@@ -76,7 +85,7 @@ label.kutu{display:flex;gap:6px;align-items:center;color:var(--soluk);font-size:
     <h2>2 · İsteğin</h2>
     <textarea id="istek" placeholder="Örn: Hasta ilaç takip uygulaması yap, README ve testleriyle birlikte zip'le"></textarea>
     <div class="satir">
-      <button id="basla" class="yesil" onclick="basla()">Şefe gönder</button>
+      <button id="basla" class="yesil" onclick="basla()">ISA'ya gönder</button>
       <button id="durdur" onclick="durdur()" style="display:none">Durdur</button>
       <span id="isdurum" class="ipucu"></span>
     </div>
@@ -156,6 +165,9 @@ async function yenile(){
   $("byazi").textContent = durum.bagli ? "OpenRouter bağlı" : "OpenRouter bağlı değil";
   $("bbuton").textContent = durum.bagli ? "Bağlantıyı kes" : "OpenRouter'a bağlan";
   $("bbuton").className = durum.bagli ? "" : "ana";
+  for(const m of ["yerel","api"]) $("mod_"+m).className = durum.mod===m ? "ana" : "";
+  $("yerelbolum").style.display = durum.mod==="yerel" ? "" : "none";
+  $("kadrobolum").style.display = durum.mod==="api" ? "" : "none";
   $("kadro").innerHTML = durum.kadro.map(s => `
     <div class="slot ${s.slot==='sef'?'sef':''}" onclick="ac('${s.slot}')">
       <div class="ust"><span class="etiket">${s.slot==='sef'?'ŞEF':s.slot.toUpperCase()}</span></div>
@@ -170,7 +182,7 @@ function baglan(){
 function ac(slot){
   if(!durum.bagli){ uyar("Önce sağ üstten OpenRouter'a bağlan."); return; }
   aktifSlot = slot; const s = durum.kadro.find(x=>x.slot===slot);
-  $("dbaslik").textContent = (slot==='sef'?'Şef':slot.toUpperCase()) + " için model seç";
+  $("dbaslik").textContent = (slot==='sef'?'ISA':slot.toUpperCase()) + " için model seç";
   $("rolkutu").value = s.rol || ""; $("ara").value = ""; secici.showModal(); modelAra();
 }
 function araGecikmeli(){ clearTimeout(araZ); araZ = setTimeout(modelAra, 250); }
@@ -203,7 +215,8 @@ async function hizliKur(){
 
 async function basla(){
   uyar("");
-  if(!durum.kadro.find(s=>s.slot==='sef').model && !durum.yerel_model){ uyar("Model yok: önce lokal modeli indir ya da Şef seç."); return; }
+  if(durum.mod==="yerel" && !durum.yerel_model){ uyar("Lokal mod: önce lokal modeli indir."); return; }
+  if(durum.mod==="api" && !durum.kadro.find(s=>s.slot==='sef').model){ uyar("API modu: önce OpenRouter'a bağlan ve ISA'ya model seç."); return; }
   const istek = $("istek").value.trim(); if(!istek){ uyar("Bir istek yaz."); return; }
   $("basla").disabled = true; $("olaylar").style.display = "block"; $("olaylar").innerHTML = "";
   $("sefcevap").style.display = "none"; $("dosyalar").innerHTML = "";
@@ -270,6 +283,7 @@ async function yerelYukle(){
       <div class="ipucu" style="margin:6px 0 10px">${m.aciklama}<br>${m.ram_gb} GB RAM${m.hata?"<br>hata: "+m.hata:""}</div>${b}</div>`; }).join("");
   if(d.modeller.some(m=>m.indiriliyor)) yerelZ = setTimeout(yerelYukle, 1500);
 }
+async function modSec(m){ try{ await api("/api/mod","POST",{mod:m}); }catch(x){ alert(x.message); } yenile(); }
 async function yerelEylem(e, ad){ try{ await api("/api/yerel/"+e,"POST",{ad}); }catch(x){ alert(x.message); } yerelYukle(); }
 yenile(); yerelYukle();
 </script>

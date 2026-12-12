@@ -1,11 +1,17 @@
-"""Odacık işçisi. Ayrı süreçte (python -I) çalışır. Girdi: stdin JSON, çıktı: stdout JSON.
-SADECE standart kütüphane. Motor koduna bağımlılığı yoktur (test bunu denetler).
+"""Odacık işçisi: ISA (şef) + 12 havari. SADECE standart kütüphane, motora bağımlılığı yoktur.
+
+İki çalışma şekli:
+  API modu  : ayrı, izole süreçte (python -I) çalışır; stdin JSON → stdout JSON; modeller API'den.
+  Lokal mod : motor bu dosyayı modül olarak yükler, `cagir` ile lokal modeli verir; ISA da
+              12 havari de aynı lokal modeldir.
 
 Kipler:
-  planla      : Şef isteği araştırır, en çok 12 sıralı göreve böler, havarilere dağıtır;
-                havariler çözümü üretir ve çark kuyruğuna girecek işleri döner.
-  degerlendir : Şef çarkın raporunu değerlendirir; eksik varsa tamamlama işleri,
-                yoksa kullanıcıya geri bildirim döner.
+  planla    : ISA isteği inceler, TEK proje haritası (dosya yapısı + ortak sözleşmeler) çıkarır,
+              en çok 12 göreve böler, sıralar, havarilere dağıtır, bağımlılıkları yazar.
+  dalga     : bir grup görevi havarilere yaptırır. Her havari ortak haritayı ve projenin
+              O ANKİ dosyalarını görür; dosyalarını haritadaki yollara yazar.
+  birlestir : ISA bütün projeyi okur, parçaları birbirine bağlar, eksik/yanlışı düzeltir,
+              kullanıcıya geri bildirim verir.
 """
 import json
 import os
@@ -88,11 +94,12 @@ def json_ayikla(metin):
         return json.loads(m.group(0))
 
 
-def json_iste(slot, sistem, kullanici, zaman, gerekli):
+def json_iste(slot, sistem, kullanici, zaman, gerekli, cagir=None):
     """JSON ister; boş/eksik gelirse JSON modu kapalı ve açık uyarıyla bir kez daha dener."""
+    cagir = cagir or model_cagir
     for json_mod in (True, False):
         try:
-            d = json_ayikla(model_cagir(slot, sistem, kullanici, zaman, json_mod))
+            d = json_ayikla(cagir(slot, sistem, kullanici, zaman, json_mod))
             if isinstance(d, dict) and any(k in d and d[k] not in (None, "", []) for k in gerekli):
                 return d
         except ValueError:
@@ -101,103 +108,215 @@ def json_iste(slot, sistem, kullanici, zaman, gerekli):
     return {}
 
 
+def _metin(v):
+    return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, indent=2)
+
+
 def is_temizle(i):
-    """Çark kuyruğuna girecek tek işi düzgün biçime sokar."""
-    dosyalar = []
-    for f in i.get("dosyalar") or []:
-        if isinstance(f, dict) and f.get("yol"):
-            ic = f.get("icerik", "")
-            dosyalar.append({"yol": str(f["yol"]), "icerik": ic if isinstance(ic, str) else json.dumps(ic, ensure_ascii=False, indent=2)})
-    return {"dosyalar": dosyalar, "motor_istegi": str(i.get("motor_istegi") or "").strip()}
+    """Havarinin/ISA'nın çıktısını düzgün biçime sokar: dosyalar + motor adımları."""
+    dosyalar, adimlar = [], []
+    for f in i.get("dosyalar") or [] if isinstance(i.get("dosyalar"), list) else []:
+        if isinstance(f, dict) and isinstance(f.get("yol"), str) and f["yol"].strip():
+            dosyalar.append({"yol": f["yol"].strip(), "icerik": _metin(f.get("icerik", ""))})
+    for a in i.get("adimlar") or [] if isinstance(i.get("adimlar"), list) else []:
+        if isinstance(a, dict) and isinstance(a.get("dugum"), str):
+            adimlar.append({"id": str(a.get("id") or f"s{len(adimlar) + 1}"), "dugum": a["dugum"],
+                            "params": a.get("params") if isinstance(a.get("params"), dict) else {},
+                            "bagimli": [str(x) for x in a.get("bagimli") or [] if isinstance(x, str)]})
+    d = {"dosyalar": dosyalar[:40], "adimlar": adimlar[:10]}
+    if isinstance(i.get("motor_istegi"), str) and i["motor_istegi"].strip():
+        d["motor_istegi"] = i["motor_istegi"].strip()     # lokal modda kontrolcü düğüm planına çevirir
+    return d
+
+
+def durum_metni(durum, sinir):
+    """Projenin o anki hali (motor verir): ağaç + dosya içerikleri, sınırlı uzunlukta."""
+    if not isinstance(durum, dict):
+        return "(proje henüz boş)"
+    agac = durum.get("agac") or []
+    parca = ["DOSYA AĞACI:\n" + ("\n".join("  " + y for y in agac) if agac else "  (boş)")]
+    kalan = sinir
+    for yol, ic in (durum.get("icerik") or {}).items():
+        if kalan <= 0:
+            parca.append("(diğer dosyaların içeriği sığmadı)")
+            break
+        ic = str(ic)
+        if len(ic) > kalan:
+            ic = ic[:kalan] + "\n…(kısaltıldı)"
+        parca.append(f"===== {yol} =====\n{ic}")
+        kalan -= len(ic)
+    return "\n".join(parca)
+
+
+def plan_metni(plan):
+    satir = [f"PROJE: {plan.get('proje', '')}", "DOSYA HARİTASI (tek klasör, yollar AYNEN kullanılır):"]
+    for d in plan.get("yapi") or []:
+        satir.append(f"  {d.get('yol')}  — {d.get('amac', '')}  [görev {d.get('gorev', '?')}]")
+    satir.append("ORTAK SÖZLEŞMELER:\n" + str(plan.get("sozlesmeler") or "-"))
+    satir.append("GÖREVLER:")
+    for g in plan.get("gorevler") or []:
+        satir.append(f"  {g['sira']}. [{g['havari']}] {g['baslik']}  dosyalar: {', '.join(g.get('dosyalar') or []) or '-'}"
+                     f"  bağımlı: {', '.join(map(str, g.get('bagimli') or [])) or '-'}")
+    return "\n".join(satir)
 
 
 # --------------------------------------------------------------------------- istemler
-SEF_PLANLA = """Sen ODACIK'ın Şefisin. Kullanıcının isteğini uzman gözüyle incele, ne gerektiğini araştır,
-en çok 12 göreve böl ve YAPILMA SIRASINA diz. Her görevi en uygun havariye ver.
+ISA_PLANLA = """Sen ISA'sın: Nova Sl'nin şefi ve beyni. Kullanıcının istediği projeyi TEK, BÜTÜN bir ürün olarak
+tasarlarsın. Havariler ayrı ayrı çalışır ama hepsi AYNI klasöre, SENİN çizdiğin haritaya göre yazar.
+Görevin:
+1. İsteği uzman gözüyle incele.
+2. Projenin TAM dosya haritasını çıkar: tek kök klasör, her dosyanın göreli yolu ve amacı.
+   Kod, görsel, ses, veri, belge... hepsi bu haritada yer alır. Kod bir görseli kullanacaksa görselin
+   yolu haritada olur ve kod o yolu kullanır. Görsel gerekiyorsa SVG ya da kodla üretilen dosya olsun.
+3. Ortak sözleşmeleri yaz: dosyaların birbirine nasıl bağlandığı, ortak isimler (fonksiyon, sınıf,
+   değişken, CSS sınıfı, görsel boyutu, renkler), giriş dosyası, nasıl çalıştırılacağı.
+4. İşi en çok {azami} göreve böl (gereksiz bölme; küçük iş az görev), YAPILMA SIRASINA diz,
+   her görevi en uygun havariye ver, görevin yazacağı dosyaları ve hangi görevlerin çıktısına
+   ihtiyaç duyduğunu (bagimli: sıra numaraları) yaz. Bir dosyayı tek görev yazar.
 HAVARİLER:
 {kadro}
-Her görev tek başına anlaşılır olsun; önceki görevlerin çıktısına ihtiyaç varsa bunu tarifte söyle.
-Sadece JSON: {{"analiz":"isteğin kısa uzman analizi","gorevler":[{{"sira":1,"havari":"h1","baslik":"...","tarif":"..."}}]}}"""
-
-HAVARI = """Sen ODACIK'ta bir havarisin. Rolün: {rol}.
-Sana verilen görevi nasıl yapacağını araştır ve ÇÖZÜMÜ üret. Çözümün bilgisayarda yerel model tarafından
-motorla uygulanacak. Sadece JSON:
-{{"cozum":"yaklaşımın ve sonucun kısa özeti",
- "dosyalar":[{{"yol":"göreli/yol.uzanti","icerik":"dosyanın TAM içeriği, düz metin"}}],
- "motor_istegi":"dosya yazmak DIŞINDA bilgisayarda yapılacak iş (çalıştır, kur, zip'le...). Yoksa boş."}}
-Dosya yolları göreli olsun, içerik eksiksiz olsun."""
-
-SEF_DEGERLENDIR = """Sen ODACIK'ın Şefisin. Görevler havarilerce çözüldü ve yerel model (çark) bunları motorla uyguladı.
-Çarkın raporunu kullanıcının isteğiyle karşılaştır. Eksik ya da hatalı iş varsa tamamlama işleri yaz.
 Sadece JSON:
-{"tamam": true/false,
- "degerlendirme":"neler yapıldı, kalite, sorunlar",
- "kullaniciya":"kullanıcıya verilecek geri bildirim",
- "eksikler":[{"baslik":"...","dosyalar":[{"yol":"...","icerik":"..."}],"motor_istegi":"..."}]}"""
+{{"analiz":"kısa uzman analizi","proje":"proje adı ve ne olduğu",
+ "yapi":[{{"yol":"göreli/yol.uzanti","amac":"ne işe yarar","gorev":1}}],
+ "sozlesmeler":"ortak isimler, bağlantılar, çalıştırma",
+ "gorevler":[{{"sira":1,"havari":"h1","baslik":"...","tarif":"ne yapılacak","dosyalar":["göreli/yol"],"bagimli":[]}}]}}"""
+
+HAVARI = """Sen Nova Sl'de bir havarisin. Rolün: {rol}.
+ISA projeyi tek bir bütün olarak planladı. Sen kendi görevini yaparsın ama ÜRÜN TEK PARÇA:
+- Dosyaları SADECE haritadaki yollara yaz (yeni dosya gerekirse aynı kök klasörde, mantıklı yere).
+- Ortak sözleşmelere uy: aynı isimler, aynı yollar, aynı renk/boyut.
+- Önceki görevlerin dosyaları aşağıda; onları kullan, onlara bağlan, bozma.
+- Dosya içeriği EKSİKSİZ ve çalışır olsun (yer tutucu, "..." yok).
+Dosya yazmak DIŞINDA bilgisayarda bir iş gerekiyorsa (çalıştırma, test, kurulum, zip) 'adimlar' ile
+motor düğümlerini kullan; çalışma klasörü proje köküdür, yollar göreli.
+MOTOR DÜĞÜMLERİ:
+{katalog}
+Sadece JSON:
+{{"cozum":"ne yaptığının kısa özeti",
+ "dosyalar":[{{"yol":"haritadaki/yol","icerik":"dosyanın TAM içeriği"}}],
+ "adimlar":[{{"id":"s1","dugum":"shell.run","params":{{"komut":"..."}},"bagimli":[]}}]}}"""
+
+ISA_BIRLESTIR = """Sen ISA'sın. Havariler görevlerini aynı proje klasörüne yaptı. Şimdi projeyi kullanıcının istediği
+TEK, ÇALIŞAN bütün haline getireceksin:
+- Dosyaların birbirine bağlandığını denetle: kod görselleri/sesleri/verileri doğru yoldan kullanıyor mu,
+  isimler tutuyor mu, giriş dosyası her şeyi yüklüyor mu, eksik dosya var mı.
+- Kopuk, eksik ya da hatalı olanı DÜZELT: düzelttiğin dosyanın TAM yeni içeriğini 'dosyalar'a yaz.
+- Bilgisayarda yapılacak iş (çalıştırıp denemek, paketlemek) gerekiyorsa 'adimlar' ile motor düğümlerini kullan.
+- Her şey bütün ve çalışır durumdaysa tamam=true, dosyalar boş.
+MOTOR DÜĞÜMLERİ:
+{katalog}
+Sadece JSON:
+{{"tamam":true,"degerlendirme":"ne yapıldı, nasıl birleşti, sorunlar",
+ "kullaniciya":"kullanıcıya kısa geri bildirim: ne hazır, nasıl açılır/çalıştırılır",
+ "dosyalar":[{{"yol":"...","icerik":"TAM içerik"}}],"adimlar":[]}}"""
+
+
+def _kadro_metni(havariler):
+    return "\n".join(f"- {s}: {h.get('rol', 'genel')}" for s, h in havariler.items())
 
 
 # --------------------------------------------------------------------------- kipler
-def planla(girdi):
+def planla(girdi, cagir=None):
     t0 = time.time()
     istek, sef, zaman = girdi["gorev"], girdi["sef"], girdi.get("zaman_asimi", 180)
-    havariler = {h["slot"]: h for h in girdi.get("havariler", []) if h.get("model")}
-    kadro = "\n".join(f"- {s}: {h.get('rol', 'genel')}" for s, h in havariler.items())
-
-    if not havariler:   # havari yoksa Şef tek başına çözer
-        d = json_iste(sef, HAVARI.format(rol="Şef, tüm işi tek başına çözer"), "GÖREV: " + istek, zaman,
-                      ["cozum", "dosyalar", "motor_istegi"])
-        if not d:
-            return {"ok": False, "hata": "şef boş sonuç döndü"}
-        return {"ok": True, "analiz": "", "gorevler": [], "kuyruk": [{"sira": 1, "havari": "sef", "baslik": istek[:60],
-                "cozum": str(d.get("cozum", "")), **is_temizle(d)}], "sure": round(time.time() - t0, 1)}
-
-    p = json_iste(sef, SEF_PLANLA.format(kadro=kadro), "İSTEK: " + istek, zaman, ["gorevler"])
+    havariler = {h["slot"]: h for h in girdi.get("havariler", []) if h.get("model")} or {"sef": sef}
+    azami = max(1, min(12, int(girdi.get("azami_gorev") or 12)))
+    p = json_iste(sef, ISA_PLANLA.format(kadro=_kadro_metni(havariler), azami=azami), "İSTEK: " + istek,
+                  zaman, ["gorevler"], cagir)
     gorevler = []
-    for g in (p.get("gorevler") or [])[:12]:
-        if isinstance(g, dict) and g.get("tarif"):
-            hv = g.get("havari") if g.get("havari") in havariler else next(iter(havariler))
+    for g in (p.get("gorevler") or [])[:azami] if isinstance(p.get("gorevler"), list) else []:
+        if not isinstance(g, dict) or not (g.get("tarif") or g.get("baslik")):
+            continue
+        hv = g.get("havari") if g.get("havari") in havariler else next(iter(havariler))
+        try:
+            sira = int(g.get("sira") or len(gorevler) + 1)
+        except (TypeError, ValueError):
+            sira = len(gorevler) + 1
+        bag = []
+        for b in g.get("bagimli") or [] if isinstance(g.get("bagimli"), list) else []:
             try:
-                sira = int(g.get("sira") or len(gorevler) + 1)
+                bag.append(int(b))
             except (TypeError, ValueError):
-                sira = len(gorevler) + 1
-            gorevler.append({"sira": sira, "havari": hv,
-                             "baslik": str(g.get("baslik", ""))[:120], "tarif": str(g["tarif"])})
+                pass
+        gorevler.append({"sira": sira, "havari": hv, "baslik": str(g.get("baslik", ""))[:120],
+                         "tarif": str(g.get("tarif") or g.get("baslik")),
+                         "dosyalar": [str(x) for x in g.get("dosyalar") or [] if isinstance(x, (str, int))][:20],
+                         "bagimli": bag})
     if not gorevler:
-        return {"ok": False, "hata": "şef görev planı üretemedi"}
+        return {"ok": False, "hata": "ISA görev planı üretemedi"}
     gorevler.sort(key=lambda g: g["sira"])
-    plan_ozet = "\n".join(f"{g['sira']}. [{g['havari']}] {g['baslik']}" for g in gorevler)
+    eslem = {}
+    for i, g in enumerate(gorevler, 1):          # sıra numaraları 1..n, bağımlılıklar yalnız öncekilere
+        eslem.setdefault(g["sira"], i)
+        g["sira"] = i
+    for g in gorevler:
+        g["bagimli"] = [eslem[b] for b in g["bagimli"] if b in eslem]
+    for g in gorevler:
+        g["bagimli"] = sorted({b for b in g["bagimli"] if 0 < b < g["sira"]})
+    yapi = []
+    for d in p.get("yapi") or [] if isinstance(p.get("yapi"), list) else []:
+        if isinstance(d, dict) and isinstance(d.get("yol"), str) and d["yol"].strip():
+            yapi.append({"yol": d["yol"].strip(), "amac": str(d.get("amac", ""))[:200], "gorev": d.get("gorev")})
+    return {"ok": True, "analiz": str(p.get("analiz", "")), "proje": str(p.get("proje", ""))[:300],
+            "yapi": yapi[:80], "sozlesmeler": _metin(p.get("sozlesmeler") or ""), "gorevler": gorevler,
+            "sure": round(time.time() - t0, 1)}
+
+
+def dalga(girdi, cagir=None):
+    """Bir grup görev: havariler (API'de aynı anda, lokalde sırayla) çözümlerini üretir."""
+    t0 = time.time()
+    istek, plan, zaman = girdi["gorev"], girdi["plan"], girdi.get("zaman_asimi", 180)
+    havariler = {h["slot"]: h for h in girdi.get("havariler", []) if h.get("model")}
+    havariler.setdefault("sef", girdi["sef"])
+    ortak = f"ANA İSTEK: {istek}\n\n{plan_metni(plan)}\n\nPROJENİN ŞU ANKİ HALİ:\n" + \
+        durum_metni(girdi.get("durum"), int(girdi.get("durum_sinir") or 40000))
 
     def havari_isi(g):
-        h, t = havariler[g["havari"]], time.time()
+        h, t = havariler.get(g["havari"]) or girdi["sef"], time.time()
         try:
-            d = json_iste(h, HAVARI.format(rol=h.get("rol", "genel")),
-                          f"ANA İSTEK: {istek}\nTÜM PLAN:\n{plan_ozet}\n\nSENİN GÖREVİN ({g['sira']}): {g['baslik']}\n{g['tarif']}",
-                          zaman, ["cozum", "dosyalar", "motor_istegi"])
+            d = json_iste(h, HAVARI.format(rol=h.get("rol", "genel"), katalog=girdi.get("katalog", "")),
+                          f"{ortak}\n\nSENİN GÖREVİN ({g['sira']}. görev): {g['baslik']}\n{g['tarif']}\n"
+                          f"Yazacağın dosyalar: {', '.join(g.get('dosyalar') or []) or 'haritaya göre'}",
+                          zaman, ["dosyalar", "adimlar", "motor_istegi", "cozum"], cagir)
             if not d:
                 raise RuntimeError("boş çözüm")
-            return {**g, "ok": True, "cozum": str(d.get("cozum", "")), **is_temizle(d), "sure": round(time.time() - t, 1)}
+            return {**g, "ok": True, "cozum": str(d.get("cozum", ""))[:1000], **is_temizle(d), "sure": round(time.time() - t, 1)}
         except Exception as e:
-            return {**g, "ok": False, "hata": str(e)[:300], "dosyalar": [], "motor_istegi": "", "sure": round(time.time() - t, 1)}
+            return {**g, "ok": False, "hata": str(e)[:300], "dosyalar": [], "adimlar": [], "sure": round(time.time() - t, 1)}
 
-    with ThreadPoolExecutor(12) as havuz:          # havariler aynı anda araştırır
-        kuyruk = list(havuz.map(havari_isi, gorevler))
-    return {"ok": True, "analiz": str(p.get("analiz", "")), "gorevler": gorevler,
-            "kuyruk": kuyruk, "sure": round(time.time() - t0, 1)}   # kuyruk SIRALI
+    isler = girdi.get("isler") or []
+    if girdi.get("sirali") or len(isler) < 2:
+        sonuc = [havari_isi(g) for g in isler]
+    else:
+        with ThreadPoolExecutor(min(12, len(isler))) as havuz:
+            sonuc = list(havuz.map(havari_isi, isler))
+    return {"ok": True, "sonuclar": sonuc, "sure": round(time.time() - t0, 1)}
 
 
-def degerlendir(girdi):
+def birlestir(girdi, cagir=None):
     t0 = time.time()
-    d = json_iste(girdi["sef"], SEF_DEGERLENDIR,
-                  f"İSTEK: {girdi['gorev']}\n\nÇARK RAPORU:\n{json.dumps(girdi['rapor'], ensure_ascii=False)[:12000]}",
-                  girdi.get("zaman_asimi", 180), ["tamam", "kullaniciya", "degerlendirme"])
+    plan = girdi.get("plan") or {}
+    d = json_iste(girdi["sef"], ISA_BIRLESTIR.format(katalog=girdi.get("katalog", "")),
+                  f"İSTEK: {girdi['gorev']}\n\n{plan_metni(plan) if plan else ''}\n\n"
+                  f"ÇARK RAPORU (her görevin sonucu):\n{json.dumps(girdi.get('rapor', []), ensure_ascii=False)[:8000]}\n\n"
+                  f"PROJENİN ŞU ANKİ HALİ:\n{durum_metni(girdi.get('durum'), int(girdi.get('durum_sinir') or 60000))}",
+                  girdi.get("zaman_asimi", 180), ["tamam", "kullaniciya", "degerlendirme"], cagir)
     if not d:
-        return {"ok": False, "hata": "şef değerlendirme yapamadı"}
-    eksikler = [{"baslik": str(e.get("baslik", "tamamlama")), **is_temizle(e)}
-                for e in (d.get("eksikler") or []) if isinstance(e, dict)]
-    eksikler = [e for e in eksikler if e["dosyalar"] or e["motor_istegi"]][:12]
-    tamam = d.get("tamam") in (True, "true", "True", "evet") and not eksikler
+        return {"ok": False, "hata": "ISA birleştirme yapamadı"}
+    duz = is_temizle(d)
+    tamam = d.get("tamam") in (True, "true", "True", "evet")
     return {"ok": True, "tamam": tamam, "degerlendirme": str(d.get("degerlendirme", "")),
-            "kullaniciya": str(d.get("kullaniciya", "")), "eksikler": eksikler, "sure": round(time.time() - t0, 1)}
+            "kullaniciya": str(d.get("kullaniciya", "")), **duz, "sure": round(time.time() - t0, 1)}
+
+
+KIPLER = {"planla": planla, "dalga": dalga, "birlestir": birlestir}
+
+
+def calistir(girdi, cagir=None):
+    try:
+        return KIPLER[girdi.get("kip", "planla")](girdi, cagir)
+    except Exception as e:
+        return {"ok": False, "hata": f"{type(e).__name__}: {e}"}
 
 
 if __name__ == "__main__":
@@ -207,8 +326,7 @@ if __name__ == "__main__":
         except (AttributeError, ValueError):
             pass
     try:
-        g = json.loads(sys.stdin.read())
-        cikti = {"planla": planla, "degerlendir": degerlendir}[g.get("kip", "planla")](g)
+        cikti = calistir(json.loads(sys.stdin.read()))
     except Exception as e:
         cikti = {"ok": False, "hata": f"{type(e).__name__}: {e}"}
     sys.stdout.write(json.dumps(cikti, ensure_ascii=False))

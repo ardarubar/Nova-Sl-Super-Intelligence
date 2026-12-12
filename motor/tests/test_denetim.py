@@ -13,6 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
+from conftest import TekIsModeli
+
 from motor.__main__ import hazirla
 from motor.beyin import Kontrolcu
 from motor.cark import Cark, odaciga_danis
@@ -237,9 +239,12 @@ def _kadro(tmp_path):
 def test_cark_bozuk_odacik_cevaplarinda_cokmez(tmp_path):
     def danis(kip, yuk, kd):
         if kip == "planla":
-            return {"ok": True, "kuyruk": ["metin", {"sira": 1, "dosyalar": "yanlis", "motor_istegi": None},
-                                           {"sira": 2, "dosyalar": [{"yol": "a.txt"}, 5, {"icerik": "x"}]}]}
-        return {"ok": True, "tamam": False, "eksikler": ["metin", {"baslik": "b", "dosyalar": [{"yol": "b.txt", "icerik": {"x": 1}}]}]}
+            return {"ok": True, "gorevler": [{"sira": 1, "havari": "h1", "baslik": "a", "tarif": "a"},
+                                             {"sira": 2, "havari": "h1", "baslik": "b", "tarif": "b"}], "yapi": "yanlis"}
+        if kip == "dalga":
+            return {"ok": True, "sonuclar": ["metin", {"sira": 1, "dosyalar": "yanlis", "adimlar": None},
+                                             {"sira": 2, "dosyalar": [{"yol": "a.txt"}, 5, {"icerik": "x"}], "adimlar": ["x", {"dugum": 3}]}]}
+        return {"ok": True, "tamam": False, "dosyalar": ["metin", {"yol": "b.txt", "icerik": {"x": 1}}]}
     r = Cark(SahteK(), _kadro(tmp_path), danis=danis, max_tamamlama=1).yap("x", str(tmp_path / "c"))
     assert r["durum"] in ("basarili", "kismi") and "a.txt" in r["dosyalar"] and "b.txt" in r["dosyalar"]
 
@@ -296,6 +301,7 @@ def test_api_hatasi_anlasilir_ve_tekrar_denemez(hata_api, monkeypatch, kod, meti
 
 # ------------------------------------------------------------------ panel: onay ve durdur
 def test_panel_onay_ve_durdur(tmp_path, monkeypatch):
+    monkeypatch.setenv("SUPERZEKA_MOD", "yerel")
     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
     for v in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
         monkeypatch.delenv(v, raising=False)
@@ -303,7 +309,7 @@ def test_panel_onay_ve_durdur(tmp_path, monkeypatch):
     from motor.odacik.router import OpenRouter
 
     class K:
-        def __init__(self): self.motor = Motor()
+        def __init__(self): self.motor, self.model = Motor(), TekIsModeli()
         def yap(self, istek, bb):
             akis = {"adimlar": [{"id": "s1", "dugum": "shell.run", "params": {"komut": "curl --version >/dev/null; echo ok > ag.txt"}},
                                 {"id": "s2", "dugum": "kontrol.bekle", "params": {"saniye": 3}, "bagimli": ["s1"]},

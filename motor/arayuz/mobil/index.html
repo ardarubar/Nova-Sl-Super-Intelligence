@@ -157,7 +157,7 @@ main{flex:1;overflow:auto;padding:0 18px 12px;scroll-behavior:smooth}
   <button class="satir" onclick="yeniSohbet();cekmece(false)">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Yeni sohbet</button>
   <button class="satir" onclick="cekmece(false);sayfaAc('kadro')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg>Şef ve havariler</button>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/></svg>ISA ve havariler</button>
   <button class="satir" onclick="cekmece(false);sayfaAc('ayar')">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ayarlar</button>
   <div class="baslik">Geçmiş</div>
@@ -167,7 +167,7 @@ main{flex:1;overflow:auto;padding:0 18px 12px;scroll-behavior:smooth}
 <!-- KADRO -->
 <section class="sayfa" id="s-kadro">
   <div class="ust"><button class="ikonbtn" onclick="sayfaKapat('kadro')" aria-label="Geri">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><h3>Şef ve havariler</h3></div>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><h3>ISA ve havariler</h3></div>
   <div class="ic">
     <div id="orkart"></div>
     <button class="ikincil" onclick="hizliKur()">⚡ Hepsine önerilen modelleri ata</button>
@@ -195,7 +195,10 @@ main{flex:1;overflow:auto;padding:0 18px 12px;scroll-behavior:smooth}
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><h3>Ayarlar</h3></div>
   <div class="ic">
     <div class="kart"><div class="oge"><div class="avatar">💻</div><div class="orta"><div>Bilgisayar</div><div class="k" id="pcbilgi">—</div></div></div></div>
-    <h4 style="margin:18px 4px 8px;font-size:13px;color:#888;font-weight:600">LOKAL AI MODELİ (ÇARK)</h4>
+    <h4 style="margin:18px 4px 8px;font-size:13px;color:#888;font-weight:600">ÇALIŞMA MODU</h4>
+    <div class="kart"><div class="oge" onclick="modSec('yerel')"><div class="avatar">💻</div><div class="orta"><div>Lokal</div><div class="k">Bilgisayardaki model hem ISA hem 12 havari</div></div><div id="m_yerel"></div></div>
+      <div class="oge" onclick="modSec('api')"><div class="avatar">☁️</div><div class="orta"><div>API</div><div class="k">ISA ve 12 havari internetteki modeller</div></div><div id="m_api"></div></div></div>
+    <h4 style="margin:18px 4px 8px;font-size:13px;color:#888;font-weight:600">LOKAL AI MODELİ (ISA + HAVARİLER)</h4>
     <div id="yerelkart"><p class="aciklama">Yükleniyor…</p></div>
     <button class="buyukbtn" id="yuklebuton" style="display:none" onclick="yukle()">Uygulamayı yükle</button>
     <p class="aciklama" id="anaekran">Ana ekrana eklemek için: Chrome ⋮ menüsü → Ana ekrana ekle.</p>
@@ -293,8 +296,11 @@ function eslesmeyiKaldir(){
 async function yenile(){
   durum = await api("/api/durum");
   const sef = durum.kadro.find(s=>s.slot==="sef"), dolu = durum.kadro.filter(s=>s.model).length;
-  $("nokta").className = "nokta" + ((durum.bagli && sef && sef.model) || durum.yerel_model ? " ok" : "");
-  $("hapyazi").textContent = !durum.bagli ? (durum.yerel_model ? "Lokal AI · "+durum.yerel_model : "model yok") : (sef && sef.model ? kisa(sef.model) : "şef yok");
+  const yerel = durum.mod === "yerel";
+  $("nokta").className = "nokta" + ((yerel ? durum.yerel_model : (durum.bagli && sef && sef.model)) ? " ok" : "");
+  $("hapyazi").textContent = yerel ? (durum.yerel_model ? "Lokal · "+durum.yerel_model : "lokal model yok")
+    : (!durum.bagli ? "OpenRouter yok" : (sef && sef.model ? "ISA · "+kisa(sef.model) : "ISA yok"));
+  $("m_yerel").textContent = yerel ? "●" : ""; $("m_api").textContent = yerel ? "" : "●";
   $("orkart").innerHTML = durum.bagli
     ? `<div class="kart"><div class="oge"><div class="avatar" style="background:#0f2a1f;color:var(--yesil)">✓</div><div class="orta"><div>OpenRouter bağlı</div><div class="k">${dolu}/13 slot dolu</div></div>
        <button class="cip" onclick="orKes()">Kes</button></div></div>`
@@ -345,7 +351,7 @@ async function orKes(){ if(confirm("OpenRouter bağlantısı kesilsin mi?")){ aw
 function ac(slot){
   if(!durum.bagli){ hata("Önce OpenRouter'a bağlan."); return; }
   aktifSlot = slot; const s = durum.kadro.find(x=>x.slot===slot);
-  $("mbaslik").textContent = slot==="sef" ? "Şef" : slot.toUpperCase();
+  $("mbaslik").textContent = slot==="sef" ? "ISA" : slot.toUpperCase();
   $("rolkutu").value = s.rol || ""; $("ara").value = ""; sayfaAc("model"); modelAra();
 }
 function araGecikmeli(){ clearTimeout(araZ); araZ = setTimeout(modelAra, 300); }
@@ -403,7 +409,7 @@ async function izle(id){
             izlenen[id] = setTimeout(()=>izle(id), 4000); return; }
   const ana = $("ana"), altta = ana.scrollHeight - ana.scrollTop - ana.clientHeight < 120;
   const k = isKarti(id, d.istek), calisiyor = ["sirada","calisiyor"].includes(d.durum);
-  const son = d.olaylar.length ? sade(d.olaylar[d.olaylar.length-1].m) : "Şef isteği inceliyor";
+  const son = d.olaylar.length ? sade(d.olaylar[d.olaylar.length-1].m) : "ISA isteği inceliyor";
   k.querySelector(".durum").innerHTML = calisiyor ? `<div class="adim"><span class="donen"></span>${kacis(son)}</div>` : "";
   k.querySelector(".kayit").innerHTML = d.olaylar.map(o=>`<div>${o.t}s ${kacis(o.m)}</div>`).join("") || "—";
   k.querySelector(".onaylar").innerHTML = d.onay ? `<div class="onay"><b>İzin gerekiyor</b>
@@ -432,10 +438,12 @@ async function gonderVeyaDur(){
   if(calisanIs){ if(confirm("Çalışan iş durdurulsun mu?")){ await api(`/api/is/${calisanIs}/durdur`,"POST",{}); izle(calisanIs); } return; }
   gonder();
 }
+async function modSec(m){ try{ await api("/api/mod","POST",{mod:m}); }catch(e){ hata(e.message); } yenile(); }
 async function gonder(){
   const istek = $("istek").value.trim(); if(!istek) return;
   const sef = durum.kadro.find(s=>s.slot==="sef");
-  if(!(sef && sef.model) && !durum.yerel_model){ hata("Model yok: Ayarlar → Lokal AI modeli'nden indir ya da OpenRouter'a bağlan."); return; }
+  if(durum.mod==="yerel" && !durum.yerel_model){ hata("Lokal mod: Ayarlar → Lokal AI modeli'nden indir."); return; }
+  if(durum.mod!=="yerel" && !(sef && sef.model)){ hata("API modu: OpenRouter'a bağlan ve ISA'ya model seç."); return; }
   $("gonder").disabled = true;
   try{
     const {id} = await api("/api/is","POST",{istek});
