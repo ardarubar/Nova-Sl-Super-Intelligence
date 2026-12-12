@@ -51,9 +51,24 @@ class Politika:
         r"\bmkfs(\.\w+)?\b|\bwipefs\b|\bfdisk\b|\bparted\b|\bsgdisk\b",
         r"\bdd\b[^\n]*\bof=/dev/(sd|nvme|hd|vd|mmcblk|disk)",
         r">\s*/dev/(sd|nvme|hd|vd|mmcblk|disk)",
-        r"\b(shutdown|reboot|halt|poweroff)\b|\binit\s+[06]\b|\bsystemctl\s+(poweroff|reboot|halt)\b",
+        # komut olarak kapatma (srv.shutdown() gibi kod çağrıları değil)
+        r"(?<![.\w])(shutdown|reboot|halt|poweroff)\b(?!\s*\()|\binit\s+[06]\b|\bsystemctl\s+(poweroff|reboot|halt)\b",
         r"\bshred\b[^\n]*\s/dev/",
     ] + (WIN_KALIPLARI if os.name == "nt" else []))
+
+
+# Makine koruması yalnız ÇALIŞTIRILAN parametrelere bakar (komut, kod, araç argümanı).
+# Dosya içeriği, veri, mesaj gibi metinler taranmaz: "srv.shutdown()" yazan bir server.py reddedilmemeli.
+KOMUT_PARAMLARI = ("komut", "kod", "arg")
+# Düğüme özel ek çalıştırılan parametreler (shell.run'da girdi kabuğun stdin'idir)
+DUGUM_KOMUT_PARAMLARI = {"shell.run": ("girdi",)}
+
+
+def _komut_metinleri(dugum_adi: str, params: dict):
+    adlar = KOMUT_PARAMLARI + DUGUM_KOMUT_PARAMLARI.get(dugum_adi, ())
+    for ad in adlar:
+        if isinstance(params, dict) and ad in params:
+            yield from _metinler(params[ad])
 
 
 def _metinler(x):
@@ -86,7 +101,7 @@ class Kapi:
 
     def kontrol(self, adim_id: str, dugum_adi: str, risk: Risk, params: dict) -> tuple[str, str]:
         """Dönüş: ('izin'|'onay_gerek'|'ret', sebep)"""
-        metinler = list(_metinler(params))
+        metinler = list(_komut_metinleri(dugum_adi, params))
         karar, sebep = "izin", f"risk={risk.name}"
         for k in self._kaliplar:
             if any(k.search(m) for m in metinler):

@@ -21,7 +21,15 @@ AG_ARACLARI |= {"invoke-webrequest", "iwr", "invoke-restmethod", "irm", "curl.ex
 SISTEM_WIN = {"winget", "choco", "scoop", "msiexec", "reg", "set-itemproperty", "new-itemproperty", "sc",
               "set-service", "new-service", "schtasks", "register-scheduledtask", "set-executionpolicy",
               "start-process", "runas", "netsh", "new-netfirewallrule", "install-module", "install-package",
-              "add-appxpackage", "dism", "powershell", "pwsh", "cmd", "setx", "net"}
+              "add-appxpackage", "dism", "powershell", "pwsh", "cmd", "setx", "net",
+              # metni komut olarak çalıştıranlar: içerikleri görünmez, en az SISTEM (onay)
+              "iex", "invoke-expression", "icm", "invoke-command", "start-job", "sajb", "invoke-item", "ii",
+              "wsl", "start"}
+# -c / -e / -Command ile satır içi kod çalıştıran yorumlayıcılar
+YORUMLAYICILAR = {"python", "python3", "py", "pythonw", "node", "deno", "ruby", "perl", "php",
+                  "bash", "sh", "zsh", "dash", "powershell", "pwsh", "cmd", "wsl"}
+KOD_BAYRAKLARI = {"-c", "-e", "--eval", "-command", "/c", "/k", "-encodedcommand", "-enc", "-ec", "-r"}
+KABUKLAR = {"bash", "sh", "zsh", "dash", "powershell", "pwsh", "cmd"}
 SISTEM_ARACLARI = {"sudo", "su", "doas", "apt", "apt-get", "dpkg", "dnf", "yum", "rpm", "pacman", "zypper", "snap",
                    "flatpak", "brew", "pip", "pip3", "pipx", "npm", "npx", "yarn", "pnpm", "gem", "cargo",
                    "systemctl", "service", "launchctl", "crontab", "docker", "podman", "mount", "umount",
@@ -46,6 +54,17 @@ def komut_riski(komut: str) -> Risk:
         return Risk.YIKICI
     if re.search(r"\bfind\b[^|;&\n]*-(delete|exec\s+rm)\b|\bgit\s+(clean|reset\s+--hard)\b|\bxargs\s+rm\b", komut):
         return Risk.YIKICI
+    # .NET çağrıları ([IO.Directory]::Delete, [IO.File]::WriteAllText ...) her zaman onay ister
+    if re.search(r"\[[\w.]+\]::\s*(Delete|Remove\w*|Move|Replace|Format|WriteAll\w*|Truncate|SetAttributes|Kill)\b", komut, re.I):
+        return Risk.YIKICI
+    if re.search(r"\[[\w.]+\]::", komut):
+        return Risk.SISTEM
+    # Python/Node satır içi kod: silme çağrıları YIKICI
+    if re.search(r"\b(rmtree|os\.remove|os\.unlink|os\.rmdir|removedirs|\.unlink\(|unlinkSync|rmSync|rmdirSync|fs\.rm\b)", komut):
+        return Risk.YIKICI
+    if re.search(r"(?i)(^|[\s;|&(])(iex|invoke-expression)\b", komut):
+        ic = re.split(r"(?i)\b(?:iex|invoke-expression)\b", komut, maxsplit=1)[-1].strip().strip("\"'")
+        return max(Risk.SISTEM, komut_riski(ic) if ic and ic != komut else Risk.SISTEM)
     araclar = set()
     for parca in re.split(r"[|;&]+|\$\(|`", komut):
         try:
@@ -55,15 +74,24 @@ def komut_riski(komut: str) -> Risk:
         while t and (re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", t[0]) or t[0] in ("env", "nohup", "time", "nice", "exec", "command", "builtin")):
             t = t[1:]      # FOO=1 rm ..., env rm ..., nohup rm ... gizlemesin
         if t:
-            araclar.add(_arac_adi(t[0]))
-            if _arac_adi(t[0]) in ("bash", "sh", "zsh", "dash") and "-c" in t:
-                return max(Risk.SISTEM, komut_riski(t[t.index("-c") + 1]) if len(t) > t.index("-c") + 1 else Risk.SISTEM)
+            arac = _arac_adi(t[0])
+            araclar.add(arac)
+            if arac in YORUMLAYICILAR:
+                bay = [i for i, x in enumerate(t) if x.lower() in KOD_BAYRAKLARI]
+                if bay:
+                    i = bay[0]
+                    ic = " ".join(t[i + 1:]) if arac in ("cmd", "powershell", "pwsh") else (t[i + 1] if len(t) > i + 1 else "")
+                    if arac in KABUKLAR and ic:
+                        return max(Risk.SISTEM, komut_riski(ic))
+                    return Risk.SISTEM
     if araclar & YIKICI_ARACLAR:
         return Risk.YIKICI
     if araclar & SISTEM_ARACLARI:
         return Risk.SISTEM
     if araclar & AG_ARACLARI:
         return Risk.AG
+    if araclar & YORUMLAYICILAR:       # python app.py, node x.js: python.run gibi YAZMA
+        return Risk.YAZMA
     if araclar & {"cp", "mv", "mkdir", "touch", "tee", "ln", "install", "tar", "unzip", "zip", "patch",
                   "copy", "move", "md", "ni", "new-item", "set-content", "sc", "out-file", "add-content",
                   "copy-item", "move-item", "rename-item", "ren", "expand-archive", "compress-archive", "xcopy",
@@ -141,11 +169,22 @@ class AraclariKesfet(Dugum):
 
     def calistir(self, b, p):
         bulunan = set()
+        uzantilar = {u.lower() for u in os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD").split(";") if u} if WINDOWS else None
         for k in os.environ.get("PATH", "").split(os.pathsep):
-            if os.path.isdir(k):
-                for ad in os.listdir(k):
-                    if p["filtre"] in ad and os.access(os.path.join(k, ad), os.X_OK):
+            if not k or not os.path.isdir(k):
+                continue
+            try:
+                adlar = os.listdir(k)
+            except OSError:          # okunamayan PATH klasörü düğümü durdurmasın
+                continue
+            for ad in adlar:
+                if p["filtre"] not in ad:
+                    continue
+                if WINDOWS:          # Windows'ta X_OK hep doğru: uzantıya bak (DLL'ler listelenmesin)
+                    if os.path.splitext(ad)[1].lower() in uzantilar:
                         bulunan.add(ad)
+                elif os.access(os.path.join(k, ad), os.X_OK):
+                    bulunan.add(ad)
         return {"sayi": len(bulunan), "araclar": sorted(bulunan)}
 
 
@@ -195,11 +234,16 @@ class PaketKur(Dugum):
             raise ValueError("geçersiz paket adı")
         if p["yonetici"] not in ("pip", "apt", "npm", "winget") or any(x.startswith("-") for x in paket):
             raise ValueError("yonetici pip | apt | npm | winget olmalı, paket adı '-' ile başlayamaz")
+        if p["yonetici"] == "winget":       # winget --id tek paket alır: her paket ayrı
+            for x in paket:
+                r = calistir([shutil.which("winget") or "winget", "install", "-e", "--silent", "--accept-package-agreements",
+                              "--accept-source-agreements", "--id", x], b.calisma_dizini, 600)
+                if r.kod != 0:
+                    raise RuntimeError(f"{x}: " + (r.stderr or r.stdout)[-800:])
+            return {"kuruldu": paket}
         argv = {"pip": [sys.executable, "-m", "pip", "install", "-q"],
                 "apt": ["apt-get", "install", "-y", "-q"],
-                "npm": [shutil.which("npm") or "npm", "install", "--silent"],
-                "winget": ["winget", "install", "-e", "--silent", "--accept-package-agreements",
-                           "--accept-source-agreements", "--id"]}[p["yonetici"]] + paket
+                "npm": [shutil.which("npm") or "npm", "install", "--silent"]}[p["yonetici"]] + paket
         r = calistir(argv, b.calisma_dizini, 600)
         if r.kod != 0:
             raise RuntimeError(r.stderr[-800:])
