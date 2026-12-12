@@ -4,10 +4,12 @@
 #   irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
 # Indirdigin klasorden: kur.bat dosyasina cift tikla
 # Secenekler:  -Mod yerel|api   -Model mini|kucuk|orta|buyuk|yok    -Cekirdek  (llama motoru olmadan)
+# Ortam degiskenleri: NOVASL_MOD, NOVASL_MODEL, NOVASL_CEKIRDEK=1,
+#   NOVASL_REF (indirilecek dal/etiket/commit, varsayilan main), NOVASL_ZIP (tam zip adresi)
 #   yerel (Lokal): bilgisayardaki model hem ISA (beyin) hem 12 havari (cark) - guclu bilgisayar
 #   api          : ISA ve 12 havari internetteki modeller, lokal model kurulmaz - zayif bilgisayar
 # Not: param() blogu yok; "irm | iex" ile calisinca dosya basindaki BOM param()'i bozuyordu.
-$Mod = $env:NOVASL_MOD; $Model = $env:NOVASL_MODEL; $Cekirdek = [bool]$env:NOVASL_CEKIRDEK
+$Mod = $env:NOVASL_MOD; $Model = $env:NOVASL_MODEL; $Cekirdek = ("$env:NOVASL_CEKIRDEK".Trim().ToLower() -in @("1", "true", "evet", "yes"))
 for ($i = 0; $i -lt $args.Count; $i++) {
     switch -regex ("$($args[$i])") {
         '^-{1,2}mod$'      { $i++; $Mod = "$($args[$i])" }
@@ -43,7 +45,9 @@ if (-not $Kaynak) {
     Adim "Nova Sl indiriliyor (GitHub)..."
     $Hedef = Join-Path $env:USERPROFILE "Nova-Sl"
     $Zip = Join-Path $env:TEMP "nova-sl.zip"
-    try { Invoke-WebRequest "$Depo/archive/refs/heads/main.zip" -OutFile $Zip -UseBasicParsing -ErrorAction Stop }
+    $Ref = "$env:NOVASL_REF".Trim(); if (-not $Ref) { $Ref = "main" }
+    $ZipUrl = "$env:NOVASL_ZIP".Trim(); if (-not $ZipUrl) { $ZipUrl = "$Depo/archive/$Ref.zip" }
+    try { Invoke-WebRequest $ZipUrl -OutFile $Zip -UseBasicParsing -ErrorAction Stop }
     catch { Dur "GitHub'dan indirilemedi: $_" }
     # Eski klasoru temizle; silinemeyen dosya olursa (or. antivirus kilidi) uzerine yazarak devam et.
     if (Test-Path $Hedef) { Remove-Item $Hedef -Recurse -Force -ErrorAction SilentlyContinue }
@@ -114,6 +118,8 @@ if (-not $Py) {
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         & winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements | Out-Host
         $kuruldu = $true
+        # winget kullanici PATH'ine yazar; bu oturumda gorunsun ki Python ikinci kez kurulmasin
+        $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
     }
     if (-not $kuruldu -or -not (Python-Bul)) {
         $kurucu = Join-Path $env:TEMP "python-3.12-kurulum.exe"
@@ -134,11 +140,17 @@ Tamam "Python: $Py"
 
 # ---------------------------------------------------------------- 2) motor
 Adim "2/4 Motor kuruluyor..."
+# Eski sanal ortam bozuksa (Python kaldirilmis/guncellenmis) sil, yeniden kur
+if (Test-Path $VPy) {
+    & $VPy -c "import sys" 2>$null
+    if ($LASTEXITCODE -ne 0) { Uyari "eski sanal ortam bozuk, yeniden kuruluyor"; Remove-Item $Venv -Recurse -Force -ErrorAction SilentlyContinue }
+}
 if (-not (Test-Path $VPy)) { & $Py -m venv $Venv; if ($LASTEXITCODE -ne 0) { Dur "sanal ortam olusturulamadi" } }
 & $VPy -m pip install -q --disable-pip-version-check --upgrade pip | Out-Null
 & $VPy -m pip install -q --disable-pip-version-check . ; if ($LASTEXITCODE -ne 0) { Dur "motor kurulamadi" }
 New-Item -ItemType Directory -Force $Bin | Out-Null
-Set-Content -Encoding ASCII (Join-Path $Bin "superzeka.cmd") "@echo off`r`nset PYTHONUTF8=1`r`n`"$Venv\Scripts\superzeka.exe`" %*"
+# %USERPROFILE% ile yaz: kullanici adinda Turkce harf (S, C, G, I, O, U) olsa da .cmd bozulmasin
+Set-Content -Encoding ASCII (Join-Path $Bin "superzeka.cmd") "@echo off`r`nset PYTHONUTF8=1`r`nset PYTHONIOENCODING=utf-8`r`n`"%USERPROFILE%\.superzeka\venv\Scripts\superzeka.exe`" %*"
 $kp = [Environment]::GetEnvironmentVariable("Path", "User")
 if (-not $kp) { $kp = "" }
 if (($kp -split ";") -notcontains $Bin) {
@@ -148,47 +160,71 @@ $env:Path = "$Bin;$env:Path"
 Tamam "superzeka komutu eklendi"
 & (Join-Path $Venv "Scripts\superzeka.exe") mod $Mod | Out-Null
 
-# Masaustu ve Baslat menusu kisayolu
-try {
-    $sh = New-Object -ComObject WScript.Shell
-    $ikon = Join-Path $Kaynak "motor\arayuz\mobil\ikon.ico"
-    foreach ($yer in @([Environment]::GetFolderPath("Desktop"), (Join-Path ([Environment]::GetFolderPath("Programs")) ""))) {
+# Masaustu ve Baslat menusu kisayolu (telefon erisimi kapali baslar; panelden acilir, bkz. TELEFON.md)
+$ikon = Join-Path $Kaynak "motor\arayuz\mobil\ikon.ico"
+$kisayol = 0
+foreach ($yer in @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))) {
+    if (-not $yer) { continue }
+    try {
+        if (-not (Test-Path $yer)) { New-Item -ItemType Directory -Force $yer | Out-Null }
+        $sh = New-Object -ComObject WScript.Shell
         $k = $sh.CreateShortcut((Join-Path $yer "Nova Sl.lnk"))
         $k.TargetPath = Join-Path $Venv "Scripts\superzeka.exe"
-        $k.Arguments = "panel --telefon"
+        $k.Arguments = "panel"
         $k.WorkingDirectory = $env:USERPROFILE
         if (Test-Path $ikon) { $k.IconLocation = $ikon }
         $k.Description = "Nova Sl paneli"
         $k.Save()
-    }
-    Tamam "masaustune 'Nova Sl' kisayolu kondu"
-} catch { Uyari "kisayol olusturulamadi: $_" }
+        $kisayol++
+    } catch { Uyari "kisayol olusturulamadi ($yer): $_" }
+}
+if ($kisayol -gt 0) { Tamam "masaustune ve Baslat menusune 'Nova Sl' kisayolu kondu" }
 
 # ---------------------------------------------------------------- 3) llama motoru
 $Llama = $false
 if (-not $Cekirdek) {
     Adim "3/4 Gomulu llama motoru kuruluyor (llama.cpp)..."
+    # Hazir paketler AVX2 ister; AVX2'siz islemcide (eski / bazi Celeron, Pentium) 0xc000001d ile cokerler.
+    # Deneme ayri bir surecte yapildigi icin cokme kurulumu durdurmaz; sonraki yola gecilir.
+    $Avx2 = $true
+    try {
+        $kt = Add-Type -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool IsProcessorFeaturePresent(uint f);' -Name NovaCpu -Namespace NovaSl -PassThru
+        $Avx2 = [bool]$kt::IsProcessorFeaturePresent(40)
+    } catch {}
     $Dene = "import llama_cpp; llama_cpp.llama_backend_init(); print('  + llama motoru calisiyor, surum', llama_cpp.__version__)"
-    # 1) Nova Sl'nin kendi paketi: her islemcide calisir (AVX2), ek DLL istemez
-    & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --no-deps --only-binary=llama-cpp-python `
-        --find-links "$Depo/releases/expanded_assets/llama-win" "llama-cpp-python==0.3.38" 2>$null
-    if ($LASTEXITCODE -eq 0) { & $VPy -m pip install -q --disable-pip-version-check "llama-cpp-python==0.3.38" 2>$null | Out-Null }
-    & $VPy -c $Dene 2>$null
-    if ($LASTEXITCODE -ne 0) {
-        # 2) llama-cpp-python'un hazir paketi
-        & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --prefer-binary --only-binary=llama-cpp-python `
-            --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu "llama-cpp-python>=0.3.0,<0.4" 2>$null
+    $calisti = $false
+    if (-not $Avx2) { Uyari "islemci AVX2 bildirmiyor; hazir paket calismazsa kaynaktan derleme denenecek" }
+    if ($true) {
+        # 1) Nova Sl'nin kendi paketi (AVX2 ister), Visual C++ kitapligi icinde
+        & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --no-deps --only-binary=llama-cpp-python `
+            --find-links "$Depo/releases/expanded_assets/llama-win" "llama-cpp-python==0.3.38" 2>$null
+        if ($LASTEXITCODE -eq 0) { & $VPy -m pip install -q --disable-pip-version-check "llama-cpp-python==0.3.38" 2>$null | Out-Null }
         & $VPy -c $Dene 2>$null
+        $calisti = ($LASTEXITCODE -eq 0)
+        if (-not $calisti) {
+            # 2) llama-cpp-python'un hazir paketi
+            & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --prefer-binary --only-binary=llama-cpp-python `
+                --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu "llama-cpp-python>=0.3.0,<0.4" 2>$null
+            & $VPy -c $Dene 2>$null
+            $calisti = ($LASTEXITCODE -eq 0)
+        }
     }
-    if ($LASTEXITCODE -ne 0) {
-        # 3) kaynaktan derleme (Visual Studio Build Tools + CMake varsa)
+    if (-not $calisti) {
+        # 3) kaynaktan derleme, bu islemciye gore (Visual Studio Build Tools + CMake varsa)
         Uyari "hazir paket bu islemcide calismadi, kaynaktan derleme deneniyor (Visual Studio Build Tools gerekir)..."
         $env:CMAKE_ARGS = "-DGGML_NATIVE=ON -DGGML_OPENMP=OFF -DLLAMA_CURL=OFF"
         & $VPy -m pip install -q --disable-pip-version-check --force-reinstall --no-binary llama-cpp-python "llama-cpp-python>=0.3.0,<0.4"
         & $VPy -c $Dene 2>$null
+        $calisti = ($LASTEXITCODE -eq 0)
     }
-    if ($LASTEXITCODE -eq 0) { $Llama = $true }
-    else { Uyari "llama motoru kurulamadi. Nova Sl yine calisir (OpenRouter modelleriyle). Tekrar denemek icin kur.bat" }
+    if ($calisti) { $Llama = $true }
+    else {
+        # Bozuk/cokebilen paketi birakma; API moduna gec ki panel calissin
+        & $VPy -m pip uninstall -y -q llama-cpp-python 2>$null | Out-Null
+        & (Join-Path $Venv "Scripts\superzeka.exe") mod api | Out-Null
+        $Mod = "api"
+        Uyari "llama motoru kurulamadi; API moduna gecildi. Panelde OpenRouter'a baglan. Lokal icin sonra kurulumu tekrar calistir."
+    }
 }
 
 # ---------------------------------------------------------------- 4) model
