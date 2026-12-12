@@ -3,6 +3,8 @@ name: llama-windows-paketi
 # Hazır paketler bazı işlemcilerde "0xc000001d" (desteklenmeyen komut) hatası veriyor.
 on:
   workflow_dispatch:
+  push:
+    paths: [".github/workflows/llama-win.yml"]
 permissions:
   contents: write
 env:
