@@ -102,8 +102,8 @@ jobs:
           $m = & $sz mod
           $m
           if (-not ("$m" -match "Mod: api")) { exit 1 }
-          & "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe" -c "import llama_cpp" 2>$null
-          if ($LASTEXITCODE -eq 0) { Write-Host "llama kurulmamalıydı"; exit 1 }
+          & "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe" -c "import importlib.util as u, sys; sys.exit(1 if u.find_spec('llama_cpp') else 0)"
+          if ($LASTEXITCODE -ne 0) { Write-Host "llama kurulmamalıydı"; exit 1 }
           exit 0
       - name: API modunda panel ve açık uyarı
         shell: powershell
