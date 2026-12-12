@@ -1,5 +1,6 @@
 name: llama-windows-paketi
-# Her Windows işlemcisinde çalışan (AVX2, AVX-512 yok, ek DLL gerektirmeyen) llama-cpp-python paketi.
+# Her Windows işlemcisinde çalışan (AVX2, AVX-512 yok) llama-cpp-python paketi; Visual C++ çalışma
+# kitaplığı (msvcp140) paketin içinde, ayrıca kurulum gerekmez.
 # Hazır paketler bazı işlemcilerde "0xc000001d" (desteklenmeyen komut) hatası veriyor.
 on:
   workflow_dispatch:
@@ -13,22 +14,33 @@ jobs:
   derle:
     runs-on: windows-latest
     timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.12"
       - name: derle
         shell: powershell
         env:
-          CMAKE_ARGS: "-DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_AVX512=OFF -DGGML_OPENMP=OFF -DLLAMA_CURL=OFF -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"
+          CMAKE_ARGS: "-DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_AVX512=OFF -DGGML_OPENMP=OFF -DLLAMA_CURL=OFF"
           FORCE_CMAKE: "1"
         run: |
-          python -m pip install -q --upgrade pip wheel build
-          python -m pip wheel --no-deps --no-binary llama-cpp-python -w dist "llama-cpp-python==$env:LLAMA_SURUM"
+          python -m pip install -q --upgrade pip wheel
+          python -m pip wheel --no-deps --no-binary llama-cpp-python -w ham "llama-cpp-python==$env:LLAMA_SURUM"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: VC++ çalışma kitaplığını pakete koy
+        shell: powershell
+        run: |
+          $w = (Get-ChildItem ham\*.whl).FullName
+          python -m wheel unpack $w -d acik
+          $d = (Get-ChildItem acik -Directory | Select-Object -First 1).FullName
+          $lib = Join-Path $d "llama_cpp\lib"
+          Get-ChildItem $lib
+          foreach ($dll in "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll", "vcruntime140.dll", "vcruntime140_1.dll", "concrt140.dll") {
+            $k = Join-Path $env:WINDIR "System32\$dll"
+            if (Test-Path $k) { Copy-Item $k $lib; Write-Output "eklendi $dll" }
+          }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          python -m wheel pack $d -d dist
           Get-ChildItem dist
       - name: dene (motoru başlat + küçük model)
         shell: powershell
@@ -36,15 +48,17 @@ jobs:
           $ProgressPreference = "SilentlyContinue"
           python -m pip install -q (Get-ChildItem dist\*.whl).FullName
           python -c "import llama_cpp; llama_cpp.llama_backend_init(); print('backend tamam', llama_cpp.__version__)"
+          Write-Output "kod: $LASTEXITCODE"
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          if ("${{ matrix.python }}" -eq "3.12") {
-            Invoke-WebRequest https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf -OutFile m.gguf -UseBasicParsing
-            python -c "from llama_cpp import Llama; m=Llama('m.gguf', n_ctx=512, verbose=False); print(m.create_chat_completion(messages=[{'role':'user','content':'2+2? /no_think'}], max_tokens=16)['choices'][0]['message']['content'])"
-            if ($LASTEXITCODE -ne 0) { exit 1 }
-          }
+          Invoke-WebRequest https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf -OutFile m.gguf -UseBasicParsing
+          Write-Output ("model: " + (Get-Item m.gguf).Length)
+          python -X faulthandler -c "from llama_cpp import Llama; m=Llama('m.gguf', n_ctx=512, verbose=True); print(m.create_chat_completion(messages=[{'role':'user','content':'2+2? /no_think'}], max_tokens=16)['choices'][0]['message']['content'])"
+          Write-Output "kod: $LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: whl-${{ matrix.python }}
+          name: whl
           path: dist/*.whl
   yayinla:
     needs: derle
@@ -52,8 +66,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          name: whl
           path: whl
-          merge-multiple: true
       - name: llama-win sürümüne yükle (en son sürümü değiştirmez)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,5 +75,5 @@ jobs:
         run: |
           ls -la whl
           gh release view llama-win >/dev/null 2>&1 || gh release create llama-win --prerelease --latest=false \
-            --title "llama motoru (Windows, her işlemci)" --notes "kur.ps1 bu paketleri kullanır. AVX2, ek DLL gerekmez."
+            --title "llama motoru (Windows, her işlemci)" --notes "kur.ps1 bu paketi kullanır. AVX2, Visual C++ çalışma kitaplığı içinde."
           gh release upload llama-win whl/*.whl --clobber
