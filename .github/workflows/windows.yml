@@ -119,3 +119,23 @@ jobs:
           $d.mod
           if ($d.mod -ne "api") { exit 1 }
           exit 0
+
+  kurulum-iex:
+    # Kullanıcının yaptığı gibi: irm | iex, eski Nova-Sl klasöründe kilitli (antivirüs) bir kur.ps1 varken
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: irm | iex (api modu, kilitli eski dosya)
+        shell: powershell
+        run: |
+          $eski = "$env:USERPROFILE\Nova-Sl"
+          New-Item -ItemType Directory -Force $eski | Out-Null
+          Set-Content "$eski\kur.ps1" "eski"
+          $kilit = [IO.File]::Open("$eski\kur.ps1", 'Open', 'Read', 'None')
+          $env:NOVASL_MOD = "api"
+          irm "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/kur.ps1" | iex
+          $kilit.Dispose()
+          $m = & "$env:USERPROFILE\.superzeka\bin\superzeka.cmd" mod
+          $m
+          if (-not ("$m" -match "Mod: api")) { exit 1 }
+          exit 0

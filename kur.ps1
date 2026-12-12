@@ -6,7 +6,18 @@
 # Seçenekler:  -Mod yerel|api   -Model mini|kucuk|orta|buyuk|yok    -Cekirdek  (llama motoru olmadan)
 #   yerel (Lokal): bilgisayardaki model hem ISA (beyin) hem 12 havari (çark) — güçlü bilgisayar
 #   api          : ISA ve 12 havari internetteki modeller, lokal model kurulmaz — zayıf bilgisayar
-param([string]$Mod = $env:NOVASL_MOD, [string]$Model = $env:NOVASL_MODEL, [switch]$Cekirdek)
+# Not: param() bloğu yok; "irm | iex" ile çalışınca dosya başındaki BOM param()'ı bozuyordu.
+$Mod = $env:NOVASL_MOD; $Model = $env:NOVASL_MODEL; $Cekirdek = [bool]$env:NOVASL_CEKIRDEK
+for ($i = 0; $i -lt $args.Count; $i++) {
+    switch -regex ("$($args[$i])") {
+        '^-{1,2}mod$'      { $i++; $Mod = "$($args[$i])" }
+        '^-{1,2}mod[=:]'   { $Mod = ("$($args[$i])" -split '[=:]', 2)[1] }
+        '^-{1,2}model$'    { $i++; $Model = "$($args[$i])" }
+        '^-{1,2}model[=:]' { $Model = ("$($args[$i])" -split '[=:]', 2)[1] }
+        '^-{1,2}cekirdek$' { $Cekirdek = $true }
+    }
+}
+$Mod = "$Mod".Trim().ToLower(); $Model = "$Model".Trim().ToLower()
 
 $ErrorActionPreference = "Continue"   # yerel programların stderr çıktısı kurulumu durdurmasın
 $ProgressPreference = "SilentlyContinue"
@@ -32,14 +43,29 @@ if (-not $Kaynak) {
     Adim "Nova Sl indiriliyor (GitHub)…"
     $Hedef = Join-Path $env:USERPROFILE "Nova-Sl"
     $Zip = Join-Path $env:TEMP "nova-sl.zip"
-    $Acilan = Join-Path $env:TEMP "nova-sl-acilan"
     try { Invoke-WebRequest "$Depo/archive/refs/heads/main.zip" -OutFile $Zip -UseBasicParsing -ErrorAction Stop }
     catch { Dur "GitHub'dan indirilemedi: $_" }
-    if (Test-Path $Acilan) { Remove-Item $Acilan -Recurse -Force }
-    Expand-Archive $Zip -DestinationPath $Acilan -Force
-    if (Test-Path $Hedef) { Remove-Item $Hedef -Recurse -Force }
-    Move-Item (Get-ChildItem $Acilan | Select-Object -First 1).FullName $Hedef
-    Remove-Item $Zip, $Acilan -Recurse -Force -ErrorAction SilentlyContinue
+    # Eski klasörü temizle; silinemeyen dosya olursa (ör. antivirüs kilidi) üzerine yazarak devam et.
+    if (Test-Path $Hedef) { Remove-Item $Hedef -Recurse -Force -ErrorAction SilentlyContinue }
+    New-Item -ItemType Directory -Force $Hedef | Out-Null
+    # Dosya dosya aç: antivirüs tek bir dosyayı (ör. kur.ps1) engellerse kurulum durmasın.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $atlanan = @()
+    $arsiv = [IO.Compression.ZipFile]::OpenRead($Zip)
+    try {
+        foreach ($g in $arsiv.Entries) {
+            $ic = $g.FullName.Substring($g.FullName.IndexOf('/') + 1)
+            if (-not $ic) { continue }
+            $yol = Join-Path $Hedef ($ic -replace '/', '\')
+            if ($g.FullName.EndsWith('/')) { New-Item -ItemType Directory -Force $yol | Out-Null; continue }
+            New-Item -ItemType Directory -Force (Split-Path $yol) | Out-Null
+            try { [IO.Compression.ZipFileExtensions]::ExtractToFile($g, $yol, $true) } catch { $atlanan += $ic }
+        }
+    } finally { $arsiv.Dispose() }
+    Remove-Item $Zip -Force -ErrorAction SilentlyContinue
+    if (-not (Test-Path (Join-Path $Hedef "pyproject.toml"))) { Dur "Dosyalar açılamadı (antivirüs engellemiş olabilir): $Hedef" }
+    $onemli = @($atlanan | Where-Object { $_ -notmatch '^(kur\.(ps1|bat|sh)|modeli_indir\.sh)$' })
+    if ($onemli) { Uyari ("açılamayan dosyalar: " + ($onemli -join ", ")) }
     $Kaynak = $Hedef
     Tamam "indirildi: $Hedef"
 }
@@ -59,7 +85,7 @@ if (-not $Mod) {
     }
 }
 if ($Mod -eq "lokal") { $Mod = "yerel" }
-if ($Mod -notin @("yerel", "api")) { Dur "-Mod yerel ya da api olmalı" }
+if ($Mod -notin @("yerel", "api")) { Uyari "bilinmeyen mod '$Mod', Lokal (yerel) seçildi"; $Mod = "yerel" }
 if ($Mod -eq "api") { $Cekirdek = $true }
 Tamam "mod: $Mod"
 
