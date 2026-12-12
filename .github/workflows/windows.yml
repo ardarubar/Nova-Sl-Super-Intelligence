@@ -35,6 +35,7 @@ jobs:
         run: |
           $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
           & $sz model liste
+          & "$env:USERPROFILE\.superzeka\venv\Scripts\pip.exe" show llama-cpp-python | Select-String "Location|Version"
           & $sz model dene
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: motor iş akışı (PowerShell, fs, python)
@@ -47,6 +48,7 @@ jobs:
       - name: makine koruması (C:\ silme reddedilmeli)
         shell: powershell
         run: |
+          $env:PYTHONUTF8 = "1"
           $py = "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe"
           & $py -c "from motor.gate import Kapi; from motor.core import Risk; k=Kapi(); r=k.kontrol('s','shell.run',Risk.YIKICI,{'komut':'Remove-Item -Recurse -Force C:\\'}); print(r); assert r[0]=='ret'"
           if ($LASTEXITCODE -ne 0) { exit 1 }

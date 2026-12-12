@@ -49,7 +49,7 @@ def komut_riski(komut: str) -> Risk:
     araclar = set()
     for parca in re.split(r"[|;&]+|\$\(|`", komut):
         try:
-            t = shlex.split(parca)
+            t = shlex.split(parca.replace("\\", "/"))      # Windows yolları (C:\\...\\arac.exe) shlex ile bozulmasın
         except ValueError:
             t = parca.split()
         while t and (re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", t[0]) or t[0] in ("env", "nohup", "time", "nice", "exec", "command", "builtin")):

@@ -33,6 +33,7 @@ jobs:
       - name: dene (motoru başlat + küçük model)
         shell: powershell
         run: |
+          $ProgressPreference = "SilentlyContinue"
           python -m pip install -q (Get-ChildItem dist\*.whl).FullName
           python -c "import llama_cpp; llama_cpp.llama_backend_init(); print('backend tamam', llama_cpp.__version__)"
           if ($LASTEXITCODE -ne 0) { exit 1 }
