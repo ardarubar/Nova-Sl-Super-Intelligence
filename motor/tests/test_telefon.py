@@ -174,3 +174,16 @@ def test_qr_uretimi():
     svg = qr_svg("http://192.168.1.20:8766/m/#e=" + "x" * 24)
     assert svg.startswith("<svg") and "<path" in svg
     assert len(qr_terminal("http://a").splitlines()) > 5
+
+
+def test_ad_cozumlemesi_takilirsa_beklemez(monkeypatch):
+    """macOS'ta getaddrinfo(gethostname()) dakikalarca takılabiliyor: ev_agi_adresleri beklememeli."""
+    import socket as S
+    import time as T
+    from motor.arayuz import telefon as Tm
+    Tm._ad_onbellek.clear()
+    monkeypatch.setattr(S, "getaddrinfo", lambda *a, **k: T.sleep(30) or [])
+    bas = T.time()
+    adresler = Tm.ev_agi_adresleri()
+    assert T.time() - bas < 5 and adresler
+    Tm._ad_onbellek.clear()

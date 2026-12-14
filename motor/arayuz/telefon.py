@@ -34,14 +34,36 @@ def ev_agi_adresleri() -> list[str]:
         s.close()
     except OSError:
         pass
-    try:
-        for a in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
-            ip = a[4][0]
-            if ip not in adresler:
-                adresler.append(ip)
-    except OSError:
-        pass
+    for ip in _ad_adresleri():
+        if ip not in adresler:
+            adresler.append(ip)
     return [a for a in adresler if not a.startswith("127.")] or ["127.0.0.1"]
+
+
+_ad_onbellek: dict = {}
+
+
+def _ad_adresleri(bekle: float = 1.5) -> list[str]:
+    """Bilgisayar adının IPv4 adresleri. macOS'ta ad çözümlemesi (mDNS .local) dakikalarca takılabilir:
+    ayrı iş parçacığında, en çok `bekle` saniye beklenir; sonuç 60 sn saklanır."""
+    import threading
+    import time
+    if _ad_onbellek and time.time() - _ad_onbellek["t"] < 60:
+        return _ad_onbellek["l"]
+    sonuc: list[str] = []
+
+    def coz():
+        try:
+            for a in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                sonuc.append(a[4][0])
+        except OSError:
+            pass
+    t = threading.Thread(target=coz, daemon=True)
+    t.start()
+    t.join(bekle)
+    liste = list(sonuc) if not t.is_alive() else []
+    _ad_onbellek.update(t=time.time(), l=liste)
+    return liste
 
 
 class Telefon:
