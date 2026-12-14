@@ -209,8 +209,10 @@ def pencere_ac(webview, uyg, url: str, ekran_dizini: str | None = None, sure: fl
     kayit = os.path.join(_ev(), "webview")
     os.makedirs(kayit, exist_ok=True)
     secenek = {"func": basladi, "gui": _gui_secimi(webview), "private_mode": False, "storage_path": kayit}
-    if os.path.exists(IKON_PNG):
-        secenek["icon"] = IKON_PNG             # Linux (GTK/Qt) pencere simgesi
+    # pencere simgesi: Windows (WinForms) yalnız .ico kabul eder (PNG verilirse .NET süreci çökertir)
+    ikon = IKON_ICO if os.name == "nt" else IKON_PNG
+    if os.path.exists(ikon) and sys.platform != "darwin":
+        secenek["icon"] = ikon
     try:
         webview.start(**secenek)
     except TypeError:                          # eski pywebview: bazı seçenekler yok
