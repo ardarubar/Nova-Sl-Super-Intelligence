@@ -1,0 +1,189 @@
+name: uygulama
+# Masaüstü uygulaması + kurulum: Windows, macOS, Linux. Ekran görüntüleri "ekran-*" eserleri olarak yüklenir.
+on:
+  push:
+    branches: [uygulama]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  testler:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest .
+      - run: python -m pytest motor/tests -q
+        env:
+          PYTHONUTF8: "1"
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QTWEBENGINE_DISABLE_SANDBOX: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      NOVASL_PENCERE_BOYUT: "1440x900"
+      SUPERZEKA_UZAK: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Qt ve ekran araçları
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb imagemagick libegl1 libgl1 libopengl0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
+            libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xfixes0 \
+            libnss3 libxcomposite1 libxdamage1 libxrandr2 libxtst6 libasound2t64 libxkbfile1 fonts-dejavu fonts-noto-core >/dev/null
+      - name: kur.sh --mod api (Linux)
+        run: |
+          ./kur.sh --mod api
+          ~/.local/bin/superzeka mod | tee /tmp/mod.txt
+          grep -q "Mod: api" /tmp/mod.txt
+          ~/.superzeka/venv/bin/python -c "import importlib.util as u, sys; sys.exit(1 if u.find_spec('llama_cpp') else 0)"
+          ~/.superzeka/venv/bin/python -c "import webview; print('pywebview', webview.__version__ if hasattr(webview,'__version__') else '')"
+          cat ~/.local/share/applications/nova-sl.desktop
+          grep -q "Exec=.*superzeka uygulama" ~/.local/share/applications/nova-sl.desktop
+          grep -q "Terminal=false" ~/.local/share/applications/nova-sl.desktop
+          test -f ~/.superzeka/ikon.png
+      - name: "uygulama penceresi (ilk açılış, giriş ekranı)"
+        run: |
+          mkdir -p $RUNNER_TEMP/ekran
+          timeout 240 xvfb-run -a -s "-screen 0 1440x900x24" ~/.local/bin/superzeka uygulama --ekran-goruntusu $RUNNER_TEMP/ekran/ilk 2>&1 | tee /tmp/u1.log
+          grep -q "uygulama: pencere" /tmp/u1.log
+          test -s $RUNNER_TEMP/ekran/ilk/giris.png && test -s $RUNNER_TEMP/ekran/ilk/ana.png
+      - name: uygulama penceresi (örnek proje ile)
+        run: |
+          ~/.superzeka/venv/bin/python .github/ci/demo_veri.py ~/SuperZeka
+          timeout 240 xvfb-run -a -s "-screen 0 1440x900x24" ~/.local/bin/superzeka uygulama --ekran-goruntusu $RUNNER_TEMP/ekran/demo 2>&1 | tee /tmp/u2.log
+          grep -q "uygulama: pencere" /tmp/u2.log
+          ls -la $RUNNER_TEMP/ekran/*
+      - name: pencere açılamazsa tarayıcıya düşer
+        run: |
+          timeout 60 ~/.local/bin/superzeka uygulama --sure 5 2>&1 | tee /tmp/u3.log || true
+          grep -q "uygulama: tarayici" /tmp/u3.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran-linux
+          path: ${{ runner.temp }}/ekran
+          if-no-files-found: warn
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      NOVASL_PENCERE_BOYUT: "1440x900"
+      SUPERZEKA_UZAK: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: kur.sh --mod api (macOS, bash 3.2)
+        run: |
+          /bin/bash --version | head -1
+          /bin/bash ./kur.sh --mod api
+          ~/.local/bin/superzeka mod | tee /tmp/mod.txt
+          grep -q "Mod: api" /tmp/mod.txt
+          ~/.superzeka/venv/bin/python -c "import webview"
+          ls -la "$HOME/Applications/Nova Sl.app/Contents/MacOS" "$HOME/Applications/Nova Sl.app/Contents/Resources"
+          test -x "$HOME/Applications/Nova Sl.app/Contents/MacOS/NovaSl"
+          test -s "$HOME/Applications/Nova Sl.app/Contents/Resources/NovaSl.icns"
+          plutil -lint "$HOME/Applications/Nova Sl.app/Contents/Info.plist"
+      - name: .app ile açılış (tek örnek, sunucu cevap verir)
+        run: |
+          open "$HOME/Applications/Nova Sl.app"
+          for i in $(seq 1 60); do
+            if [ -f ~/.superzeka/uygulama.json ]; then
+              P=$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.superzeka/uygulama.json')))['port'])")
+              if curl -sf "http://127.0.0.1:$P/api/ben" | tee /tmp/ben.json; then break; fi
+            fi
+            sleep 2
+          done
+          cat ~/.superzeka/uygulama.log || true
+          grep -q '"nova": true' /tmp/ben.json
+          grep -q '"uygulama": true' /tmp/ben.json
+          ~/.local/bin/superzeka uygulama | tee /tmp/ikinci.log
+          grep -q "uygulama: zaten_acik" /tmp/ikinci.log
+          pkill -f "motor uygulama" || true
+          sleep 2; rm -f ~/.superzeka/uygulama.json
+      - name: ekran görüntüsü
+        continue-on-error: true
+        run: |
+          ~/.superzeka/venv/bin/python .github/ci/demo_veri.py ~/SuperZeka
+          mkdir -p $RUNNER_TEMP/ekran
+          ~/.local/bin/superzeka uygulama --ekran-goruntusu $RUNNER_TEMP/ekran/demo 2>&1 | tee /tmp/u.log
+          ls -la $RUNNER_TEMP/ekran/demo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran-macos
+          path: ${{ runner.temp }}/ekran
+          if-no-files-found: warn
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: irm | iex (api modu, bu commit)
+        shell: powershell
+        run: |
+          $env:NOVASL_MOD = "api"
+          $env:NOVASL_REF = "${{ github.sha }}"
+          irm "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/kur.ps1" | iex
+          $sz = "$env:USERPROFILE\.superzeka\bin\superzeka.cmd"
+          $m = & $sz mod
+          $m
+          if (-not ("$m" -match "Mod: api")) { exit 1 }
+          & $sz --version
+          & "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe" -c "import webview"
+          if ($LASTEXITCODE -ne 0) { Write-Host "pywebview kurulmamis"; exit 1 }
+          foreach ($yer in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+            $ks = Join-Path $yer "Nova Sl.lnk"
+            if (-not (Test-Path $ks)) { Write-Host "kisayol yok: $ks"; exit 1 }
+            $lnk = (New-Object -ComObject WScript.Shell).CreateShortcut($ks)
+            "kisayol: $($lnk.TargetPath) $($lnk.Arguments) | $($lnk.IconLocation)"
+            if ($lnk.TargetPath -notmatch "pythonw\.exe$") { Write-Host "kisayol pythonw olmali"; exit 1 }
+            if ($lnk.Arguments -ne "-m motor uygulama") { Write-Host "kisayol uygulamayi acmali"; exit 1 }
+          }
+          exit 0
+      - name: model menüsü (etkileşimsiz) ve ilerleme çubuğu
+        shell: powershell
+        run: |
+          $sz = "$env:USERPROFILE\.superzeka\venv\Scripts\superzeka.exe"
+          $env:NOVASL_RAM_GB = "16"
+          "3" | & $sz model menu --cikti "$env:RUNNER_TEMP\secim.txt"
+          $s = Get-Content "$env:RUNNER_TEMP\secim.txt" -Raw
+          "secim: $s"
+          if ($s.Trim() -ne "buyuk") { exit 1 }
+          & $sz model oneri
+          & "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe" -c "from motor.modeller import cubuk_yaz; s=cubuk_yaz(1130000000,2497280256,12.4e6); print(s); assert '45.2%' in s and 'MB/s' in s"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: uygulama penceresi (WebView2) ve ekran görüntüsü
+        shell: powershell
+        run: |
+          $py = "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe"
+          $pyw = "$env:USERPROFILE\.superzeka\venv\Scripts\pythonw.exe"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\ekran" | Out-Null
+          $env:SUPERZEKA_UZAK = "0"
+          $env:NOVASL_PENCERE_BOYUT = "1024x740"
+          $p = Start-Process $pyw -ArgumentList "-m motor uygulama --ekran-goruntusu `"$env:RUNNER_TEMP\ekran\ilk`"" -PassThru
+          if (-not $p.WaitForExit(240000)) { Stop-Process $p.Id -Force; Write-Host "zaman asimi" }
+          Get-Content "$env:USERPROFILE\.superzeka\uygulama.log" -ErrorAction SilentlyContinue
+          & $py .github\ci\demo_veri.py "$env:USERPROFILE\SuperZeka"
+          $p = Start-Process $pyw -ArgumentList "-m motor uygulama --ekran-goruntusu `"$env:RUNNER_TEMP\ekran\demo`"" -PassThru
+          if (-not $p.WaitForExit(240000)) { Stop-Process $p.Id -Force; Write-Host "zaman asimi" }
+          Get-Content "$env:USERPROFILE\.superzeka\uygulama.log" -ErrorAction SilentlyContinue
+          Get-ChildItem -Recurse "$env:RUNNER_TEMP\ekran" | Select-Object FullName, Length
+          $log = Get-Content "$env:USERPROFILE\.superzeka\uygulama.log" -Raw
+          if ($log -notmatch "uygulama: pencere") { Write-Host "pencere acilmadi"; exit 1 }
+          if (-not (Test-Path "$env:RUNNER_TEMP\ekran\demo\tamam.txt")) { exit 1 }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran-windows
+          path: ${{ runner.temp }}/ekran
+          if-no-files-found: warn

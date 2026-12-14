@@ -158,6 +158,12 @@ class Cark:
         self.router = router
         self._ozel_danis = danis
         self._isci = None
+        self.canli: dict = {}                  # arayüz için canlı durum: aşama, plan haritası, görevlerin durumu
+
+    def _canli_gorev(self, sira, durum: str, **ek):
+        for g in self.canli.get("gorevler", []):
+            if g.get("sira") == sira:
+                g.update(durum=durum, **ek)
 
     # ------------------------------------------------------------ beyin: API ya da lokal
     def _danis(self, kip: str, yuk: dict) -> dict:
@@ -310,6 +316,7 @@ class Cark:
                  "azami_gorev": 6 if self.mod == "yerel" else 12}
 
         # 1) ISA: tek proje haritası + görevler
+        self.canli.update(asama="plan", gorevler=[], harita=[])
         self.olay("ISA isteği inceliyor: proje haritası, ortak kurallar, görevler")
         plan = self._danis("planla", ortak)
         if not plan.get("ok") or not isinstance(plan.get("gorevler"), list) or not plan["gorevler"]:
@@ -320,6 +327,11 @@ class Cark:
         plan = {k: plan.get(k) for k in ("analiz", "proje", "yapi", "sozlesmeler", "gorevler")}
         sonuc["plan"] = plan
         harita = [d["yol"] for d in plan.get("yapi") or [] if isinstance(d, dict) and d.get("yol")]
+        self.canli.update(asama="cark", proje=plan.get("proje") or "", analiz=plan.get("analiz") or "",
+                          harita=[{"yol": d.get("yol"), "aciklama": str(d.get("aciklama") or d.get("amac") or "")[:160]}
+                                  for d in plan.get("yapi") or [] if isinstance(d, dict) and d.get("yol")],
+                          gorevler=[{"sira": g.get("sira"), "havari": g.get("havari"), "baslik": g.get("baslik"),
+                                     "dosyalar": g.get("dosyalar") or [], "durum": "bekliyor"} for g in plan["gorevler"]])
         self.olay(f"ISA {len(plan['gorevler'])} göreve böldü · {plan.get('proje') or ''}".rstrip(" ·"))
 
         # 2) Çark döner: havariler sırayla, aynı klasörde
@@ -329,6 +341,7 @@ class Cark:
                 rapor += [{"sira": g["sira"], "havari": g["havari"], "baslik": g["baslik"], "durum": "iptal"} for g in dalga]
                 continue
             for g in dalga:
+                self._canli_gorev(g.get("sira"), "calisiyor")
                 self.olay(f"çark · görev {g['sira']}/{len(plan['gorevler'])} · {g['havari']} · {g['baslik']}")
             r = self._danis("dalga", {**ortak, "plan": plan, "isler": dalga,
                                        "durum": proje_durumu(b.calisma_dizini, sinir, harita)})
@@ -339,6 +352,8 @@ class Cark:
                     rapor.append({"sira": c.get("sira"), "havari": c.get("havari"), "baslik": c.get("baslik"), "durum": "iptal"})
                     continue
                 u = self._uygula(c, b, harita)
+                self._canli_gorev(c.get("sira"), "bitti" if u.get("durum") in ("basarili", "bos") else "hata",
+                                  yazilan=(u.get("dosyalar") or {}).get("yazilan") or [])
                 if c.get("ok") is False:
                     self.olay(f"   {c.get('havari', '?')} yapamadı: {str(c.get('hata', ''))[:200]}")
                 else:
@@ -351,6 +366,7 @@ class Cark:
         for tur in range(1, self.max_tamamlama + 2):
             if self.iptal.is_set():
                 break
+            self.canli["asama"] = "birlestir"
             self.olay("ISA projeyi birleştiriyor, eksikleri arıyor" if tur == 1 else f"ISA tekrar denetliyor ({tur}. tur)")
             son = self._danis("birlestir", {**ortak, "plan": plan, "rapor": [self._ozet(x) for x in rapor][-30:],
                                             "durum": proje_durumu(b.calisma_dizini, sinir * 3 // 2, harita)})
@@ -385,6 +401,10 @@ class Cark:
 
     def _bitir(self, sonuc: dict, t0: float) -> dict:
         sonuc["dosyalar"] = sorted(self._dosya_listesi(Baglam(sonuc["calisma_dizini"])))
+        self.canli["asama"] = "bitti"
+        for g in self.canli.get("gorevler", []):
+            if g.get("durum") in ("bekliyor", "calisiyor"):
+                g["durum"] = "iptal" if self.iptal.is_set() else "atlandi"
         sonuc["sure_sn"] = round(time.time() - t0, 1)
         if self.hafiza:
             gorevler = [{"yetenek": g.get("havari", ""), "istem": g.get("baslik", "")}

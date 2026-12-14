@@ -151,33 +151,45 @@ def sunucu(port: int, calisma: str, gunluk: str, kontrolcu=None, kadro=None, haf
 
 def model_komutu(a) -> int:
     from . import modeller as M
-    if not M.llama_var():
+    if not M.llama_var() and a.eylem not in ("menu", "oneri"):
         print("! llama motoru (llama-cpp-python) kurulu değil. Kurulumu yeniden çalıştır: " + _kurulum_komutu())
     if a.eylem == "liste":
         d = M.durum()
         print(f"llama motoru: {'✓ kurulu' if d['llama'] else '✗ yok'}   klasör: {d['dizin']}")
+        print(f"öneri: {d['oneri']['ad']} ({d['oneri']['neden']})")
         for m in d["modeller"]:
             isaret = "● seçili" if m["aktif"] else ("✓ indi" if m["indi"] else "")
-            print(f"  {m['ad']:<6} {M.boyut_yaz(m['boyut']):>7}  {m['aciklama']:<42} {isaret}")
+            print(f"  {m['ad']:<6} {M.boyut_yaz(m['boyut']):>7}  {m['ram_gb']:>2} GB RAM  {m['aciklama']:<44} {isaret}")
+        return 0
+    if a.eylem == "oneri":
+        ad, neden = M.oneri()
+        print(ad if a.sade else f"{ad}  ({neden})")
         return 0
     ad = a.ad
-    if a.eylem == "kur":
+    if a.eylem in ("kur", "menu"):
         ad = M.etkilesimli_sec()
+        if a.cikti:
+            with open(a.cikti, "w", encoding="ascii") as f:
+                f.write(ad or "yok")
         if not ad:
             print("Sonra seçmek için: superzeka model"); return 0
+        if a.eylem == "menu":
+            print(f"Seçilen model: {ad}")
+            return 0
     if a.eylem in ("kur", "indir"):
         if ad not in M.KATALOG:
             print("model adı: " + " | ".join(M.KATALOG)); return 2
-        def ilerle(i, t):
-            yuzde = i * 100 // max(t, 1)
-            print(f"\r  {ad}: {M.boyut_yaz(i)} / {M.boyut_yaz(t)}  %{yuzde}   ", end="", flush=True)
-        print(f"İndiriliyor: {M.KATALOG[ad][0]}")
+        print(f"İndiriliyor: {M.KATALOG[ad][0]}  ({M.boyut_yaz(M.KATALOG[ad][3])})")
+        print("  (yarıda kalırsa aynı komutla kaldığı yerden devam eder)")
         try:
-            yol = M.indir(ad, ilerle)
+            yol = M.indir(ad, M.Ilerleme())
         except KeyboardInterrupt:
             print("\nDurduruldu. Aynı komutla kaldığı yerden devam eder."); return 1
+        except Exception as e:
+            print(f"\n✗ İndirilemedi: {type(e).__name__}: {e}\n  Tekrar dene: superzeka model indir {ad}"); return 1
         M.sec(ad)
         print(f"\n✓ Hazır ve seçildi: {yol}")
+        print("  Bu model artık ISA (beyin) ve 12 havarinin tek beyni.")
         return 0
     if a.eylem == "sec":
         M.sec(ad); print(f"✓ Seçili model: {ad}"); return 0
@@ -196,6 +208,23 @@ def model_komutu(a) -> int:
         print("Cevap:", cevap["choices"][0]["message"]["content"].strip())
         return 0
     return 2
+
+
+def panel_uygulamasi(a, kadro):
+    """Panelin ve masaüstü uygulamasının ortak arka ucu (Uygulama nesnesi)."""
+    from .arayuz.sunucu import Uygulama
+    from .hafiza import Hafiza
+    from .odacik.router import OpenRouter
+    gunluk = a.gunluk if a.gunluk != "./denetim.jsonl" else os.path.join(a.calisma, "denetim.jsonl")
+    a.onbellek = os.path.join(a.calisma, "plan_onbellek.json") if a.onbellek == "./plan_onbellek.json" else a.onbellek
+
+    def kontrolcu_yap():
+        k = kontrolcu_olustur(a, motor_olustur(set(), gunluk))
+        if k is None:
+            raise RuntimeError("lokal AI modeli yok: Ayarlar → Lokal model'den indir (ya da terminalde: superzeka model)")
+        return k
+    return Uygulama(kontrolcu_yap, kadro, OpenRouter(), os.path.join(a.calisma, "isler"),
+                    Hafiza(os.path.join(a.calisma, "hafiza.db")), motor_yap=lambda: motor_olustur(set(), gunluk))
 
 
 def _konsol_utf8():
@@ -226,7 +255,7 @@ def main(argv=None):
     _konsol_utf8()
     argv = sys.argv[1:] if argv is None else argv
     if not argv or (argv[0].startswith("-") and argv[0] not in ("-h", "--help", "--version", "-V")):
-        argv = ["panel", *argv]          # çift tıkla / ./superzeka → panel açılır
+        argv = ["uygulama", *argv]       # çift tıkla / ./superzeka → masaüstü uygulaması açılır
     from . import __version__
     ap = argparse.ArgumentParser(prog="superzeka", description="Nova Sl: ISA + 12 havari")
     ap.add_argument("--version", "-V", action="version", version=f"superzeka (Nova Sl) {__version__}")
@@ -243,8 +272,16 @@ def main(argv=None):
     mo = alt.add_parser("mod", help="çalışma modu: yerel (lokal model ISA + 12 havari) | api (ISA + 12 havari API'den)")
     mo.add_argument("secim", nargs="?", choices=["yerel", "api", "sec"])
     md = alt.add_parser("model", help="lokal AI modeli: liste | indir AD | sec AD | sil AD | kur (menü)")
-    md.add_argument("eylem", nargs="?", default="kur", choices=["liste", "indir", "sec", "sil", "kur", "dene"])
+    md.add_argument("eylem", nargs="?", default="kur", choices=["liste", "indir", "sec", "sil", "kur", "menu", "oneri", "dene"])
     md.add_argument("ad", nargs="?")
+    md.add_argument("--cikti", help="menu: seçilen model adını bu dosyaya yaz (kurulum betikleri için)")
+    md.add_argument("--sade", action="store_true", help="oneri: yalnız model adını yaz")
+    ua = alt.add_parser("uygulama", help="masaüstü uygulaması (kendi penceresinde; olmazsa tarayıcıda açılır)")
+    ua.add_argument("--port", type=int, default=0, help="0: boş port seçilir")
+    ua.add_argument("--calisma", default=os.path.join(os.path.expanduser("~"), "SuperZeka"))
+    ua.add_argument("--tarayici", action="store_true", help="pencere yerine tarayıcıda aç")
+    ua.add_argument("--ekran-goruntusu", help="(test) pencere açılınca ekran görüntüsünü bu dosyaya kaydet ve kapan")
+    ua.add_argument("--sure", type=float, default=0, help="(test) bu kadar saniye sonra kendiliğinden kapan")
     c = alt.add_parser("calistir")
     c.add_argument("akis")
     c.add_argument("--calisma", default="./calisma")
@@ -266,12 +303,12 @@ def main(argv=None):
     o.add_argument("--anahtar-env"); o.add_argument("--rol")
     o.add_argument("--paralel", type=int, help="bu sunucuya aynı anda en çok kaç istek (yerel model: 1)")
     o.add_argument("--zaman-asimi", type=int, help="istek başına saniye (yerel CPU: 600+)")
-    for p in (c, s, q, y, o, pn):
+    for p in (c, s, q, y, o, pn, ua):
         p.add_argument("--kadro", default=None, help="odacik.json yolu (varsayılan ~/.superzeka/odacik.json)")
-    for p in (c, s, q, y, pn):
+    for p in (c, s, q, y, pn, ua):
         p.add_argument("--gunluk", default="./denetim.jsonl")
         p.add_argument("--eklentiler", default=None)
-    for p in (s, q, y, pn):
+    for p in (s, q, y, pn, ua):
         p.add_argument("--model", default=None, help="gömülü GGUF model yolu")
         p.add_argument("--uzak", default=None, help="OpenAI uyumlu yerel sunucu, ör. http://127.0.0.1:8000/v1")
         p.add_argument("--model-adi", default="qwen4-35b-a3b")
@@ -318,20 +355,12 @@ def main(argv=None):
         print(f"{a.slot} ← {d['model']} ({d['taban_url']})"); return 0
 
     os.makedirs(a.calisma, exist_ok=True)
+    if a.komut == "uygulama":
+        from .arayuz.uygulama import main as uygulama_main
+        return uygulama_main(a, lambda: panel_uygulamasi(a, kadro))
     if a.komut == "panel":
-        from .arayuz.sunucu import Uygulama, calistir
-        from .hafiza import Hafiza
-        from .odacik.router import OpenRouter
-        gunluk = a.gunluk if a.gunluk != "./denetim.jsonl" else os.path.join(a.calisma, "denetim.jsonl")
-        a.onbellek = os.path.join(a.calisma, "plan_onbellek.json") if a.onbellek == "./plan_onbellek.json" else a.onbellek
-
-        def kontrolcu_yap():
-            k = kontrolcu_olustur(a, motor_olustur(set(), gunluk))
-            if k is None:
-                raise RuntimeError("lokal AI modeli yok: Ayarlar → Lokal model'den indir (ya da terminalde: superzeka model)")
-            return k
-        uyg = Uygulama(kontrolcu_yap, kadro, OpenRouter(), os.path.join(a.calisma, "isler"),
-                       Hafiza(os.path.join(a.calisma, "hafiza.db")), motor_yap=lambda: motor_olustur(set(), gunluk))
+        from .arayuz.sunucu import calistir
+        uyg = panel_uygulamasi(a, kadro)
         uyg.telefon.port = uyg.telefon.ayar().get("port", a.telefon_port) if not a.telefon else a.telefon_port
         try:
             srv = calistir(uyg, a.port, not a.tarayici_acma)

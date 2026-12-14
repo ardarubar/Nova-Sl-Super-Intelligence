@@ -4,288 +4,937 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nova Sl</title>
+<link rel="icon" href="/ikon-192.png">
 <style>
-:root{--zemin:#0f1420;--kart:#171e2e;--kart2:#1e2740;--cizgi:#2b3654;--yazi:#e8ecf5;--soluk:#9aa6c2;--sef:#d9771b;--hav:#2f5bdc;--ok:#2fb36b;--hata:#e0525a}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--zemin);color:var(--yazi)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--cizgi);flex-wrap:wrap}
-h1{margin:0;font-size:22px;letter-spacing:.5px}h1 small{color:var(--soluk);font-weight:400;font-size:13px;margin-left:8px}
-main{max-width:1180px;margin:0 auto;padding:20px}
-button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--kart2);color:var(--yazi)}
-button.ana{background:var(--sef);color:#fff;font-weight:600}button.yesil{background:var(--ok);color:#fff;font-weight:600}
-button:disabled{opacity:.5;cursor:default}
-.rozet{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--kart);border:1px solid var(--cizgi);font-size:14px}
-.nokta{width:9px;height:9px;border-radius:50%;background:var(--hata)}.nokta.ok{background:var(--ok)}
-section{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:18px;margin-bottom:18px}
-section h2{margin:0 0 12px;font-size:16px}
-.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.slot{background:var(--kart2);border:1px solid var(--cizgi);border-radius:14px;padding:12px;cursor:pointer;transition:.15s;min-height:104px}
-.slot:hover{border-color:#5b74c9}.slot.sef{grid-column:1/-1;border-color:var(--sef);background:linear-gradient(135deg,#2a1d10,#1e2740)}
-.slot .ust{display:flex;justify-content:space-between;align-items:center}
-.etiket{font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--hav)}.sef .etiket{background:var(--sef)}
-.rol{color:var(--soluk);font-size:12.5px;margin:8px 0 6px}.mdl{font-size:14px;word-break:break-all}.bos{color:#6c7896;font-style:italic}
-.x{background:none;padding:2px 6px;color:var(--soluk)}
-textarea{width:100%;min-height:96px;resize:vertical;background:var(--kart2);color:var(--yazi);border:1px solid var(--cizgi);border-radius:12px;padding:12px;font:inherit}
-.satir{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.olaylar{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#0b0f19;border-radius:10px;padding:10px;max-height:260px;overflow:auto;margin-top:12px;white-space:pre-wrap}
-.olaylar div{padding:2px 0;color:#c8d1e6}.olaylar span{color:#6c7896;margin-right:8px}
-.sef-cevap{background:#24190d;border-left:4px solid var(--sef);padding:12px 14px;border-radius:8px;margin-top:12px;white-space:pre-wrap}
-.dosyalar a{display:inline-block;margin:6px 8px 0 0;padding:6px 10px;background:var(--kart2);border-radius:8px;color:var(--yazi);text-decoration:none;font-size:13px}
+:root{
+  --zemin:#eef0f3;--yuzey:#ffffff;--yan:#f7f7f8;--cizgi:#e7e8eb;--cizgi2:#d9dbe0;--yazi:#16181d;--soluk:#7a7f8a;--soluk2:#a3a7b0;
+  --secili:#ececef;--balon:#efeff1;--ben:#111214;--ben-yazi:#fff;--mavi:#2f6fed;--yesil:#20a464;--kirmizi:#e5484d;--sari:#f2a516;
+  --golge:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);--yaricap:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root.oto{--zemin:#0f1012;--yuzey:#18191c;--yan:#141517;--cizgi:#26282c;--cizgi2:#33363b;--yazi:#eceef2;--soluk:#9a9fa9;--soluk2:#6f747d;
+    --secili:#24262a;--balon:#24262b;--ben:#f2f3f5;--ben-yazi:#111214}
+}
+:root.koyu{--zemin:#0f1012;--yuzey:#18191c;--yan:#141517;--cizgi:#26282c;--cizgi2:#33363b;--yazi:#eceef2;--soluk:#9a9fa9;--soluk2:#6f747d;
+  --secili:#24262a;--balon:#24262b;--ben:#f2f3f5;--ben-yazi:#111214}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--zemin);color:var(--yazi);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea,select{font:inherit;color:inherit}
+a{color:var(--mavi)}
+.gizli{display:none!important}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- kabuk: üç bölme ---------- */
+.kabuk{display:grid;grid-template-columns:286px minmax(0,1fr) 372px;height:100vh;padding:14px;gap:0}
+.kabuk.panelsiz{grid-template-columns:286px minmax(0,1fr) 0}
+.pencere{display:contents}
+.sol,.orta,.sag{min-height:0;display:flex;flex-direction:column;background:var(--yuzey)}
+.sol{background:var(--yan);border:1px solid var(--cizgi);border-right:0;border-radius:16px 0 0 16px}
+.orta{border:1px solid var(--cizgi);border-left:1px solid var(--cizgi);}
+.sag{border:1px solid var(--cizgi);border-left:0;border-radius:0 16px 16px 0;overflow:hidden}
+.kabuk.panelsiz .sag{display:none}
+.kabuk.panelsiz .orta{border-radius:0 16px 16px 0}
+
+/* sol */
+.sol-ust{display:flex;align-items:center;gap:10px;padding:14px 14px 10px}
+.marka{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;flex:1}
+.marka img{width:22px;height:22px;border-radius:6px}
+.ikonbtn{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--soluk)}
+.ikonbtn:hover{background:var(--secili);color:var(--yazi)}
+.ara{margin:0 12px 8px;position:relative}
+.ara input{width:100%;height:34px;border-radius:10px;border:1px solid var(--cizgi);background:var(--yuzey);padding:0 10px 0 32px;outline:none}
+.ara input:focus{border-color:var(--cizgi2)}
+.ara svg{position:absolute;left:10px;top:8px;width:16px;height:16px;color:var(--soluk2)}
+.liste{flex:1;overflow:auto;padding:2px 8px 8px}
+.ajan{display:flex;gap:10px;align-items:center;padding:8px 8px;border-radius:12px;cursor:pointer;position:relative}
+.ajan:hover{background:var(--secili)}
+.ajan.secili{background:var(--secili)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;position:relative}
+.avatar svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.avatar.k{width:28px;height:28px}.avatar.k svg{width:15px;height:15px}
+.avatar.b{width:64px;height:64px}.avatar.b svg{width:32px;height:32px}
+.ajan .metin{min-width:0;flex:1}
+.ajan .ust{display:flex;align-items:baseline;gap:6px}
+.ajan .ad{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.ajan .saat{font-size:11.5px;color:var(--soluk2);flex:none}
+.ajan .on-yazi{font-size:12.5px;color:var(--soluk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nokta{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;border:2px solid var(--yan);background:var(--soluk2)}
+.nokta.calisiyor{background:var(--mavi)}.nokta.bitti{background:var(--yesil)}.nokta.hata{background:var(--kirmizi)}
+.bolum-baslik{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--soluk2);text-transform:uppercase;padding:10px 10px 4px}
+.sol-alt{border-top:1px solid var(--cizgi);padding:8px}
+.alt-satir{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer;color:var(--yazi)}
+.alt-satir:hover{background:var(--secili)}
+.kisi{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#f6c27a,#e98a5c);display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;overflow:hidden}
+.kisi img{width:100%;height:100%;object-fit:cover}
+
+/* orta */
+.orta-bas{height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--cizgi)}
+.orta-bas .ad{font-weight:650;font-size:15px}
+.orta-bas .alt{font-size:12px;color:var(--soluk)}
+.orta-bas .bosluk{flex:1}
+.menu-btn{display:none}
+.sohbet{flex:1;overflow:auto;padding:18px 22px 10px;scroll-behavior:smooth}
+.zaman{text-align:center;color:var(--soluk2);font-size:12px;margin:10px 0 14px}
+.satir{display:flex;margin:6px 0}
+.satir.ben{justify-content:flex-end}
+.balon{max-width:min(560px,78%);padding:10px 14px;border-radius:18px;background:var(--balon);white-space:pre-wrap;word-wrap:break-word;line-height:1.45}
+.satir.ben .balon{background:var(--ben);color:var(--ben-yazi);border-bottom-right-radius:6px}
+.satir.isa .balon{border-bottom-left-radius:6px}
+.balon .ilerleme{font-size:12.5px;color:var(--soluk);margin-top:6px;white-space:normal}
+.balon .ilerleme div{display:flex;gap:6px;align-items:flex-start;margin-top:3px}
+.balon .ilerleme svg{width:14px;height:14px;margin-top:2px}
+.ek{display:flex;align-items:center;gap:10px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:12px;padding:9px 12px;margin:6px 0;max-width:330px;cursor:pointer;color:var(--yazi);text-decoration:none}
+.satir.ben .ek{margin-left:auto}
+.ek:hover{border-color:var(--cizgi2)}
+.ek .tur{width:30px;height:36px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:8.5px;font-weight:800;flex:none;text-transform:uppercase;letter-spacing:-.02em}
+.ek .bilgi{min-width:0;flex:1}.ek b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ek small{color:var(--soluk);font-size:11.5px}
+.ekler{display:flex;flex-direction:column}
+.ekler .satir{margin:3px 0}.ekler .ek{margin:0}
+.dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--cizgi2);background:var(--yuzey);font-weight:550;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--secili)}
+.btn.koyu{background:var(--ben);color:var(--ben-yazi);border-color:var(--ben)}
+.btn.koyu:hover{opacity:.9}
+.btn.kirmizi{color:var(--kirmizi)}
+.btn:disabled{opacity:.5;cursor:default}
+.onay-kart{border:1px solid #f1d38a;background:#fff8e6;color:#3d2e00;border-radius:14px;padding:12px 14px;max-width:560px;margin:6px 0}
+.koyu .onay-kart{background:#2b2410;border-color:#5d4a14;color:#f3e6c4}
+.onay-kart small{display:block;color:#7a6326;margin:4px 0 8px;word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.bos-ekran{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--soluk);gap:6px;padding:20px}
+.bos-ekran h2{color:var(--yazi);margin:12px 0 2px;font-size:20px;font-weight:650}
+.oneriler{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;max-width:560px}
+.oneri{border:1px solid var(--cizgi);background:var(--yuzey);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--yazi)}
+.oneri:hover{background:var(--secili)}
+.yaz-alani{padding:10px 16px 16px}
+.yaz{display:flex;align-items:flex-end;gap:8px;border:1px solid var(--cizgi);border-radius:16px;background:var(--yuzey);padding:7px 8px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.yaz:focus-within{border-color:var(--cizgi2)}
+.yaz textarea{flex:1;border:0;outline:none;resize:none;background:transparent;min-height:22px;max-height:180px;padding:5px 2px;line-height:1.4}
+.yuvarlak{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--soluk);flex:none}
+.yuvarlak:hover{background:var(--secili);color:var(--yazi)}
+.yuvarlak.gonder{background:var(--ben);color:var(--ben-yazi)}
+.yuvarlak.dinliyor{background:var(--kirmizi);color:#fff}
+.ek-cipler{display:flex;gap:6px;flex-wrap:wrap;margin:0 4px 6px}
+.cip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cizgi);background:var(--yan);border-radius:999px;padding:3px 6px 3px 10px;font-size:12.5px}
+.uyari-serit{margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:#fff4e5;border:1px solid #f6d7a8;color:#5a3d00;font-size:13px;display:flex;gap:10px;align-items:center}
+.koyu .uyari-serit{background:#2b2312;border-color:#5a4520;color:#f0dcb6}
+.uyari-serit .bosluk{flex:1}
+
+/* sağ panel */
+.sag-bas{height:56px;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--cizgi)}
+.sag-bas .baslik{flex:1;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sag-ic{flex:1;overflow:auto;padding:14px}
+.onizleme{border:1px solid var(--cizgi);border-radius:12px;overflow:hidden;background:#fff;aspect-ratio:16/10;position:relative}
+.onizleme iframe{border:0;width:200%;height:200%;transform:scale(.5);transform-origin:0 0;background:#fff}
+.onizleme pre{margin:0;padding:12px;font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#1f2328;height:100%;overflow:auto;white-space:pre-wrap;background:#fbfbfc}
+.onizleme .yok{height:100%;display:grid;place-items:center;color:var(--soluk2);font-size:13px;text-align:center;padding:16px;background:var(--yan)}
+.onizleme-alt{text-align:center;color:var(--soluk);font-size:12.5px;margin:8px 0 2px;display:flex;justify-content:center;gap:8px;align-items:center}
+.blok{margin-top:18px}
+.blok h4{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--soluk)}
+.agac{font-size:13px}
+.agac .d{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agac .d:hover,.agac .d.secili{background:var(--secili)}
+.agac .d svg{width:15px;height:15px;color:var(--soluk2)}
+.agac .d.klasor{color:var(--soluk);cursor:default}
+.agac .d.klasor:hover{background:none}
+.gorev{display:flex;gap:10px;align-items:flex-start;padding:7px 4px}
+.gorev .ic{width:20px;height:20px;flex:none;margin-top:1px}
+.gorev b{display:block;font-weight:550;font-size:13.5px}
+.gorev small{color:var(--soluk);font-size:12px}
+.harita-satir{display:flex;gap:8px;padding:5px 4px;font-size:12.5px;border-bottom:1px dashed var(--cizgi)}
+.harita-satir code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--yazi);white-space:nowrap}
+.harita-satir span{color:var(--soluk);overflow:hidden;text-overflow:ellipsis}
+.donen{animation:don 1s linear infinite}@keyframes don{to{transform:rotate(360deg)}}
+.cubuk{height:6px;border-radius:99px;background:var(--secili);overflow:hidden;margin:6px 0 2px}
+.cubuk i{display:block;height:100%;background:var(--mavi);border-radius:99px;transition:width .4s}
+
+/* giriş ekranı */
+.giris{position:fixed;inset:0;background:var(--zemin);display:grid;place-items:center;z-index:50;padding:20px}
+.giris-kart{width:min(460px,100%);background:var(--yuzey);border:1px solid var(--cizgi);border-radius:24px;box-shadow:var(--golge);padding:36px 32px 26px;text-align:center}
+.giris-kart img.logo{width:64px;height:64px;border-radius:16px}
+.giris-kart h1{font-size:22px;margin:14px 0 6px;font-weight:700}
+.giris-kart p{color:var(--soluk);margin:0 0 22px}
+.ana-giris{width:100%;height:52px;border-radius:14px;background:var(--ben);color:var(--ben-yazi);font-weight:650;font-size:15.5px;display:flex;align-items:center;justify-content:center;gap:10px}
+.ana-giris:hover{opacity:.92}
+.ikili{display:flex;gap:10px;margin-top:12px}
+.ikinci-giris{flex:1;height:42px;white-space:nowrap;padding:0 8px;border-radius:12px;border:1px solid var(--cizgi2);background:var(--yuzey);font-weight:550;font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px}
+.ikinci-giris:hover{background:var(--secili)}
+.giris-not{font-size:12.5px;color:var(--soluk);margin-top:14px;min-height:18px;line-height:1.5}
+.atla{display:inline-block;margin-top:14px;font-size:13px;color:var(--soluk);text-decoration:underline;cursor:pointer;background:none}
+
+/* diyaloglar */
+dialog{border:1px solid var(--cizgi);border-radius:20px;padding:0;background:var(--yuzey);color:var(--yazi);box-shadow:0 24px 60px rgba(0,0,0,.18);width:min(860px,94vw);max-height:88vh}
+dialog::backdrop{background:rgba(15,16,18,.35)}
+.d-bas{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--cizgi)}
+.d-bas h3{margin:0;font-size:16px;flex:1}
+.ayarlar{display:grid;grid-template-columns:190px 1fr;min-height:480px;max-height:calc(88vh - 60px)}
+.sekmeler{border-right:1px solid var(--cizgi);padding:10px;background:var(--yan)}
+.sekme{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 10px;border-radius:9px;font-size:13.5px;color:var(--yazi)}
+.sekme:hover{background:var(--secili)}.sekme.secili{background:var(--secili);font-weight:600}
+.sekme-ic{padding:18px 20px;overflow:auto}
+.sekme-ic h4{margin:0 0 4px;font-size:15px}
 .ipucu{color:var(--soluk);font-size:13px}
-dialog{background:var(--kart);color:var(--yazi);border:1px solid var(--cizgi);border-radius:16px;width:min(720px,94vw);padding:0}
-dialog::backdrop{background:#000a}
-.dbas{padding:16px;border-bottom:1px solid var(--cizgi)}.dbas h3{margin:0 0 10px}
-input[type=search],input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart2);color:var(--yazi);font:inherit}
-.liste{max-height:55vh;overflow:auto;padding:8px}
-.m{display:flex;justify-content:space-between;gap:10px;padding:10px;border-radius:10px;cursor:pointer}.m:hover{background:var(--kart2)}
-.m b{font-size:14px}.m small{display:block;color:var(--soluk);font-size:12px;margin-top:2px}
-.fiyat{text-align:right;font-size:12px;color:var(--soluk);white-space:nowrap}.bedava{color:var(--ok);font-weight:700}
-.dalt{display:flex;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--cizgi);gap:10px;flex-wrap:wrap}
-label.kutu{display:flex;gap:6px;align-items:center;color:var(--soluk);font-size:13px;margin-top:8px}
-.onay{background:#2a2410;border:1px solid #6b5a1e;padding:12px 14px;border-radius:12px;margin-top:12px}
-.uyari{background:#2a1416;border:1px solid #5b2a2f;padding:10px 12px;border-radius:10px;margin-bottom:14px;display:none}
+.kart{border:1px solid var(--cizgi);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--yuzey)}
+.kart.vurgu{border-color:var(--ben)}
+.kart .bas{display:flex;align-items:center;gap:10px}
+.kart .bas b{flex:1}
+.rozet{display:inline-block;font-size:11px;font-weight:650;padding:2px 8px;border-radius:99px;background:var(--secili);color:var(--soluk)}
+.rozet.yesil{background:#e3f6ec;color:#11734a}.rozet.mavi{background:#e7efff;color:#2456c7}
+.secenekler{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.secenek{border:1.5px solid var(--cizgi);border-radius:14px;padding:12px;text-align:left;background:var(--yuzey)}
+.secenek.secili{border-color:var(--ben)}
+.secenek b{display:block;margin-bottom:4px}
+.slot-satir{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;cursor:pointer}
+.slot-satir:hover{background:var(--secili)}
+.slot-satir .m{flex:1;min-width:0}.slot-satir small{display:block;color:var(--soluk);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metin-kutu{width:100%;height:36px;border-radius:10px;border:1px solid var(--cizgi);background:var(--yuzey);padding:0 10px;outline:none}
+.mliste{max-height:46vh;overflow:auto;margin-top:8px}
+.mrow{display:flex;justify-content:space-between;gap:10px;padding:9px 8px;border-radius:10px;cursor:pointer}
+.mrow:hover{background:var(--secili)}
+.mrow small{display:block;color:var(--soluk);font-size:12px}
+.fiyat{text-align:right;font-size:12px;color:var(--soluk);white-space:nowrap}
+.bedava{color:var(--yesil);font-weight:700}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ben);color:var(--ben-yazi);padding:10px 16px;border-radius:12px;font-size:13px;z-index:80;box-shadow:var(--golge);max-width:90vw}
+
+/* duyarlı */
+@media (max-width:1180px){
+  .kabuk{grid-template-columns:260px minmax(0,1fr) 0}
+  .kabuk .sag{display:none}
+  .kabuk.panel-acik .sag{display:flex;position:fixed;right:14px;top:14px;bottom:14px;width:min(380px,92vw);z-index:20;border-radius:16px;border-left:1px solid var(--cizgi);box-shadow:var(--golge)}
+  .orta{border-radius:0 16px 16px 0}
+}
+@media (max-width:760px){
+  .kabuk{grid-template-columns:minmax(0,1fr);padding:0}
+  .sol{display:none;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:30;border-radius:0}
+  .kabuk.menu-acik .sol{display:flex;box-shadow:var(--golge)}
+  .orta{border-radius:0;border:0}
+  .menu-btn{display:grid}
+  .ayarlar{grid-template-columns:1fr}.sekmeler{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--cizgi)}
+  .sekme{white-space:nowrap;width:auto}
+  .secenekler{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Nova Sl <small>ISA · 12 Havari · Çark · Motor</small></h1>
-  <div class="satir" style="margin:0">
-    <span class="rozet"><span id="bnokta" class="nokta"></span><span id="byazi">OpenRouter bağlı değil</span></span>
-    <button onclick="telefonAc()">📱 Telefonu bağla</button>
-    <button id="bbuton" class="ana" onclick="baglan()">OpenRouter'a bağlan</button>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-yeni" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-ayar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-eklenti" viewBox="0 0 24 24"><path d="M9 3h6v4a2 2 0 1 0 0 4v4h-4a2 2 0 1 1-4 0H3V9h4a2 2 0 1 0 0-4V3h2"/></symbol>
+    <symbol id="i-mik" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-gonder" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-dur" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
+    <symbol id="i-ekran" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-geri" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-kapat" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-klasor" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-dosya" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-yenile" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-indir" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-tamam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-saat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-hata" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-calisiyor" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></symbol>
+    <symbol id="i-telefon" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-kalkan" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6Z"/></symbol>
+    <symbol id="i-cip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+    <symbol id="i-bulut" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9Z"/></symbol>
+    <symbol id="i-kisi" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-bilgi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-ac" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+    <!-- ajan simgeleri -->
+    <symbol id="a-isa" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/></symbol>
+    <symbol id="a-h1" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M10 21v-6h4v6"/></symbol>
+    <symbol id="a-h2" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="a-h3" viewBox="0 0 24 24"><rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M8 12H4M20 12h-4M8 16l-3 2M16 16l3 2M8 9 5 7M16 9l3-2"/></symbol>
+    <symbol id="a-h4" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m20 20-5-5"/></symbol>
+    <symbol id="a-h5" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13 7 4 4"/></symbol>
+    <symbol id="a-h6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></symbol>
+    <symbol id="a-h7" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="a-h8" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.9 1-1.8-.6-1-.1-2.2 1.2-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></symbol>
+    <symbol id="a-h9" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="a-h10" viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5Z"/><path d="m3.3 7.3 8.7 5 8.7-5M12 22V12"/></symbol>
+    <symbol id="a-h11" viewBox="0 0 24 24"><path d="M18 4H6l6 8-6 8h12"/></symbol>
+    <symbol id="a-h12" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </defs>
+</svg>
+
+<!-- ======================= GİRİŞ ======================= -->
+<div id="giris" class="giris gizli">
+  <div class="giris-kart">
+    <img class="logo" src="/ikon-192.png" alt="Nova Sl">
+    <h1>Nova Sl'ye hoş geldin</h1>
+    <p>ISA ve 12 havari senin için proje inşa eder. Başlamak için bağlan.</p>
+    <button class="ana-giris" id="g-openrouter" onclick="girisYap('openrouter')">
+      <svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M3 12h4l3-6h6M7 12h10M10 12l3 6h4"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/></svg>
+      OpenRouter ile bağlan
+    </button>
+    <div class="ikili">
+      <button class="ikinci-giris" onclick="girisYap('google')">
+        <svg viewBox="0 0 24 24" width="17" height="17"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9Z"/></svg>
+        Google ile devam et
+      </button>
+      <button class="ikinci-giris" onclick="girisYap('apple')">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9a5 5 0 0 0-4.2 2.6c-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6s1.8-.8 3.3-.8 2 .8 3.3.8 2.2-1.3 3-2.5a10 10 0 0 0 1.4-2.8 4.3 4.3 0 0 1-2.5-4.2ZM13.9 5a4.4 4.4 0 0 0 1-3.2 4.5 4.5 0 0 0-3 1.5 4.2 4.2 0 0 0-1 3.1 3.7 3.7 0 0 0 3-1.4Z"/></svg>
+        Apple ile devam et
+      </button>
+    </div>
+    <div class="giris-not" id="giris-not"></div>
+    <button class="atla" onclick="girisAtla()">Atla / lokal kullan</button>
   </div>
-</header>
-<main>
-  <div id="uyari" class="uyari"></div>
+</div>
 
-  <section>
-    <h2>Çalışma modu</h2>
-    <p class="ipucu">ISA (beyin) isteği görevlere böler, 12 havari (çark) aynı proje klasöründe sırayla yapar, ISA sonunda hepsini tek parça halinde birleştirir.</p>
-    <div class="satir">
-      <button id="mod_yerel" onclick="modSec('yerel')">💻 Lokal — bilgisayardaki model hem ISA hem 12 havari</button>
-      <button id="mod_api" onclick="modSec('api')">☁️ API — ISA ve 12 havari internetteki modeller</button>
+<!-- ======================= KABUK ======================= -->
+<div class="kabuk" id="kabuk">
+  <aside class="sol">
+    <div class="sol-ust">
+      <div class="marka"><img src="/ikon-192.png" alt="">Nova Sl</div>
+      <button class="ikonbtn" title="Yeni sohbet" onclick="yeniSohbet()"><svg class="i"><use href="#i-arti"/></svg></button>
     </div>
-  </section>
-
-  <section id="yerelbolum">
-    <h2>0 · Lokal AI modeli (ISA + 12 havari)</h2>
-    <p class="ipucu">Lokal modda bu model hem beyin hem çark olur. İnternetsiz, bilgisayarında çalışır. Güçlü bilgisayar için: orta (4B) ya da büyük (8B).</p>
-    <div id="yerel" class="izgara"></div>
-  </section>
-
-  <section id="kadrobolum">
-    <h2>1 · ISA ve 12 havari (API)</h2>
-    <p class="ipucu">Bir karta dokun, modeli ara ve seç. İstediğin zaman değiştirebilirsin. ISA zorunlu, havariler isteğe bağlı (yoksa ISA hepsini kendisi yapar).</p>
-    <div class="satir" style="margin-bottom:12px">
-      <button onclick="hizliKur()">Hızlı kurulum: tüm slotlara önerilen modeller</button>
-    </div>
-    <div id="kadro" class="izgara"></div>
-  </section>
-
-  <section>
-    <h2>2 · İsteğin</h2>
-    <textarea id="istek" placeholder="Örn: Hasta ilaç takip uygulaması yap, README ve testleriyle birlikte zip'le"></textarea>
-    <div class="satir">
-      <button id="basla" class="yesil" onclick="basla()">ISA'ya gönder</button>
-      <button id="durdur" onclick="durdur()" style="display:none">Durdur</button>
-      <span id="isdurum" class="ipucu"></span>
-    </div>
-    <div id="onaykutu" class="onay" style="display:none">
-      <b>Onay gerekiyor</b>
-      <div id="onaybilgi" class="ipucu" style="margin:6px 0 10px;word-break:break-all"></div>
-      <div class="satir" style="margin:0">
-        <button class="yesil" onclick="onay('evet')">İzin ver</button>
-        <button onclick="onay('hepsi')">Bu iş için hepsine izin ver</button>
-        <button onclick="onay('hayir')">Reddet</button>
+    <div class="ara"><svg class="i"><use href="#i-ara"/></svg><input id="ara" type="search" placeholder="Ara" oninput="listeCiz()"></div>
+    <div class="liste" id="ajanlar"></div>
+    <div class="sol-alt">
+      <div class="alt-satir" onclick="eklentileriAc()"><svg class="i"><use href="#i-eklenti"/></svg><span>Eklentiler</span></div>
+      <div class="alt-satir" onclick="ayarlariAc()">
+        <div class="kisi" id="kisi-avatar">N</div>
+        <span id="kisi-ad" style="flex:1;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Kullanıcı</span>
+        <svg class="i" style="color:var(--soluk)"><use href="#i-ayar"/></svg>
       </div>
     </div>
-    <div id="olaylar" class="olaylar" style="display:none"></div>
-    <div id="sefcevap" class="sef-cevap" style="display:none"></div>
-    <div id="dosyalar" class="dosyalar"></div>
-  </section>
-</main>
+  </aside>
 
-<dialog id="telefon">
-  <div style="padding:18px 20px">
-    <div class="satir" style="justify-content:space-between;margin:0 0 8px"><b style="font-size:18px">📱 Telefonu bağla</b>
-      <button onclick="telefon.close()">Kapat</button></div>
-    <div id="tkapali">
-      <p class="ipucu">Telefon uygulaması bilgisayarındaki motora <b>her yerden</b> (4G, başka Wi-Fi) şifreli, sana özel bir tünelle bağlanır.
-        Modem ayarı gerekmez. Sadece QR'ı okutan telefonlar girebilir.</p>
-      <button class="ana" onclick="telefonAcikYap()">Telefon erişimini aç</button>
-    </div>
-    <div id="tacik" style="display:none">
-      <div class="satir" style="align-items:flex-start;gap:18px;margin:0">
-        <img id="tqr" alt="QR" style="width:220px;height:220px;background:#fff;border-radius:10px;padding:6px">
-        <div style="flex:1;min-width:220px">
-          <ol class="ipucu" style="padding-left:18px;margin-top:0;line-height:1.7">
-            <li>Telefonda <b>Nova Sl</b> uygulamasını aç, <b>QR kodu okut</b>'a bas.</li>
-            <li>Bu QR'ı okut. Bitti: artık evde de dışarıda da bağlanır.</li>
-          </ol>
-          <div class="ipucu" id="tuzak" style="margin-bottom:6px"></div>
-          <div class="ipucu" style="word-break:break-all">Adres: <span id="tadres"></span></div>
-          <div class="ipucu" style="margin-top:6px">QR 10 dakika geçerli ve tek kullanımlık.</div>
-          <div class="satir" style="margin:10px 0 0"><button onclick="telefonYenile()">Yeni QR</button>
-            <button onclick="telefonKapat()">Erişimi kapat</button>
-            <button id="tuzakbtn" onclick="uzakDegistir()"></button></div>
-        </div>
+  <main class="orta">
+    <div class="orta-bas">
+      <button class="ikonbtn menu-btn" onclick="kabuk.classList.toggle('menu-acik')"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div id="bas-avatar"></div>
+      <div style="min-width:0">
+        <div class="ad" id="bas-ad">ISA</div>
+        <div class="alt" id="bas-alt"></div>
       </div>
-      <h3 style="margin:18px 0 6px;font-size:15px">Bağlı telefonlar</h3>
-      <div id="tcihazlar" class="ipucu"></div>
+      <div class="bosluk"></div>
+      <button class="ikonbtn" title="Canlı proje panelini aç/kapat" onclick="panelDegistir()"><svg class="i"><use href="#i-ekran"/></svg></button>
+    </div>
+    <div id="serit"></div>
+    <div class="sohbet" id="sohbet"></div>
+    <div class="yaz-alani">
+      <div class="ek-cipler" id="ek-cipler"></div>
+      <div class="yaz">
+        <button class="yuvarlak" title="Dosya ekle" onclick="dosyaSecici.click()"><svg class="i"><use href="#i-arti"/></svg></button>
+        <textarea id="istek" rows="1" placeholder="ISA'ya yaz..." onkeydown="tusBasildi(event)" oninput="boyutla(this)"></textarea>
+        <button class="yuvarlak" id="mik" title="Sesle yaz" onclick="sesliYaz()"><svg class="i"><use href="#i-mik"/></svg></button>
+        <button class="yuvarlak gonder" id="gonder" title="Gönder" onclick="gonder()"><svg class="i"><use href="#i-gonder"/></svg></button>
+      </div>
+      <input type="file" id="dosyaSecici" multiple class="gizli" onchange="dosyaEklendi(this)">
+    </div>
+  </main>
+
+  <aside class="sag" id="sag">
+    <div class="sag-bas">
+      <button class="ikonbtn" title="Paneli kapat" onclick="panelDegistir()"><svg class="i"><use href="#i-geri"/></svg></button>
+      <div class="baslik" id="sag-baslik">Canlı proje</div>
+      <button class="ikonbtn" title="Klasörü aç" onclick="klasorAc()"><svg class="i"><use href="#i-klasor"/></svg></button>
+      <button class="ikonbtn" title="Yenile" onclick="sagCiz(true)"><svg class="i"><use href="#i-yenile"/></svg></button>
+      <button class="ikonbtn" title="Kapat" onclick="panelDegistir()"><svg class="i"><use href="#i-kapat"/></svg></button>
+    </div>
+    <div class="sag-ic" id="sag-ic"></div>
+  </aside>
+</div>
+
+<!-- ======================= AYARLAR ======================= -->
+<dialog id="ayarlar">
+  <div class="d-bas"><h3>Ayarlar</h3><button class="ikonbtn" onclick="ayarlar.close()"><svg class="i"><use href="#i-kapat"/></svg></button></div>
+  <div class="ayarlar">
+    <nav class="sekmeler" id="sekmeler"></nav>
+    <div class="sekme-ic" id="sekme-ic"></div>
+  </div>
+</dialog>
+
+<dialog id="secici" style="width:min(680px,94vw)">
+  <div class="d-bas"><h3 id="sec-baslik">Model seç</h3><button class="ikonbtn" onclick="secici.close()"><svg class="i"><use href="#i-kapat"/></svg></button></div>
+  <div style="padding:14px 16px">
+    <input id="sec-ara" class="metin-kutu" type="search" placeholder="Ara: claude, gpt, gemini, deepseek, qwen…" oninput="araGecikmeli()">
+    <label class="ipucu" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="sec-ucretsiz" onchange="modelAra()"> Sadece ücretsiz modeller</label>
+    <label class="ipucu" style="display:block;margin-top:8px">Görevi (rol)<input id="sec-rol" class="metin-kutu" style="margin-top:4px"></label>
+    <div id="sec-liste" class="mliste"></div>
+    <div class="dugmeler" style="justify-content:space-between">
+      <button class="btn kirmizi" onclick="slotBosalt()">Modeli kaldır</button>
+      <span style="display:flex;gap:8px"><button class="btn" onclick="rolKaydet()">Rolü kaydet</button><button class="btn koyu" onclick="secici.close()">Tamam</button></span>
     </div>
   </div>
 </dialog>
 
-<dialog id="secici">
-  <div class="dbas">
-    <h3 id="dbaslik">Model seç</h3>
-    <input id="ara" type="search" placeholder="Ara: claude, gpt, gemini, deepseek, qwen, llama…" oninput="araGecikmeli()">
-    <label class="kutu"><input type="checkbox" id="ucretsiz" onchange="modelAra()"> Sadece ücretsiz modeller</label>
-    <label class="kutu" style="display:block">Rol: <input id="rolkutu" type="text" style="margin-top:6px"></label>
-  </div>
-  <div id="mliste" class="liste"></div>
-  <div class="dalt">
-    <button onclick="bosalt()">Slotu boşalt</button>
-    <span><button onclick="rolKaydet()">Rolü kaydet</button> <button onclick="secici.close()">Kapat</button></span>
-  </div>
+<dialog id="eklentiler" style="width:min(640px,94vw)">
+  <div class="d-bas"><h3>Eklentiler ve araçlar</h3><button class="ikonbtn" onclick="eklentiler.close()"><svg class="i"><use href="#i-kapat"/></svg></button></div>
+  <div style="padding:14px 18px;max-height:70vh;overflow:auto" id="eklenti-ic"></div>
 </dialog>
+
+<div id="toast" class="toast gizli"></div>
 
 <script>
-let durum = {bagli:false, kadro:[]}, aktifSlot = null, isId = null, zamanlayici = null, araZ = null;
+"use strict";
 const $ = id => document.getElementById(id);
+const kabuk = $("kabuk");
 const kacis = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const svg = (id, cls="i") => `<svg class="${cls}"><use href="#${id}"/></svg>`;
 async function api(yol, yontem="GET", govde){
-  const r = await fetch(yol, {method:yontem, headers:{"Content-Type":"application/json"}, body: govde ? JSON.stringify(govde) : undefined});
-  const d = await r.json(); if(!r.ok) throw new Error(d.hata || r.status); return d;
+  const r = await fetch(yol, {method:yontem, headers:{"Content-Type":"application/json"}, body: govde!==undefined ? JSON.stringify(govde) : undefined});
+  const d = await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.hata || ("HTTP " + r.status)); return d;
 }
-function uyar(m){ const u=$("uyari"); u.textContent=m; u.style.display=m?"block":"none"; }
+let toastZ=null;
+function toast(m, sure=3500){ const t=$("toast"); t.textContent=m; t.classList.remove("gizli"); clearTimeout(toastZ); toastZ=setTimeout(()=>t.classList.add("gizli"), sure); }
 
-async function yenile(){
-  durum = await api("/api/durum");
-  $("bnokta").className = "nokta" + (durum.bagli ? " ok" : "");
-  $("byazi").textContent = durum.bagli ? "OpenRouter bağlı" : "OpenRouter bağlı değil";
-  $("bbuton").textContent = durum.bagli ? "Bağlantıyı kes" : "OpenRouter'a bağlan";
-  $("bbuton").className = durum.bagli ? "" : "ana";
-  for(const m of ["yerel","api"]) $("mod_"+m).className = durum.mod===m ? "ana" : "";
-  $("yerelbolum").style.display = durum.mod==="yerel" ? "" : "none";
-  $("kadrobolum").style.display = durum.mod==="api" ? "" : "none";
-  $("kadro").innerHTML = durum.kadro.map(s => `
-    <div class="slot ${s.slot==='sef'?'sef':''}" onclick="ac('${s.slot}')">
-      <div class="ust"><span class="etiket">${s.slot==='sef'?'ISA':s.slot.toUpperCase()}</span></div>
-      <div class="rol">${kacis(s.rol)}</div>
-      <div class="mdl">${s.model ? kacis(s.model) : '<span class="bos">model seçilmedi</span>'}</div>
+/* ---------------- durum ---------------- */
+const RENK = {sef:"#7c5cff",h1:"#3b82f6",h2:"#10b981",h3:"#f97316",h4:"#0ea5e9",h5:"#a855f7",h6:"#14b8a6",
+              h7:"#eab308",h8:"#ec4899",h9:"#6366f1",h10:"#64748b",h11:"#ef4444",h12:"#22c55e"};
+const VARSAYILAN_AD = {sef:"ISA",h1:"Mimar",h2:"Kodcu",h3:"Test Avcısı",h4:"Araştırmacı",h5:"Yazar",h6:"Çevirmen",h7:"Veri Analisti",
+                       h8:"Tasarımcı",h9:"Güvenlik",h10:"DevOps",h11:"Matematik",h12:"Eleştirmen"};
+const S = {ben:{}, hesap:null, durum:{kadro:[], mod:"yerel"}, yerel:null, isler:[], detay:{}, secili:"sef", seciliIs:null,
+           onizlemeDosya:null, ekler:[], sohbetBaslangic: Number(localStorage.getItem("novaSohbetBaslangic")||0), sagElle:false};
+
+function ajanAdi(slot){
+  if(slot==="sef" || slot==="ISA") return "ISA";
+  const s = S.durum.kadro.find(x=>x.slot===slot);
+  const rol = (s && s.rol) || "";
+  const ad = rol.split(":")[0].trim();
+  return ad && ad.length <= 28 ? ad.charAt(0).toUpperCase() + ad.slice(1) : (VARSAYILAN_AD[slot] || slot);
+}
+function avatar(slot, boy="", durum=""){
+  const sl = (slot==="ISA") ? "sef" : slot;
+  const sembol = sl==="sef" ? "a-isa" : "a-"+sl;
+  return `<div class="avatar ${boy}" style="background:${RENK[sl]||"#888"}"><svg><use href="#${sembol}"/></svg>${durum?`<span class="nokta ${durum}"></span>`:""}</div>`;
+}
+function saatYaz(t){
+  if(!t) return "";
+  const d = new Date(t*1000), simdi = new Date();
+  if(d.toDateString()===simdi.toDateString()) return d.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  const dun = new Date(simdi); dun.setDate(simdi.getDate()-1);
+  if(d.toDateString()===dun.toDateString()) return "Dün";
+  if((simdi-d) < 6*864e5) return d.toLocaleDateString("tr-TR",{weekday:"long"});
+  return d.toLocaleDateString("tr-TR",{day:"numeric",month:"short"});
+}
+const calisiyorMu = d => ["sirada","calisiyor"].includes(d);
+
+/* ---------------- sol liste ---------------- */
+function havariSon(slot){
+  for(const ozet of S.isler){
+    const d = S.detay[ozet.id]; const c = d && d.canli;
+    if(!c || !c.gorevler) continue;
+    const gs = c.gorevler.filter(g=>g.havari===slot);
+    if(gs.length){ const g = gs.find(x=>x.durum==="calisiyor") || gs[gs.length-1]; return {g, is:ozet}; }
+  }
+  return null;
+}
+const GDURUM = {bitti:"bitti",calisiyor:"çalışıyor",bekliyor:"sırada",hata:"yapamadı",atlandi:"atlandı",iptal:"durduruldu"};
+function listeCiz(){
+  const ara = ($("ara").value||"").toLocaleLowerCase("tr");
+  const son = S.isler[0];
+  const satirlar = [];
+  const isaOn = son ? (calisiyorMu(son.durum) ? "Çalışıyor: " + (son.istek||"") : (son.son || son.istek)) : "Merhaba! Ne inşa edelim?";
+  satirlar.push({slot:"sef", ad:"ISA", on:isaOn, saat: son ? saatYaz(son.baslangic) : "", durum: son && calisiyorMu(son.durum) ? "calisiyor" : ""});
+  for(let i=1;i<=12;i++){
+    const slot="h"+i, h = havariSon(slot), kd = S.durum.kadro.find(x=>x.slot===slot) || {};
+    let on, durum="";
+    if(h){ on = `${GDURUM[h.g.durum]||h.g.durum}: ${h.g.baslik||""}`; durum = h.g.durum==="calisiyor"?"calisiyor":(h.g.durum==="bitti"?"bitti":(h.g.durum==="hata"?"hata":"")); }
+    else on = ((kd.rol||"").split(":").slice(1).join(":").trim()) || (kd.model ? kd.model : "Henüz görev almadı");
+    satirlar.push({slot, ad:ajanAdi(slot), on, saat: h ? saatYaz(h.is.baslangic) : "", durum});
+  }
+  $("ajanlar").innerHTML = satirlar.filter(s => !ara || (s.ad+" "+s.on).toLocaleLowerCase("tr").includes(ara)).map((s,i) => `
+    ${s.slot==="h1" ? '<div class="bolum-baslik">12 Havari</div>' : ""}
+    <div class="ajan ${S.secili===s.slot?"secili":""}" onclick="ajanSec('${s.slot}')">
+      ${avatar(s.slot, "", s.durum)}
+      <div class="metin"><div class="ust"><span class="ad">${kacis(s.ad)}</span><span class="saat">${kacis(s.saat)}</span></div>
+      <div class="on-yazi">${kacis(s.on)}</div></div>
     </div>`).join("");
 }
-function baglan(){
-  if(durum.bagli){ if(confirm("OpenRouter bağlantısı kesilsin mi?")) api("/api/baglanti/kes","POST",{}).then(yenile); return; }
-  location.href = "/baglan";
+function ajanSec(slot){ S.secili = slot; kabuk.classList.remove("menu-acik"); listeCiz(); basCiz(); sohbetCiz(true); }
+function yeniSohbet(){
+  S.sohbetBaslangic = Date.now()/1000; localStorage.setItem("novaSohbetBaslangic", S.sohbetBaslangic);
+  S.secili = "sef"; S.seciliIs = null; listeCiz(); basCiz(); sohbetCiz(true); sagCiz(true); $("istek").focus();
 }
-function ac(slot){
-  if(!durum.bagli){ uyar("Önce sağ üstten OpenRouter'a bağlan."); return; }
-  aktifSlot = slot; const s = durum.kadro.find(x=>x.slot===slot);
-  $("dbaslik").textContent = (slot==='sef'?'ISA':slot.toUpperCase()) + " için model seç";
-  $("rolkutu").value = s.rol || ""; $("ara").value = ""; secici.showModal(); modelAra();
+
+/* ---------------- başlık ---------------- */
+function modelEtiketi(slot){
+  if(S.durum.mod==="yerel"){
+    const m = S.yerel && S.yerel.modeller && S.yerel.modeller.find(x=>x.aktif);
+    return m ? "Lokal · " + m.aciklama.split("·")[0].trim() : "Lokal · model seçilmedi";
+  }
+  const s = S.durum.kadro.find(x=>x.slot===slot) || {};
+  return s.model ? "API · " + s.model : (slot==="sef" ? "API · model seçilmedi" : "API · ISA'nın modeli");
+}
+function basCiz(){
+  const slot = S.secili;
+  $("bas-avatar").innerHTML = avatar(slot, "k");
+  $("bas-ad").textContent = ajanAdi(slot);
+  $("bas-alt").textContent = modelEtiketi(slot);
+}
+
+/* ---------------- uyarı şeridi ---------------- */
+function seritCiz(){
+  let h = "";
+  if(S.durum.mod==="api" && !S.durum.bagli) h = `<div class="uyari-serit">${svg("i-bilgi")}<span>API modu: ISA'nın çalışması için OpenRouter'a bağlan.</span><span class="bosluk"></span><button class="btn koyu" onclick="girisYap('openrouter')">OpenRouter ile bağlan</button></div>`;
+  else if(S.durum.mod==="api" && !(S.durum.kadro.find(s=>s.slot==="sef")||{}).model) h = `<div class="uyari-serit">${svg("i-bilgi")}<span>ISA'ya ve havarilere henüz model seçilmedi.</span><span class="bosluk"></span><button class="btn koyu" onclick="hizliKur()">Hızlı kurulum</button><button class="btn" onclick="ayarlariAc('kadro')">Elle seç</button></div>`;
+  else if(S.durum.mod==="yerel" && S.yerel && !S.yerel.llama) h = `<div class="uyari-serit">${svg("i-bilgi")}<span>Lokal motor (llama) kurulu değil. Kurulumu yeniden çalıştır ya da API moduna geç.</span><span class="bosluk"></span><button class="btn" onclick="ayarlariAc('mod')">Çalışma modu</button></div>`;
+  else if(S.durum.mod==="yerel" && !S.durum.yerel_model) h = `<div class="uyari-serit">${svg("i-bilgi")}<span>Lokal model henüz inmedi.</span><span class="bosluk"></span><button class="btn koyu" onclick="ayarlariAc('yerel')">Model seç ve indir</button></div>`;
+  $("serit").innerHTML = h;
+}
+
+/* ---------------- sohbet ---------------- */
+const TUR_RENK = {html:"#e34c26",htm:"#e34c26",js:"#d4a017",css:"#2965f1",py:"#3572a5",json:"#6b7280",md:"#111827",svg:"#f59e0b",
+                  png:"#10b981",jpg:"#10b981",pdf:"#e5484d",txt:"#6b7280",zip:"#8b5cf6",ts:"#3178c6",java:"#b07219",c:"#555",cpp:"#f34b7d"};
+function boyutYaz(b){ return b>=1e9 ? (b/1e9).toFixed(1)+" GB" : b>=1e6 ? (b/1e6).toFixed(1)+" MB" : b>=1e3 ? Math.round(b/1e3)+" KB" : (b||0)+" B"; }
+function ekKart(ad, alt, tik){
+  const uz = (ad.split(".").pop()||"").toLowerCase().slice(0,4);
+  return `<div class="ek" onclick="${tik||""}"><div class="tur" style="background:${TUR_RENK[uz]||"#9ca3af"}">${kacis(uz||"dosya")}</div>
+    <div class="bilgi"><b>${kacis(ad.split("/").pop())}</b><small>${kacis(alt||"")}</small></div>${svg("i-ac")}</div>`;
+}
+function istekAyir(istek){
+  const parca = String(istek||"").split("\n\n--- Ek: ");
+  const ekler = parca.slice(1).map(p => { const ad = p.split(" ---\n")[0]; const ic = p.slice(ad.length + 5); return {ad, boyut: ic.length}; });
+  return {metin: parca[0], ekler};
+}
+function islerSohbette(){
+  return S.isler.filter(i => (i.baslangic||0) >= S.sohbetBaslangic).slice().reverse();
+}
+let sonCizim = "";
+function sohbetCiz(kaydir){
+  const kutu = $("sohbet"); let h = "";
+  if(S.secili !== "sef") h = havariSohbeti(S.secili);
+  else {
+    const isler = islerSohbette();
+    if(!isler.length){
+      h = `<div class="bos-ekran">${avatar("sef","b")}<h2>Merhaba, ben ISA</h2>
+        <div>Ne inşa etmemi istersin? İsteğini 12 havariye bölerim, proje bu bilgisayarda tek klasörde oluşur.</div>
+        <div class="oneriler">
+          <button class="oneri" onclick="oneriYaz(this)">Bana basit bir top oyunu yap</button>
+          <button class="oneri" onclick="oneriYaz(this)">Hasta ilaç takip uygulaması yap</button>
+          <button class="oneri" onclick="oneriYaz(this)">Kişisel web sitemi hazırla</button>
+        </div></div>`;
+    } else {
+      let onceki = null;
+      for(const o of isler){
+        const d = S.detay[o.id] || o;
+        if(!onceki || (o.baslangic - onceki) > 1800) h += `<div class="zaman">${kacis(new Date(o.baslangic*1000).toLocaleString("tr-TR",{weekday:"short",hour:"2-digit",minute:"2-digit"}))}</div>`;
+        onceki = o.baslangic;
+        const a = istekAyir(o.istek);
+        h += `<div class="satir ben"><div class="balon">${kacis(a.metin)}</div></div>`;
+        if(a.ekler.length) h += `<div class="ekler">${a.ekler.map(e=>`<div class="satir ben">${ekKart(e.ad, boyutYaz(e.boyut)+" · ek")}</div>`).join("")}</div>`;
+        h += isaCevabi(o, d);
+      }
+    }
+  }
+  if(h !== sonCizim){ kutu.innerHTML = h; sonCizim = h; if(kaydir!==false) kutu.scrollTop = kutu.scrollHeight; }
+}
+function isaCevabi(o, d){
+  const s = d.sonuc || {};
+  let h = "";
+  if(calisiyorMu(o.durum)){
+    const olay = (d.olaylar||[]).slice(-4);
+    const c = d.canli || {}; const gs = c.gorevler || [];
+    const bitti = gs.filter(g=>g.durum==="bitti").length;
+    const asama = {plan:"Planlıyorum: proje haritası ve görevler", cark:`Havariler çalışıyor (${bitti}/${gs.length})`, birlestir:"Parçaları birleştiriyorum"}[c.asama] || "İsteğini inceliyorum";
+    h += `<div class="satir isa"><div class="balon"><b>${kacis(asama)}…</b>
+      ${gs.length ? `<div class="cubuk"><i style="width:${Math.round(bitti*100/Math.max(gs.length,1))}%"></i></div>` : ""}
+      <div class="ilerleme">${olay.map(x=>`<div>${svg("i-calisiyor")}<span>${kacis(x.m)}</span></div>`).join("")}</div>
+      <div class="dugmeler"><button class="btn" onclick="panelAc('${o.id}')">${svg("i-ekran")}Canlı izle</button><button class="btn kirmizi" onclick="durdur('${o.id}')">${svg("i-dur")}Durdur</button></div></div></div>`;
+    if(d.onay) h += onayKarti(o.id, d.onay);
+    return h;
+  }
+  const mesaj = s.kullaniciya || s.uyari || (o.durum==="hata" ? "İş tamamlanamadı. " + ((d.olaylar||[]).slice(-1)[0]||{m:""}).m : (o.son||""));
+  const etiket = {basarili:"", kismi:"(kısmen tamamlandı) ", iptal:"(durduruldu) ", hata:""}[o.durum] || "";
+  if(mesaj || etiket) h += `<div class="satir isa"><div class="balon">${kacis(etiket + (mesaj||""))}</div></div>`;
+  const dosyalar = s.dosyalar || [];
+  if(dosyalar.length){
+    const ana = anaDosya(dosyalar);
+    const sirali = [ana, ...dosyalar.filter(x=>x!==ana)].slice(0,2);
+    h += `<div class="ekler">${sirali.map(y=>`<div class="satir isa">${ekKart(y, y.includes("/") ? y : "Projede", `dosyaGoster('${o.id}','${kacis(y).replace(/'/g,"\\'")}')`)}</div>`).join("")}
+      <div class="satir isa"><div class="dugmeler" style="margin-top:2px">${dosyalar.length>2?`<span class="ipucu" style="align-self:center">+${dosyalar.length-2} dosya daha</span>`:""}
+      <button class="btn" onclick="panelAc('${o.id}')">${svg("i-ekran")}Projeyi göster</button>
+      ${S.ben.ag ? "" : `<button class="btn" onclick="klasorAc('${o.id}')">${svg("i-klasor")}Klasörü aç</button>`}</div></div></div>`;
+  }
+  return h;
+}
+function onayKarti(id, o){
+  const RISK = {AG:"internete bağlanmak istiyor", SISTEM:"program kurmak / sistem ayarı değiştirmek istiyor", YIKICI:"dosya silmek ya da çalışma alanı dışına yazmak istiyor"};
+  return `<div class="satir isa"><div class="onay-kart"><b>${svg("i-kalkan")} Onay gerekiyor: ${kacis(o.dugum)} ${kacis(RISK[o.risk]||o.risk)}</b>
+    <small>${kacis(o.ayrinti)}</small>
+    <div class="dugmeler"><button class="btn koyu" onclick="onayla('${id}','evet')">İzin ver</button>
+    <button class="btn" onclick="onayla('${id}','hepsi')">Bu iş için hepsine izin ver</button>
+    <button class="btn kirmizi" onclick="onayla('${id}','hayir')">Reddet</button></div></div></div>`;
+}
+function havariSohbeti(slot){
+  const kd = S.durum.kadro.find(x=>x.slot===slot) || {};
+  let h = `<div class="zaman">${kacis(ajanAdi(slot))} · ${kacis(kd.rol||"")}</div>`;
+  h += `<div class="satir isa"><div class="balon">Ben ${kacis(ajanAdi(slot))}. ISA bana görev verdiğinde burada görünür. Görev isteği yazmak için ISA'ya yaz: işi havarilere o dağıtır.
+<span class="ipucu">${kacis(modelEtiketi(slot))}</span>${S.durum.mod==="api" ? `<div class="dugmeler"><button class="btn" onclick="slotAc('${slot}')">Model / rol değiştir</button></div>` : ""}</div></div>`;
+  const isler = S.isler.slice().reverse();
+  for(const o of isler){
+    const d = S.detay[o.id]; const gs = ((d && d.canli && d.canli.gorevler) || []).filter(g=>g.havari===slot);
+    for(const g of gs){
+      h += `<div class="satir ben"><div class="balon">ISA → ${kacis(ajanAdi(slot))}: ${kacis(g.baslik||"")}</div></div>`;
+      h += `<div class="satir isa"><div class="balon">${kacis(GDURUM[g.durum]||g.durum)}${(g.yazilan||[]).length ? " · " + kacis(g.yazilan.join(", ")) : ""}</div></div>`;
+    }
+  }
+  return h;
+}
+function oneriYaz(b){ $("istek").value = b.textContent; boyutla($("istek")); $("istek").focus(); }
+
+/* ---------------- gönderme ---------------- */
+function boyutla(t){ t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 180) + "px"; }
+function tusBasildi(e){ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); gonder(); } }
+async function gonder(){
+  let metin = $("istek").value.trim();
+  if(!metin && !S.ekler.length) return;
+  if(S.durum.mod==="yerel" && !S.durum.yerel_model){ toast("Lokal mod: önce Ayarlar → Lokal model'den bir model indir."); ayarlariAc("yerel"); return; }
+  if(S.durum.mod==="api" && !(S.durum.kadro.find(s=>s.slot==="sef")||{}).model){ toast(S.durum.bagli ? "Önce ISA'ya bir model seç (Hızlı kurulum)." : "API modu: önce OpenRouter'a bağlan."); return; }
+  for(const e of S.ekler) metin += `\n\n--- Ek: ${e.ad} ---\n${e.icerik}`;
+  $("gonder").disabled = true;
+  try{
+    const r = await api("/api/is","POST",{istek: metin});
+    $("istek").value = ""; boyutla($("istek")); S.ekler = []; eklerCiz();
+    S.secili = "sef"; S.seciliIs = r.id; S.sagElle = false;
+    await islerYenile(); basCiz(); sohbetCiz(true);
+  }catch(e){ toast(e.message); }
+  $("gonder").disabled = false;
+}
+async function onayla(id, karar){ try{ await api(`/api/is/${id}/onay`,"POST",{karar}); }catch(e){ toast(e.message); } islerYenile(); }
+async function durdur(id){ if(confirm("İş durdurulsun mu?")) try{ await api(`/api/is/${id}/durdur`,"POST",{}); }catch(e){ toast(e.message); } }
+
+/* ekler ve ses */
+function dosyaEklendi(inp){
+  for(const f of inp.files){
+    if(f.size > 300000){ toast(`${f.name} çok büyük (en çok 300 KB metin dosyası eklenebilir).`); continue; }
+    const r = new FileReader();
+    r.onload = () => { const ic = String(r.result||""); if(ic.includes("\u0000")){ toast(`${f.name} metin dosyası değil.`); return; } S.ekler.push({ad:f.name, icerik:ic}); eklerCiz(); };
+    r.readAsText(f);
+  }
+  inp.value = "";
+}
+function eklerCiz(){ $("ek-cipler").innerHTML = S.ekler.map((e,i)=>`<span class="cip">${svg("i-dosya")}${kacis(e.ad)}<button class="ikonbtn" style="width:20px;height:20px" onclick="S.ekler.splice(${i},1);eklerCiz()"><svg class="i" style="width:12px;height:12px"><use href="#i-kapat"/></svg></button></span>`).join(""); }
+let tanima = null;
+function sesliYaz(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast("Bu pencerede sesle yazma desteklenmiyor. Klavyedeki mikrofonu (Windows: Win+H, Mac: Fn Fn) kullanabilirsin.", 5000); return; }
+  if(tanima){ tanima.stop(); return; }
+  tanima = new SR(); tanima.lang = "tr-TR"; tanima.interimResults = true;
+  const bas = $("istek").value;
+  tanima.onresult = e => { let m = ""; for(const r of e.results) m += r[0].transcript; $("istek").value = (bas ? bas + " " : "") + m; boyutla($("istek")); };
+  tanima.onend = () => { tanima = null; $("mik").classList.remove("dinliyor"); };
+  tanima.onerror = e => toast("Ses tanıma: " + (e.error||"hata"));
+  $("mik").classList.add("dinliyor"); tanima.start();
+}
+
+/* ---------------- sağ panel ---------------- */
+function panelDegistir(){
+  if(window.matchMedia("(max-width:1180px)").matches){ kabuk.classList.toggle("panel-acik"); }
+  else kabuk.classList.toggle("panelsiz");
+  localStorage.setItem("novaPanelKapali", kabuk.classList.contains("panelsiz") ? "1" : "");
+  sagCiz(true);
+}
+function panelAc(id){
+  if(id){ S.seciliIs = id; S.sagElle = true; S.onizlemeDosya = null; }
+  kabuk.classList.remove("panelsiz"); kabuk.classList.add("panel-acik"); localStorage.setItem("novaPanelKapali","");
+  sagCiz(true);
+}
+window.novaPanelAc = () => panelAc();
+function dosyaGoster(id, yol){ S.seciliIs = id; S.sagElle = true; S.onizlemeDosya = yol; panelAc(); }
+function anaDosya(dosyalar){
+  const onc = ["index.html","index.htm","main.py","app.py","README.md","oyun.html"];
+  for(const o of onc){ const b = dosyalar.find(y=>y===o) || dosyalar.find(y=>y.endsWith("/"+o)); if(b) return b; }
+  return dosyalar.find(y=>/\.html?$/.test(y)) || dosyalar[0];
+}
+let agacOnbellek = {}, sonSag = "";
+async function sagCiz(zorla){
+  const id = S.seciliIs || (S.isler[0] && S.isler[0].id);
+  const ic = $("sag-ic");
+  if(!id){
+    ic.innerHTML = `<div class="onizleme"><div class="yok">Henüz proje yok.<br>ISA'ya bir istek yaz; proje burada canlı oluşur.</div></div>
+      <div class="onizleme-alt">Projenin önizlemesi</div>${gorevlerHtml({})}`;
+    $("sag-baslik").textContent = "Canlı proje"; sonSag = ""; return;
+  }
+  const d = S.detay[id] || await api(`/api/is/${id}`).catch(()=>null);
+  if(!d) return;
+  S.detay[id] = d;
+  let agac = agacOnbellek[id];
+  if(zorla || !agac || calisiyorMu(d.durum)){ agac = (await api(`/api/is/${id}/agac`).catch(()=>({dosyalar:[]}))).dosyalar; agacOnbellek[id] = agac; }
+  const c = d.canli || {};
+  const yollar = agac.map(x=>x.yol);
+  const dosya = S.onizlemeDosya && yollar.includes(S.onizlemeDosya) ? S.onizlemeDosya : anaDosya(yollar);
+  const imza = JSON.stringify([id, d.durum, c, agac.map(x=>[x.yol,x.degisti]), dosya, zorla?Math.random():0]);
+  if(imza === sonSag) return; sonSag = imza;
+  $("sag-baslik").textContent = (c.proje || istekAyir(d.istek).metin).slice(0,60) || "Canlı proje";
+  let on;
+  if(!dosya) on = `<div class="yok">${calisiyorMu(d.durum) ? "Havariler dosyaları yazıyor…" : "Bu işte dosya yok."}</div>`;
+  else if(/\.html?$/i.test(dosya)) on = `<iframe sandbox="allow-scripts allow-forms allow-modals" src="/onizleme/${id}/${dosya.split("/").map(encodeURIComponent).join("/")}?t=${Date.now()}"></iframe>`;
+  else if(/\.(png|jpe?g|gif|svg|webp)$/i.test(dosya)) on = `<div class="yok" style="background:#fff"><img style="max-width:100%;max-height:100%" src="/onizleme/${id}/${dosya.split("/").map(encodeURIComponent).join("/")}"></div>`;
+  else { on = `<pre id="on-pre">yükleniyor…</pre>`; }
+  const agacHtml = agacCiz(agac, dosya, id);
+  ic.innerHTML = `<div class="onizleme">${on}</div>
+    <div class="onizleme-alt">${dosya ? kacis(dosya) : "Projenin önizlemesi"}${dosya && /\.html?$/i.test(dosya) ? ` · <a href="#" onclick="tamEkran('${id}','${kacis(dosya)}');return false">büyüt</a>` : ""}</div>
+    ${gorevlerHtml(c)}
+    <div class="blok"><h4>Dosyalar (${agac.length})</h4><div class="agac">${agacHtml || '<span class="ipucu">henüz dosya yok</span>'}</div></div>
+    ${(c.harita||[]).length ? `<div class="blok"><h4>Plan haritası</h4>${c.harita.map(x=>`<div class="harita-satir"><code>${kacis(x.yol)}</code><span>${kacis(x.aciklama||"")}</span></div>`).join("")}</div>` : ""}`;
+  if(dosya && !/\.(html?|png|jpe?g|gif|svg|webp)$/i.test(dosya)){
+    fetch(`/api/dosya?is=${id}&yol=${encodeURIComponent(dosya)}`).then(r=>r.text()).then(t=>{ const p=$("on-pre"); if(p) p.textContent = t.slice(0,20000); });
+  }
+}
+function tamEkran(id, dosya){ window.open(`/onizleme/${id}/${dosya.split("/").map(encodeURIComponent).join("/")}`, "_blank"); }
+function gorevlerHtml(c){
+  const gs = c.gorevler || [];
+  const ic = {bitti:["i-tamam","var(--yesil)"], calisiyor:["i-calisiyor","var(--mavi)"], bekliyor:["i-saat","var(--soluk2)"],
+              hata:["i-hata","var(--kirmizi)"], atlandi:["i-hata","var(--soluk2)"], iptal:["i-hata","var(--soluk2)"]};
+  const asama = {plan:"ISA planlıyor", cark:"Havariler çalışıyor", birlestir:"ISA birleştiriyor", bitti:"Tamamlandı"}[c.asama] || "";
+  if(!gs.length) return `<div class="blok"><h4>Görevler</h4><div class="ipucu">${c.asama==="plan" ? "ISA görevleri planlıyor…" : "ISA görevleri dağıtınca burada görünür."}</div></div>`;
+  return `<div class="blok"><h4>Görevler · ${kacis(asama)}</h4>${gs.map(g=>{ const [s,r] = ic[g.durum] || ic.bekliyor;
+    return `<div class="gorev"><svg class="i ic ${g.durum==="calisiyor"?"donen":""}" style="color:${r}"><use href="#${s}"/></svg>
+      <div style="min-width:0"><b>${kacis(g.baslik||"görev")}</b><small>${kacis(ajanAdi(g.havari))} · ${kacis(GDURUM[g.durum]||g.durum)}</small></div></div>`; }).join("")}</div>`;
+}
+function agacCiz(agac, secili, id){
+  const satir = []; const acik = new Set();
+  for(const f of agac.slice(0,200)){
+    const p = f.yol.split("/");
+    for(let i=1;i<p.length;i++){ const k = p.slice(0,i).join("/"); if(!acik.has(k)){ acik.add(k); satir.push(`<div class="d klasor" style="padding-left:${6+(i-1)*14}px">${svg("i-klasor")}${kacis(p[i-1])}</div>`); } }
+    satir.push(`<div class="d ${f.yol===secili?"secili":""}" style="padding-left:${6+(p.length-1)*14}px" onclick="dosyaGoster('${id}','${kacis(f.yol).replace(/'/g,"\\'")}')">${svg("i-dosya")}${kacis(p[p.length-1])}<span class="ipucu" style="margin-left:auto;font-size:11px">${boyutYaz(f.boyut)}</span></div>`);
+  }
+  return satir.join("");
+}
+async function klasorAc(id){
+  id = id || S.seciliIs || (S.isler[0]&&S.isler[0].id);
+  if(!id){ toast("Henüz proje yok."); return; }
+  try{ await api("/api/klasor_ac","POST",{is:id}); }catch(e){ toast(e.message); }
+}
+
+/* ---------------- yenileme döngüsü ---------------- */
+async function islerYenile(){
+  const liste = await api("/api/isler").catch(()=>null);
+  if(!liste) return;
+  S.isler = liste;
+  const getir = liste.filter(o => calisiyorMu(o.durum) || !S.detay[o.id] || S.detay[o.id].durum !== o.durum).slice(0, 15);
+  await Promise.all(getir.map(async o => { const d = await api(`/api/is/${o.id}`).catch(()=>null); if(d) S.detay[o.id] = d; }));
+  if(!S.sagElle) S.seciliIs = liste[0] ? liste[0].id : null;
+  listeCiz(); sohbetCiz(); sagCiz();
+}
+async function durumYenile(){
+  try{
+    S.durum = await api("/api/durum");
+    S.yerel = await api("/api/yerel").catch(()=>S.yerel);
+  }catch(e){ return; }
+  basCiz(); seritCiz(); listeCiz();
+}
+let dongu = null;
+function donguBaslat(){
+  clearTimeout(dongu);
+  const calisan = S.isler.some(o=>calisiyorMu(o.durum));
+  dongu = setTimeout(async()=>{ await islerYenile(); donguBaslat(); }, calisan ? 1500 : 5000);
+}
+setInterval(durumYenile, 12000);
+
+/* ---------------- giriş ---------------- */
+async function hesapYenile(){
+  S.hesap = await api("/api/hesap").catch(()=>S.hesap);
+  const k = (S.hesap && S.hesap.kullanici) || null;
+  const ad = k ? k.ad : (S.ben.kullanici_adi || "Kullanıcı");
+  $("kisi-ad").textContent = ad;
+  $("kisi-avatar").innerHTML = k && k.resim ? `<img src="${kacis(k.resim)}" alt="" referrerpolicy="no-referrer">` : kacis((ad||"N").charAt(0).toLocaleUpperCase("tr"));
+  return S.hesap;
+}
+function girisGoster(g){ $("giris").classList.toggle("gizli", !g); }
+let girisBekle = null;
+async function girisYap(sag){
+  const not = $("giris-not");
+  try{
+    const ac = !!S.ben.uygulama;
+    const r = await api("/api/hesap/baslat","POST",{saglayici:sag, ac});
+    if(!r.hazir){ not.textContent = r.not; if($("giris").classList.contains("gizli")) toast(r.not, 7000); return; }
+    if(!ac){ location.href = r.adres; return; }
+    not.textContent = "Tarayıcında giriş sayfası açıldı. Onayladıktan sonra burası kendiliğinden devam eder.";
+    toast("Tarayıcında giriş sayfası açıldı.");
+    const once = JSON.stringify([S.hesap && S.hesap.openrouter, S.hesap && S.hesap.kullanici]);
+    clearInterval(girisBekle);
+    let say = 0;
+    girisBekle = setInterval(async()=>{
+      const h = await hesapYenile(); say++;
+      if(JSON.stringify([h.openrouter, h.kullanici]) !== once){ clearInterval(girisBekle); girisGoster(false); not.textContent=""; toast("Bağlandı ✓"); durumYenile(); if(ayarlar.open) sekmeCiz(); }
+      if(say > 300) clearInterval(girisBekle);
+    }, 2000);
+  }catch(e){ not.textContent = e.message; }
+}
+async function girisAtla(){
+  try{ await api("/api/hesap/atla","POST",{}); }catch(e){}
+  if(S.durum.mod !== "yerel" && S.yerel && S.yerel.llama){ try{ await api("/api/mod","POST",{mod:"yerel"}); }catch(e){} }
+  girisGoster(false); durumYenile();
+}
+window.novaGirisAtla = () => girisGoster(false);
+
+/* ---------------- ayarlar ---------------- */
+const SEKMELER = [["hesap","Hesap","i-kisi"],["mod","Çalışma modu","i-bulut"],["yerel","Lokal model","i-cip"],["kadro","ISA ve havariler","a-isa"],
+                  ["telefon","Telefon","i-telefon"],["guvenlik","Güvenlik ve onaylar","i-kalkan"],["hakkinda","Hakkında","i-bilgi"]];
+let sekme = "hesap", yerelZ = null;
+function ayarlariAc(s){ sekme = s || sekme; ayarlar.open || ayarlar.showModal(); sekmeCiz(); }
+async function sekmeCiz(){
+  $("sekmeler").innerHTML = SEKMELER.map(([k,a,i])=>`<button class="sekme ${k===sekme?"secili":""}" onclick="sekme='${k}';sekmeCiz()">${svg(i)}${a}</button>`).join("");
+  const ic = $("sekme-ic"); clearTimeout(yerelZ); clearInterval(telZ);
+  if(sekme==="hesap"){
+    const h = await hesapYenile(); const k = h.kullanici;
+    ic.innerHTML = `<h4>Hesap</h4><p class="ipucu">Bağlantılar yalnız bu bilgisayarda saklanır; anahtarlar telefona gitmez.</p>
+      <div class="kart vurgu"><div class="bas"><b>OpenRouter</b>${h.openrouter?'<span class="rozet yesil">bağlı</span>':'<span class="rozet">bağlı değil</span>'}</div>
+        <div class="ipucu">API modunda ISA ve havariler OpenRouter modelleriyle çalışır. Tek tık: anahtar kopyalamak yok.</div>
+        <div class="dugmeler">${h.openrouter ? `<button class="btn" onclick="baglantiKes()">Bağlantıyı kes</button>` : `<button class="btn koyu" onclick="girisYap('openrouter')">OpenRouter ile bağlan</button>`}
+        <button class="btn" onclick="anahtarYapistir()">Anahtarı elle yapıştır</button></div></div>
+      <div class="kart"><div class="bas"><b>Kimlik</b>${k?`<span class="rozet mavi">${kacis(k.saglayici)}</span>`:""}</div>
+        <div class="ipucu">${k ? kacis(k.ad) + (k.eposta ? " · " + kacis(k.eposta) : "") : "Google ya da Apple ile giriş yapmadın (isteğe bağlı)."}</div>
+        <div class="dugmeler">${k ? `<button class="btn" onclick="cikisYap()">Çıkış yap</button>` : `<button class="btn" onclick="girisYap('google')">Google ile devam et</button><button class="btn" onclick="girisYap('apple')">Apple ile devam et</button>`}</div>
+        ${["google","apple"].filter(s=>!h.saglayicilar[s].hazir).map(s=>`<div class="ipucu" style="margin-top:8px">${kacis(h.saglayicilar[s].not)}</div>`).join("")}</div>
+      <div class="kart"><div class="bas"><b>Görünüm</b></div><div class="dugmeler">
+        ${[["oto","Sistem"],["acik","Açık"],["koyu","Koyu"]].map(([k2,a])=>`<button class="btn ${tema()===k2?"koyu":""}" onclick="temaSec('${k2}')">${a}</button>`).join("")}</div></div>`;
+  } else if(sekme==="mod"){
+    const m = S.durum.mod;
+    ic.innerHTML = `<h4>Çalışma modu</h4><p class="ipucu">ISA isteği görevlere böler, 12 havari aynı proje klasöründe sırayla yapar, ISA sonunda hepsini birleştirir.</p>
+      <div class="secenekler">
+        <button class="secenek ${m==="yerel"?"secili":""}" onclick="modSec('yerel')"><b>${svg("i-cip")} Lokal</b><span class="ipucu">Bilgisayardaki model hem ISA hem 12 havari. İnternetsiz, güçlü bilgisayar için.</span></button>
+        <button class="secenek ${m==="api"?"secili":""}" onclick="modSec('api')"><b>${svg("i-bulut")} API</b><span class="ipucu">ISA ve havariler internetteki modeller (OpenRouter). Zayıf bilgisayar için.</span></button>
+      </div>`;
+  } else if(sekme==="yerel"){
+    const d = S.yerel = await api("/api/yerel").catch(()=>S.yerel);
+    if(!d){ ic.innerHTML = "yüklenemedi"; return; }
+    const don = d.donanim || {};
+    ic.innerHTML = `<h4>Lokal model</h4><p class="ipucu">Seçtiğin model hem ISA (beyin) hem 12 havari olur.
+      Bilgisayarın: ${don.ram_gb ? Math.round(don.ram_gb)+" GB RAM" : "RAM bilinmiyor"}${don.apple_silicon?" · Apple Silicon":""}${don.avx2===false&&don.isletim==="windows"?" · AVX2 yok":""}.
+      Önerilen: <b>${kacis((d.oneri||{}).ad||"")}</b>.</p>
+      ${d.llama ? "" : `<div class="uyari-serit" style="margin:8px 0">llama motoru kurulu değil: ${kacis(d.kurulum||"")}</div>`}
+      ${d.modeller.filter(m=>m.menude || m.indi).map(m=>{
+        let b;
+        if(m.indiriliyor) b = `<div style="min-width:180px"><div class="cubuk"><i style="width:${Math.floor(m.inen*100/Math.max(m.toplam,1))}%"></i></div><small class="ipucu">%${Math.floor(m.inen*100/Math.max(m.toplam,1))} · ${boyutYaz(m.inen)} / ${boyutYaz(m.toplam)}</small></div>`;
+        else if(m.aktif) b = `<span class="rozet yesil">seçili</span>`;
+        else if(m.indi) b = `<button class="btn" onclick="yerelEylem('sec','${m.ad}')">Seç</button><button class="btn kirmizi" onclick="yerelEylem('sil','${m.ad}')">Sil</button>`;
+        else b = `<button class="btn koyu" onclick="yerelEylem('indir','${m.ad}')">${svg("i-indir")}İndir</button>`;
+        return `<div class="kart ${m.onerilen?"vurgu":""}"><div class="bas"><b>${kacis(m.aciklama)}</b>${m.onerilen?'<span class="rozet mavi">önerilen</span>':""}</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:6px"><span class="ipucu" style="flex:1">${boyutYaz(m.boyut)} · en az ${m.ram_gb} GB RAM${m.hata?" · hata: "+kacis(m.hata):""}</span>${b}</div></div>`; }).join("")}`;
+    if(d.modeller.some(m=>m.indiriliyor)) yerelZ = setTimeout(sekmeCiz, 1500);
+  } else if(sekme==="kadro"){
+    const yerel = S.durum.mod==="yerel";
+    ic.innerHTML = `<h4>ISA ve 12 havari</h4><p class="ipucu">${yerel ? "Lokal modda tek model hem ISA hem bütün havarilerdir. Havarilerin görevlerini (rol) buradan değiştirebilirsin; model seçimi API modunda." : "Bir satıra dokun, modeli ara ve seç. ISA zorunlu, havariler isteğe bağlı (yoksa ISA hepsini kendisi yapar)."}</p>
+      ${yerel ? "" : `<div class="dugmeler" style="margin-bottom:8px"><button class="btn koyu" onclick="hizliKur()">Hızlı kurulum: önerilen modeller</button></div>`}
+      ${S.durum.kadro.map(s=>`<div class="slot-satir" onclick="slotAc('${s.slot}')">${avatar(s.slot,"k")}<div class="m"><b>${kacis(ajanAdi(s.slot))}</b><small>${kacis(s.rol||"")}</small></div>
+        <span class="ipucu" style="max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${yerel ? "lokal" : kacis(s.model || "— seçilmedi —")}</span></div>`).join("")}`;
+  } else if(sekme==="telefon"){
+    telefonCiz(ic);
+  } else if(sekme==="guvenlik"){
+    ic.innerHTML = `<h4>Güvenlik ve onaylar</h4>
+      <div class="kart"><b>${svg("i-kalkan")} Makine koruması</b><div class="ipucu">Diski biçimlendirmek, sistem klasörlerini silmek, bilgisayarı kapatmak gibi komutlar her durumda reddedilir.</div></div>
+      <div class="kart"><b>Onay kartları</b><div class="ipucu">İnternete çıkmak, program kurmak, dosya silmek gibi adımlarda ISA sohbette bir onay kartı gösterir ve senin iznini bekler (15 dakika cevap yoksa reddedilir). "Bu iş için hepsine izin ver" yalnız o işi kapsar.</div></div>
+      <div class="kart"><b>Anahtarlar</b><div class="ipucu">OpenRouter anahtarı yalnız bu bilgisayarda, sadece senin okuyabildiğin bir dosyada durur.</div></div>`;
+  } else {
+    ic.innerHTML = `<h4>Nova Sl ${kacis(S.ben.surum||"")}</h4><p class="ipucu">Açık kaynak · MIT lisansı · Windows, macOS ve Linux.</p>
+      <div class="dugmeler"><button class="btn" onclick="disariAc('https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence')">GitHub sayfası</button>
+      <button class="btn" onclick="disariAc('https://ardarubar-debug.github.io/Nova-Sl-Super-Intelligence/')">Web sitesi</button></div>`;
+  }
+}
+function tema(){ return localStorage.getItem("novaTema") || "oto"; }
+function temaUygula(){ const t = tema(); document.documentElement.classList.toggle("koyu", t==="koyu"); document.documentElement.classList.toggle("oto", t==="oto"); }
+function temaSec(t){ localStorage.setItem("novaTema", t); temaUygula(); sekmeCiz(); }
+async function disariAc(adres){ if(S.ben.uygulama) api("/api/disari_ac","POST",{adres}).catch(e=>toast(e.message)); else window.open(adres, "_blank"); }
+async function baglantiKes(){ if(confirm("OpenRouter bağlantısı kesilsin mi?")){ await api("/api/baglanti/kes","POST",{}); await durumYenile(); sekmeCiz(); } }
+async function anahtarYapistir(){ const a = prompt("OpenRouter API anahtarını yapıştır (sk-or-...):"); if(!a) return; try{ await api("/api/anahtar","POST",{anahtar:a}); toast("Kaydedildi"); durumYenile(); sekmeCiz(); }catch(e){ toast(e.message); } }
+async function cikisYap(){ await api("/api/hesap/cikis","POST",{}); sekmeCiz(); hesapYenile(); }
+async function modSec(m){ try{ await api("/api/mod","POST",{mod:m}); }catch(x){ toast(x.message); } await durumYenile(); sekmeCiz(); }
+async function yerelEylem(e, ad){ if(e==="sil" && !confirm(ad+" silinsin mi?")) return; try{ await api("/api/yerel/"+e,"POST",{ad}); }catch(x){ toast(x.message); } await durumYenile(); sekmeCiz(); }
+
+/* model seçici */
+let aktifSlot = null, araZ = null;
+function slotAc(slot){
+  aktifSlot = slot; const s = S.durum.kadro.find(x=>x.slot===slot) || {};
+  $("sec-baslik").textContent = ajanAdi(slot) + (S.durum.mod==="api" ? " için model seç" : " · görevi");
+  $("sec-rol").value = s.rol || ""; $("sec-ara").value = "";
+  const api_ = S.durum.mod==="api";
+  $("sec-ara").parentElement.querySelectorAll("#sec-ara, #sec-liste, label:first-of-type").forEach(e=>e.classList.toggle("gizli", !api_));
+  secici.showModal();
+  if(api_){ if(!S.durum.bagli){ $("sec-liste").innerHTML = '<div class="ipucu" style="padding:10px">Önce OpenRouter\'a bağlan (Ayarlar → Hesap).</div>'; } else modelAra(); }
 }
 function araGecikmeli(){ clearTimeout(araZ); araZ = setTimeout(modelAra, 250); }
 const para = x => x===null ? "?" : (x===0 ? "0" : "$"+x);
 async function modelAra(){
-  $("mliste").innerHTML = '<div class="ipucu" style="padding:10px">yükleniyor…</div>';
+  $("sec-liste").innerHTML = '<div class="ipucu" style="padding:10px">yükleniyor…</div>';
   try{
-    const d = await api(`/api/modeller?ara=${encodeURIComponent($("ara").value)}&ucretsiz=${$("ucretsiz").checked?1:0}`);
-    $("mliste").innerHTML = d.modeller.map(m => `
-      <div class="m" onclick="sec('${kacis(m.id)}')">
-        <div><b>${kacis(m.ad)}</b><small>${kacis(m.id)} · ${m.baglam ? Math.round(m.baglam/1000)+"K bağlam" : ""}</small></div>
-        <div class="fiyat">${m.giris_1m===0&&m.cikis_1m===0 ? '<span class="bedava">ÜCRETSİZ</span>' : `giriş ${para(m.giris_1m)}<br>çıkış ${para(m.cikis_1m)}<br>/1M token`}</div>
-      </div>`).join("") || '<div class="ipucu" style="padding:10px">sonuç yok</div>';
-  }catch(e){ $("mliste").innerHTML = `<div class="ipucu" style="padding:10px">${kacis(e.message)}</div>`; }
+    const d = await api(`/api/modeller?ara=${encodeURIComponent($("sec-ara").value)}&ucretsiz=${$("sec-ucretsiz").checked?1:0}`);
+    $("sec-liste").innerHTML = d.modeller.map(m => `<div class="mrow" onclick="modelSec('${kacis(m.id)}')">
+      <div><b>${kacis(m.ad)}</b><small>${kacis(m.id)} · ${m.baglam ? Math.round(m.baglam/1000)+"K bağlam" : ""}</small></div>
+      <div class="fiyat">${m.giris_1m===0&&m.cikis_1m===0 ? '<span class="bedava">ÜCRETSİZ</span>' : `giriş ${para(m.giris_1m)}<br>çıkış ${para(m.cikis_1m)}<br>/1M token`}</div></div>`).join("") || '<div class="ipucu" style="padding:10px">sonuç yok</div>';
+  }catch(e){ $("sec-liste").innerHTML = `<div class="ipucu" style="padding:10px">${kacis(e.message)}</div>`; }
 }
-async function sec(id){ try{ await api(`/api/slot/${aktifSlot}`,"PUT",{model_id:id}); secici.close(); yenile(); }catch(e){ alert(e.message); } }
-async function bosalt(){ await api(`/api/slot/${aktifSlot}`,"DELETE"); secici.close(); yenile(); }
-async function rolKaydet(){ await api(`/api/slot/${aktifSlot}/rol`,"PUT",{rol:$("rolkutu").value}); yenile(); }
-
+async function modelSec(id){ try{ await api(`/api/slot/${aktifSlot}`,"PUT",{model_id:id}); secici.close(); await durumYenile(); if(ayarlar.open) sekmeCiz(); }catch(e){ toast(e.message); } }
+async function slotBosalt(){ await api(`/api/slot/${aktifSlot}`,"DELETE"); secici.close(); await durumYenile(); if(ayarlar.open) sekmeCiz(); }
+async function rolKaydet(){ await api(`/api/slot/${aktifSlot}/rol`,"PUT",{rol:$("sec-rol").value}); await durumYenile(); toast("Rol kaydedildi"); if(ayarlar.open) sekmeCiz(); }
 async function hizliKur(){
-  if(!durum.bagli){ uyar("Önce OpenRouter'a bağlan."); return; }
-  if(!confirm("Tüm slotlara önerilen modeller atanacak (sonra tek tek değiştirebilirsin). Devam?")) return;
+  if(!S.durum.bagli){ toast("Önce OpenRouter'a bağlan."); girisYap("openrouter"); return; }
+  if(!confirm("ISA'ya ve 12 havariye önerilen modeller atanacak (sonra tek tek değiştirebilirsin). Devam?")) return;
   const tercih = {sef:["anthropic/claude","openai/gpt","google/gemini"], h2:["anthropic/claude","deepseek","qwen/qwen3-coder"],
                   h4:["google/gemini","perplexity","openai/gpt"], h9:["anthropic/claude","openai/gpt"]};
-  const hepsi = (await api("/api/modeller?hepsi=1")).modeller;
-  const bul = onekler => { for(const o of onekler){ const m = hepsi.find(x=>x.id.startsWith(o) && x.json); if(m) return m.id; } return (hepsi.find(x=>x.json)||hepsi[0]).id; };
-  for(const s of durum.kadro){ await api(`/api/slot/${s.slot}`,"PUT",{model_id: bul(tercih[s.slot] || ["deepseek","google/gemini","qwen","openai/gpt"])}); }
-  yenile();
+  try{
+    const hepsi = (await api("/api/modeller?hepsi=1")).modeller;
+    const bul = onekler => { for(const o of onekler){ const m = hepsi.find(x=>x.id.startsWith(o) && x.json); if(m) return m.id; } return (hepsi.find(x=>x.json)||hepsi[0]).id; };
+    for(const s of S.durum.kadro) await api(`/api/slot/${s.slot}`,"PUT",{model_id: bul(tercih[s.slot] || ["deepseek","google/gemini","qwen","openai/gpt"])});
+    toast("ISA ve havarilere modeller atandı ✓");
+  }catch(e){ toast(e.message); }
+  await durumYenile(); if(ayarlar.open) sekmeCiz();
 }
 
-async function basla(){
-  uyar("");
-  if(durum.mod==="yerel" && !durum.yerel_model){ uyar("Lokal mod: önce lokal modeli indir."); return; }
-  if(durum.mod==="api" && !durum.kadro.find(s=>s.slot==='sef').model){ uyar("API modu: önce OpenRouter'a bağlan ve ISA'ya model seç."); return; }
-  const istek = $("istek").value.trim(); if(!istek){ uyar("Bir istek yaz."); return; }
-  $("basla").disabled = true; $("olaylar").style.display = "block"; $("olaylar").innerHTML = "";
-  $("sefcevap").style.display = "none"; $("dosyalar").innerHTML = "";
-  try{ isId = (await api("/api/is","POST",{istek})).id; izle(); }catch(e){ uyar(e.message); $("basla").disabled=false; }
-}
-async function izle(){
-  clearTimeout(zamanlayici);
-  const d = await api(`/api/is/${isId}`);
-  $("olaylar").innerHTML = d.olaylar.map(o=>`<div><span>${o.t}s</span>${kacis(o.m)}</div>`).join("");
-  $("olaylar").scrollTop = 1e9;
-  const yazi = {sirada:"sırada…", calisiyor:"çalışıyor…", basarili:"tamamlandı ✓", kismi:"kısmen tamamlandı", hata:"hata", iptal:"durduruldu"};
-  $("isdurum").textContent = yazi[d.durum] || d.durum;
-  const RISK = {AG:"internete bağlanacak", SISTEM:"sisteme program kuracak / ayar değiştirecek", YIKICI:"dosya silecek ya da çalışma alanı dışına yazacak"};
-  if(d.onay){ $("onaykutu").style.display="block"; $("onaybilgi").textContent = `${d.onay.dugum}: ${RISK[d.onay.risk]||d.onay.risk}. ${d.onay.ayrinti}`; }
-  else $("onaykutu").style.display="none";
-  if(["sirada","calisiyor"].includes(d.durum)){ $("durdur").style.display="inline-block"; zamanlayici = setTimeout(izle, 1500); return; }
-  $("durdur").style.display="none"; $("onaykutu").style.display="none";
-  $("basla").disabled = false;
-  const s = d.sonuc || {};
-  const mesaj = s.kullaniciya || s.uyari || (d.durum==="hata" ? "İş tamamlanamadı, yukarıdaki kayda bak." : "");
-  if(mesaj){ $("sefcevap").style.display="block"; $("sefcevap").textContent = "ISA: " + mesaj; }
-  $("dosyalar").innerHTML = (s.dosyalar||[]).map(y=>`<a target="_blank" href="/api/dosya?is=${isId}&yol=${encodeURIComponent(y)}">📄 ${kacis(y)}</a>`).join("");
-}
-async function onay(karar){ $("onaykutu").style.display="none"; await api(`/api/is/${isId}/onay`,"POST",{karar}); }
-async function durdur(){ if(isId && confirm("İş durdurulsun mu?")) await api(`/api/is/${isId}/durdur`,"POST",{}); }
-let tZaman = null, tSonAdres = "", tUzakIstenen = true;
-async function telefonGoster(d){
-  $("tkapali").style.display = d.acik ? "none" : "block"; $("tacik").style.display = d.acik ? "block" : "none";
-  if(d.acik){
-    if(d.eslesme_adresi !== tSonAdres){ tSonAdres = d.eslesme_adresi; $("tqr").src = "/api/telefon/qr.svg?r=" + Date.now(); }
-    $("tadres").textContent = d.eslesme_adresi.split("#")[0];
-    const u = d.uzak || {}; tUzakIstenen = !!u.istenen;
-    $("tuzak").innerHTML = !u.istenen ? "🏠 Sadece ev Wi-Fi'ı (uzaktan erişim kapalı)"
-      : u.adres ? "🌍 <b>Uzaktan erişim açık</b>: telefon her yerden bağlanır."
-      : u.hata ? "⚠️ " + kacis(u.hata) : "⏳ Uzaktan erişim hazırlanıyor… (ilk seferde biraz sürer)";
-    $("tuzakbtn").textContent = u.istenen ? "Sadece ev Wi-Fi'ı" : "Uzaktan erişimi aç";
-    $("tcihazlar").innerHTML = d.cihazlar.length ? d.cihazlar.map(c => `<div class="satir" style="margin:4px 0">📱 ${kacis(c.ad)} · eklendi ${kacis(c.eklendi)} · son ${kacis(c.son||"—")}
-      <button onclick="cihazSil('${kacis(c.id)}')">Çıkar</button></div>`).join("") : "henüz yok";
+/* telefon */
+let telZ = null, telSonAdres = "";
+async function telefonCiz(ic){
+  const d = await api("/api/telefon").catch(e=>({hata:e.message}));
+  if(d.hata){ ic.innerHTML = kacis(d.hata); return; }
+  if(!d.acik){
+    ic.innerHTML = `<h4>Telefonu bağla</h4><p class="ipucu">Android uygulaması bilgisayarındaki Nova Sl'ye her yerden (4G, başka Wi-Fi) şifreli, sana özel bir tünelle bağlanır. Sadece QR'ı okutan telefonlar girebilir.</p>
+      <button class="btn koyu" onclick="telEylem('ac')">Telefon erişimini aç</button>`;
+    return;
   }
+  const u = d.uzak || {};
+  if(d.eslesme_adresi !== telSonAdres) telSonAdres = d.eslesme_adresi;
+  ic.innerHTML = `<h4>Telefonu bağla</h4>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+      <img src="/api/telefon/qr.svg?r=${encodeURIComponent(d.eslesme_adresi.slice(-12))}" alt="QR" style="width:200px;height:200px;background:#fff;border-radius:12px;padding:6px;border:1px solid var(--cizgi)">
+      <div style="flex:1;min-width:220px"><ol class="ipucu" style="padding-left:18px;margin-top:0;line-height:1.7"><li>Telefonda Nova Sl uygulamasını aç, <b>QR kodu okut</b>'a bas.</li><li>Bu QR'ı okut. QR 10 dakika geçerli, tek kullanımlık.</li></ol>
+      <div class="ipucu">${!u.istenen ? "Sadece ev Wi-Fi'ı (uzaktan erişim kapalı)" : u.adres ? "<b>Uzaktan erişim açık</b>: telefon her yerden bağlanır." : u.hata ? kacis(u.hata) : "Uzaktan erişim hazırlanıyor…"}</div>
+      <div class="dugmeler"><button class="btn" onclick="telEylem('yenile')">Yeni QR</button><button class="btn" onclick="telEylem('uzak',${!u.istenen})">${u.istenen ? "Sadece ev Wi-Fi'ı" : "Uzaktan erişimi aç"}</button><button class="btn kirmizi" onclick="telEylem('kapat')">Erişimi kapat</button></div></div></div>
+    <div class="blok"><h4>Bağlı telefonlar</h4>${d.cihazlar.length ? d.cihazlar.map(c=>`<div class="slot-satir">${svg("i-telefon")}<div class="m"><b>${kacis(c.ad)}</b><small>eklendi ${kacis(c.eklendi)} · son ${kacis(c.son||"—")}</small></div><button class="btn kirmizi" onclick="cihazSil('${kacis(c.id)}')">Çıkar</button></div>`).join("") : '<span class="ipucu">henüz yok</span>'}</div>`;
+  telZ = setInterval(()=>{ if(!ayarlar.open || sekme!=="telefon") clearInterval(telZ); }, 5000);
 }
-async function telefonAc(){ telefon.showModal(); telefonGoster(await api("/api/telefon")); clearInterval(tZaman);
-  tZaman = setInterval(async()=>{ if(!telefon.open){ clearInterval(tZaman); return; } const d = await api("/api/telefon"); $("tcihazlar") && d.acik && telefonGoster(d); }, 5000); }
-async function telefonAcikYap(){ try{ telefonGoster(await api("/api/telefon/ac","POST",{})); }catch(e){ alert(e.message); } }
-async function telefonKapat(){ telefonGoster(await api("/api/telefon/kapat","POST",{})); }
-async function uzakDegistir(){ telefonGoster(await api("/api/telefon/uzak","POST",{acik: !tUzakIstenen})); }
-async function telefonYenile(){ telefonGoster(await api("/api/telefon/yenile","POST",{})); }
-async function cihazSil(id){ if(confirm("Bu telefon çıkarılsın mı?")) telefonGoster(await api("/api/cihaz/"+id,"DELETE")); }
-const q = new URLSearchParams(location.search);
-if(q.get("baglandi")) history.replaceState(null,"","/");
-if(q.get("hata")) uyar("OpenRouter bağlantısı tamamlanmadı ("+q.get("hata")+"). Tekrar dene.");
-let yerelZ=null;
-const gb = b => b >= 1e9 ? (b/1e9).toFixed(1)+" GB" : Math.round(b/1e6)+" MB";
-async function yerelYukle(){
-  clearTimeout(yerelZ);
-  const d = await api("/api/yerel");
-  const bas = d.llama ? "" : `<div class="ipucu" style="color:#f5c451;grid-column:1/-1">llama motoru kurulu değil: kurulumu yeniden çalıştır (${kacis(d.kurulum || "bash kur.sh")}).</div>`;
-  $("yerel").innerHTML = bas + d.modeller.map(m => {
-    let b;
-    if(m.indiriliyor) b = `<div class="ipucu">İniyor %${Math.floor(m.inen*100/Math.max(m.toplam,1))} · ${gb(m.inen)} / ${gb(m.toplam)}</div>`;
-    else if(m.aktif) b = `<button disabled style="color:#4ade80">● Seçili</button>`;
-    else if(m.indi) b = `<button onclick="yerelEylem('sec','${m.ad}')">Seç</button>`;
-    else b = `<button class="yesil" onclick="yerelEylem('indir','${m.ad}')">İndir (${gb(m.boyut)})</button>`;
-    return `<div class="kart" style="padding:14px;border-radius:12px;background:var(--kart)"><b>${m.ad}${m.onerilen?" · önerilen":""}</b>
-      <div class="ipucu" style="margin:6px 0 10px">${m.aciklama}<br>${m.ram_gb} GB RAM${m.hata?"<br>hata: "+m.hata:""}</div>${b}</div>`; }).join("");
-  if(d.modeller.some(m=>m.indiriliyor)) yerelZ = setTimeout(yerelYukle, 1500);
+async function telEylem(e, deger){
+  try{ if(e==="uzak") await api("/api/telefon/uzak","POST",{acik:deger}); else await api("/api/telefon/"+e,"POST",{}); }catch(x){ toast(x.message); }
+  sekmeCiz();
 }
-async function modSec(m){ try{ await api("/api/mod","POST",{mod:m}); }catch(x){ alert(x.message); } yenile(); }
-async function yerelEylem(e, ad){ try{ await api("/api/yerel/"+e,"POST",{ad}); }catch(x){ alert(x.message); } yerelYukle(); }
-yenile(); yerelYukle();
+async function cihazSil(id){ if(confirm("Bu telefon çıkarılsın mı?")){ await api("/api/cihaz/"+id,"DELETE"); sekmeCiz(); } }
+
+/* eklentiler */
+async function eklentileriAc(){
+  eklentiler.showModal(); $("eklenti-ic").innerHTML = '<span class="ipucu">yükleniyor…</span>';
+  try{
+    const l = await api("/api/eklentiler"); const gr = {};
+    for(const d of l) (gr[d.kategori] = gr[d.kategori] || []).push(d);
+    $("eklenti-ic").innerHTML = `<p class="ipucu">Havarilerin kullanabildiği araçlar (${l.length}). Kendi aracını eklemek için <code>motor/plugins</code> klasörüne bir .py dosyası koy.</p>` +
+      Object.entries(gr).map(([k,ds])=>`<div class="blok"><h4>${kacis(k)}</h4>${ds.map(d=>`<div class="harita-satir"><code>${kacis(d.ad)}</code><span>${kacis(d.aciklama||"")}</span></div>`).join("")}</div>`).join("");
+  }catch(e){ $("eklenti-ic").textContent = e.message; }
+}
+
+/* ---------------- başlangıç ---------------- */
+(async function basla(){
+  temaUygula();
+  if(localStorage.getItem("novaPanelKapali")==="1") kabuk.classList.add("panelsiz");
+  const q = new URLSearchParams(location.search);
+  if(q.get("baglandi")) { history.replaceState(null,"","/"); toast("OpenRouter bağlandı ✓"); }
+  if(q.get("hata")) { history.replaceState(null,"","/"); toast("Bağlantı tamamlanmadı ("+q.get("hata")+"). Tekrar dene.", 6000); }
+  S.ben = await api("/api/ben").catch(()=>({}));
+  await durumYenile();
+  const h = await hesapYenile();
+  if(h && h.giris_gerekli) girisGoster(true);
+  await islerYenile();
+  basCiz(); sohbetCiz(true); sagCiz(true); donguBaslat();
+})();
 </script>
 </body>
 </html>

@@ -3,13 +3,14 @@
 # Tek satir (PowerShell'e yapistir):
 #   irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
 # Indirdigin klasorden: kur.bat dosyasina cift tikla
-# Secenekler:  -Mod yerel|api   -Model mini|kucuk|orta|buyuk|yok    -Cekirdek  (llama motoru olmadan)
-# Ortam degiskenleri: NOVASL_MOD, NOVASL_MODEL, NOVASL_CEKIRDEK=1,
+# Secenekler:  -Mod yerel|api   -Model kucuk|orta|buyuk|kodcu|dev|mini|yok    -Cekirdek  (llama motoru olmadan)
+# Ortam degiskenleri: NOVASL_MOD, NOVASL_MODEL, NOVASL_CEKIRDEK=1, NOVASL_PENCERE=0 (pencere bileseni kurma),
 #   NOVASL_REF (indirilecek dal/etiket/commit, varsayilan main), NOVASL_ZIP (tam zip adresi)
+# Lokal secilince ikinci menu: modeller, boyutlari ve en az RAM; bilgisayarin RAM'i (ve AVX2) okunur, onerilen isaretlenir.
 #   yerel (Lokal): bilgisayardaki model hem ISA (beyin) hem 12 havari (cark) - guclu bilgisayar
 #   api          : ISA ve 12 havari internetteki modeller, lokal model kurulmaz - zayif bilgisayar
 # Not: param() blogu yok; "irm | iex" ile calisinca dosya basindaki BOM param()'i bozuyordu.
-$Mod = $env:NOVASL_MOD; $Model = $env:NOVASL_MODEL; $Cekirdek = ("$env:NOVASL_CEKIRDEK".Trim().ToLower() -in @("1", "true", "evet", "yes"))
+$Mod = $env:NOVASL_MOD; $Model = $env:NOVASL_MODEL; $Pencere = ("$env:NOVASL_PENCERE".Trim() -ne "0"); $Cekirdek = ("$env:NOVASL_CEKIRDEK".Trim().ToLower() -in @("1", "true", "evet", "yes"))
 for ($i = 0; $i -lt $args.Count; $i++) {
     switch -regex ("$($args[$i])") {
         '^-{1,2}mod$'      { $i++; $Mod = "$($args[$i])" }
@@ -110,7 +111,7 @@ function Python-Bul {
     return $null
 }
 
-Adim "1/4 Python kontrol ediliyor..."
+Adim "1/5 Python kontrol ediliyor..."
 $Py = Python-Bul
 if (-not $Py) {
     Uyari "Python 3.10+ bulunamadi, kuruluyor (yalnizca senin kullanicin icin)..."
@@ -139,7 +140,7 @@ if (-not $Py) {
 Tamam "Python: $Py"
 
 # ---------------------------------------------------------------- 2) motor
-Adim "2/4 Motor kuruluyor..."
+Adim "2/5 Motor kuruluyor..."
 # Eski sanal ortam bozuksa (Python kaldirilmis/guncellenmis) sil, yeniden kur
 if (Test-Path $VPy) {
     & $VPy -c "import sys" 2>$null
@@ -147,6 +148,7 @@ if (Test-Path $VPy) {
 }
 if (-not (Test-Path $VPy)) { & $Py -m venv $Venv; if ($LASTEXITCODE -ne 0) { Dur "sanal ortam olusturulamadi" } }
 & $VPy -m pip install -q --disable-pip-version-check --upgrade pip | Out-Null
+Remove-Item (Join-Path $Kaynak "build") -Recurse -Force -ErrorAction SilentlyContinue
 & $VPy -m pip install -q --disable-pip-version-check . ; if ($LASTEXITCODE -ne 0) { Dur "motor kurulamadi" }
 New-Item -ItemType Directory -Force $Bin | Out-Null
 # %USERPROFILE% ile yaz: kullanici adinda Turkce harf (S, C, G, I, O, U) olsa da .cmd bozulmasin
@@ -160,30 +162,33 @@ $env:Path = "$Bin;$env:Path"
 Tamam "superzeka komutu eklendi"
 & (Join-Path $Venv "Scripts\superzeka.exe") mod $Mod | Out-Null
 
-# Masaustu ve Baslat menusu kisayolu (telefon erisimi kapali baslar; panelden acilir, bkz. TELEFON.md)
-$ikon = Join-Path $Kaynak "motor\arayuz\mobil\ikon.ico"
-$kisayol = 0
-foreach ($yer in @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))) {
-    if (-not $yer) { continue }
-    try {
-        if (-not (Test-Path $yer)) { New-Item -ItemType Directory -Force $yer | Out-Null }
-        $sh = New-Object -ComObject WScript.Shell
-        $k = $sh.CreateShortcut((Join-Path $yer "Nova Sl.lnk"))
-        $k.TargetPath = Join-Path $Venv "Scripts\superzeka.exe"
-        $k.Arguments = "panel"
-        $k.WorkingDirectory = $env:USERPROFILE
-        if (Test-Path $ikon) { $k.IconLocation = $ikon }
-        $k.Description = "Nova Sl paneli"
-        $k.Save()
-        $kisayol++
-    } catch { Uyari "kisayol olusturulamadi ($yer): $_" }
+$SZ = Join-Path $Venv "Scripts\superzeka.exe"
+
+# Pencere bileseni (pywebview + WebView2): uygulama tarayici sekmesi yerine kendi penceresinde acilir
+if ($Pencere) {
+    & $VPy -m pip install -q --disable-pip-version-check "pywebview>=5" 2>$null | Out-Null
+    & $VPy -c "import webview" 2>$null
+    if ($LASTEXITCODE -eq 0) { Tamam "uygulama penceresi hazir (WebView2)" }
+    else { Uyari "pencere bileseni kurulamadi; Nova Sl tarayicida acilir" }
 }
-if ($kisayol -gt 0) { Tamam "masaustune ve Baslat menusune 'Nova Sl' kisayolu kondu" }
+
+# ---------------------------------------------------------------- Lokal: model menusu (ikinci soru)
+if (($Mod -eq "yerel") -and (-not $Cekirdek) -and (-not $Model)) {
+    if ($env:CI) { $Model = "yok" }
+    else {
+        $secimDosyasi = Join-Path $env:TEMP "novasl-model.txt"
+        Remove-Item $secimDosyasi -Force -ErrorAction SilentlyContinue
+        & $SZ model menu --cikti $secimDosyasi
+        if (Test-Path $secimDosyasi) { $Model = (Get-Content $secimDosyasi -Raw).Trim() }
+        if (-not $Model) { $Model = "yok" }
+    }
+}
+if ($Mod -eq "yerel") { Tamam "model: $Model" }
 
 # ---------------------------------------------------------------- 3) llama motoru
 $Llama = $false
 if (-not $Cekirdek) {
-    Adim "3/4 Gomulu llama motoru kuruluyor (llama.cpp)..."
+    Adim "3/5 Gomulu llama motoru kuruluyor (llama.cpp)..."
     # Hazir paketler AVX2 ister; AVX2'siz islemcide (eski / bazi Celeron, Pentium) 0xc000001d ile cokerler.
     # Deneme ayri bir surecte yapildigi icin cokme kurulumu durdurmaz; sonraki yola gecilir.
     $Avx2 = $true
@@ -227,16 +232,51 @@ if (-not $Cekirdek) {
     }
 }
 
-# ---------------------------------------------------------------- 4) model
+# ---------------------------------------------------------------- 4) model (ilerleme cubugu ile, yarida kalirsa devam eder)
 if ($Llama) {
-    Adim "4/4 Lokal AI modeli"
+    Adim "4/5 Lokal AI modeli indiriliyor"
     $env:PYTHONUTF8 = "1"
-    if ($Model) { if ($Model -ne "yok") { & (Join-Path $Venv "Scripts\superzeka.exe") model indir $Model } }
-    else { & (Join-Path $Venv "Scripts\superzeka.exe") model kur }
+    if ($Model -and ($Model -ne "yok")) {
+        $deneme = 0
+        do {
+            $deneme++
+            & $SZ model indir $Model
+            $indi = ($LASTEXITCODE -eq 0)
+            if (-not $indi -and $deneme -lt 3) { Uyari "indirme yarida kaldi, kaldigi yerden devam ediliyor..."; Start-Sleep 3 }
+        } while (-not $indi -and $deneme -lt 3)
+        if ($indi) { Tamam "model hazir: $Model (ISA ve 12 havarinin tek beyni)" }
+        else { Uyari "model inmedi. Sonra: superzeka model indir $Model (kaldigi yerden devam eder)" }
+    } else { Uyari "model secilmedi. Sonra: superzeka model  (ya da uygulamada Ayarlar > Lokal model)" }
 }
 
+# ---------------------------------------------------------------- 5) kisayollar (konsolsuz uygulama)
+Adim "5/5 Masaustu ve Baslat menusu kisayolu"
+# pythonw: konsol penceresi acilmaz; uygulama kendi penceresinde acilir (olmazsa tarayicida)
+$ikon = Join-Path $Ev "ikon.ico"
+$ikonKaynak = Join-Path $Kaynak "motor\arayuz\mobil\ikon.ico"
+if (Test-Path $ikonKaynak) { Copy-Item $ikonKaynak $ikon -Force -ErrorAction SilentlyContinue }
+$PyW = Join-Path $Venv "Scripts\pythonw.exe"
+if (-not (Test-Path $PyW)) { $PyW = $VPy }
+$kisayol = 0
+foreach ($yer in @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))) {
+    if (-not $yer) { continue }
+    try {
+        if (-not (Test-Path $yer)) { New-Item -ItemType Directory -Force $yer | Out-Null }
+        $sh = New-Object -ComObject WScript.Shell
+        $k = $sh.CreateShortcut((Join-Path $yer "Nova Sl.lnk"))
+        $k.TargetPath = $PyW
+        $k.Arguments = "-m motor uygulama"
+        $k.WorkingDirectory = $env:USERPROFILE
+        if (Test-Path $ikon) { $k.IconLocation = $ikon }
+        $k.Description = "Nova Sl uygulamasi"
+        $k.Save()
+        $kisayol++
+    } catch { Uyari "kisayol olusturulamadi ($yer): $_" }
+}
+if ($kisayol -gt 0) { Tamam "masaustune ve Baslat menusune 'Nova Sl' kisayolu kondu" }
+
 Write-Host ""
-if ($Mod -eq "api") { Write-Host "> API modu: lokal model kurulmadi. Panelde OpenRouter'a baglan, ISA'ya ve havarilere model sec." -ForegroundColor Cyan }
-Write-Host "+ Nova Sl kuruldu ($Mod modu; degistirmek icin: superzeka mod yerel|api)." -ForegroundColor Green
-Write-Host "  Baslat: masaustundeki 'Nova Sl' kisayolu  ya da yeni bir terminalde:  superzeka"
+if ($Mod -eq "api") { Write-Host "> API modu: lokal model kurulmadi. Uygulamada 'OpenRouter ile baglan', sonra Hizli kurulum." -ForegroundColor Cyan }
+Write-Host "+ Kurulum tamamlandi ($Mod modu; degistirmek icin: superzeka mod yerel|api)." -ForegroundColor Green
+Write-Host "  Baslat: masaustundeki 'Nova Sl' kisayolu  ya da yeni bir terminalde:  superzeka uygulama"
 Write-Host "  Telefon: superzeka panel --telefon   |   Model: superzeka model"
