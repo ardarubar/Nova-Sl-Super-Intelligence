@@ -440,7 +440,7 @@ function listeCiz(){
     const slot="h"+i, h = havariSon(slot), kd = S.durum.kadro.find(x=>x.slot===slot) || {};
     let on, durum="";
     if(h){ on = `${GDURUM[h.g.durum]||h.g.durum}: ${h.g.baslik||""}`; durum = h.g.durum==="calisiyor"?"calisiyor":(h.g.durum==="bitti"?"bitti":(h.g.durum==="hata"?"hata":"")); }
-    else on = ((kd.rol||"").split(":").slice(1).join(":").trim()) || (kd.model ? kd.model : "Henüz görev almadı");
+    else on = ((kd.rol||"").split(":").slice(1).join(":").trim()) || "Hazır · görev bekliyor";
     satirlar.push({slot, ad:ajanAdi(slot), on, saat: h ? saatYaz(h.is.baslangic) : "", durum});
   }
   $("ajanlar").innerHTML = satirlar.filter(s => !ara || (s.ad+" "+s.on).toLocaleLowerCase("tr").includes(ara)).map((s,i) => `

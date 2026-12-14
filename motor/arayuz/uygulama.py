@@ -185,7 +185,11 @@ def pencere_ac(webview, uyg, url: str, ekran_dizini: str | None = None, sure: fl
     try:                                   # NOVASL_PENCERE_BOYUT=1440x900 (test/CI ya da isteğe göre)
         gen, yuk = (int(x) for x in os.environ.get("NOVASL_PENCERE_BOYUT", "").lower().split("x"))
     except ValueError:
-        pass
+        try:                               # küçük ekranda pencere ekrandan taşmasın
+            ekran = webview.screens[0]
+            gen, yuk = min(gen, int(ekran.width * 0.92)), min(yuk, int(ekran.height * 0.88))
+        except Exception:
+            pass
     pencere = webview.create_window(BASLIK, url, width=gen, height=yuk, min_size=(900, 600),
                                     background_color="#EEF0F3", text_select=True)
 
