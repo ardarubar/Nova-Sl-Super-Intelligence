@@ -1,6 +1,9 @@
 name: mac-deneme
 on:
   workflow_dispatch:
+  push:
+    branches: [uygulama]
+    paths: [".github/workflows/mac-deneme.yml"]
 jobs:
   dene:
     strategy:
@@ -11,3 +14,4 @@ jobs:
     timeout-minutes: 5
     steps:
       - run: sw_vers; uname -m
+# deneme
