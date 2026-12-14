@@ -24,7 +24,10 @@ KULLANICI ─istek─► ISA  (isteği inceler, TEK proje haritası + ortak söz
     beyin.py       Gömülü (llama.cpp) ve uzak model arka uçları, düğüm planlayıcı
     cark.py        ISA / havari / birleştir döngüsü; dosyaları tek proje klasörüne oturtur
     odacik/        calisan.py: ISA + havari istemleri (API modunda izole `python -I` sürecinde çalışır)
-    arayuz/        panel (127.0.0.1:8765), telefon PWA ve tünel
+    arayuz/        uygulama.py (masaüstü penceresi, pywebview; tek örnek; olmazsa tarayıcı), panel.html (üç bölmeli arayüz),
+                   sunucu.py (yerel API, önizleme, giriş geri dönüşleri), telefon PWA ve tünel
+    hesap.py       OpenRouter/Google/Apple girişi: OAuth 2.0 + PKCE yardımcıları, hesap durumu
+    modeller.py    lokal model kataloğu, RAM/AVX2/Apple Silicon algılama + öneri, devam eden indirme, ilerleme çubuğu
     nodes/         sistem, dosya, web, veri/kontrol, geliştirme/medya/ai düğümleri
     plugins/       buraya atılan .py dosyası otomatik yeni düğüm olur
 
@@ -35,11 +38,13 @@ Silme, metni komut olarak çalıştırma (`iex`, `Invoke-Expression`, `python -c
 bilgisayarı kapatmak) her durumda reddedilir; dosya içeriğinde geçmeleri sorun değildir.
 
 ## Komut satırı
-    superzeka                    # panel (tarayıcıda)
+    superzeka                    # masaüstü uygulaması (= superzeka uygulama)
+    superzeka uygulama [--tarayici] [--port N]
+    superzeka panel              # tarayıcıda panel (eski yol, 127.0.0.1:8765)
     superzeka --version
     superzeka yap "istek"        # ISA + havariler terminalde
     superzeka mod [yerel|api]
-    superzeka model [liste|indir AD|sec AD|sil AD|dene]
+    superzeka model [liste|menu|oneri|indir AD|sec AD|sil AD|dene]   # menu --cikti F: kurulum betikleri için
     superzeka odacik liste       # kadro: isa (iç adı sef), h1..h12
     superzeka odacik ata h2 --url https://openrouter.ai/api/v1 --model-id <model> --anahtar-env OPENROUTER_API_KEY
     superzeka dugumler

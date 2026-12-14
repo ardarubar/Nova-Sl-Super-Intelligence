@@ -279,6 +279,8 @@ def baslat(uyg_yap, port: int = 0, tarayici: bool = False, webview_yukleyici=web
             except ImportError:
                 neden = "pencere bileşeni (pywebview) kurulu değil"
             except Exception as e:
+                import traceback
+                traceback.print_exc()
                 neden = f"pencere açılamadı ({type(e).__name__}: {str(e)[:160]})"
         uyg.uygulama_modu = False
         uyg.pencere_goster = None
@@ -312,6 +314,12 @@ def _tarayici_bekle(uyg, sure: float = 0):
 
 def main(a, uyg_yap) -> int:
     _gunluge_yonlendir()
+    try:                                   # yerel bir çökme (WebView2/Qt) olursa günlükte iz kalsın
+        import faulthandler
+        faulthandler.enable(file=sys.stderr)
+    except Exception:
+        pass
+    print(time.strftime("%Y-%m-%d %H:%M:%S") + f" uygulama başlıyor (Python {sys.version.split()[0]}, {sys.platform})", flush=True)
     if os.name == "nt":
         try:
             import ctypes

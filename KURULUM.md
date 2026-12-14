@@ -5,10 +5,11 @@
 2. Bu satırı yapıştır, Enter:
    `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex`
 3. Kurulum önce sorar: **1) Lokal** (güçlü bilgisayar: bilgisayardaki model hem ISA hem 12 havari olur) ya da **2) API** (zayıf bilgisayar: lokal model kurulmaz, ISA ve havariler internetteki modeller).
-   Lokal seçersen: Python → motor → llama motoru → model menüsü. Menüde **orta** (Qwen3 4B, 2.5 GB) önerilir; çok güçlü bilgisayarda **buyuk** (8B).
-   API seçersen: Python → motor. Sonra panelde OpenRouter'a bağlanıp ISA'ya ve havarilere model seçersin.
-4. Masaüstündeki (ya da Başlat menüsündeki) **Nova Sl** kısayoluna çift tıkla: panel tarayıcıda açılır.
-   Telefon erişimi kapalı başlar; açmak için panelde **📱 Telefonu bağla** ya da terminalde `superzeka panel --telefon` (QR terminalde görünür).
+   Lokal seçersen: Python → motor → **ikinci menü: model** → llama motoru → model indirilir. Menüde modeller boyutu ve en az RAM ile yazar; bilgisayarının RAM'ine göre uygun olan **ÖNERİLEN** diye işaretlidir (1.7B / 4B / 8B / Coder 7B / 14B). Numarasını yaz, Enter. İndirme ilerleme çubuğuyla görünür (yüzde, MB/s, inen/toplam MB), yarıda kalırsa devam eder.
+   API seçersen: Python → motor, kurulum hemen biter. Sonra uygulamada **OpenRouter ile bağlan**.
+4. **Kurulum tamamlandi** yazınca masaüstündeki (ya da Başlat menüsündeki) **Nova Sl**'ye çift tıkla: uygulama kendi penceresinde açılır (konsol penceresi yok).
+   İlk açılışta: **OpenRouter ile bağlan** (API modu), Google / Apple ile devam et ya da **Atla / lokal kullan**.
+   Telefon erişimi kapalı başlar; açmak için uygulamada **Ayarlar → Telefon** ya da terminalde `superzeka panel --telefon`.
    Lokal model kurulamazsa (eski işlemci vb.) kurulum kendiliğinden **API** moduna geçer.
 
 İnternetten tek satır istemezsen: GitHub sayfasında **Code → Download ZIP**, sonra aşağıdaki 2. madde.
@@ -19,14 +20,20 @@
 3. **SmartScreen** "Windows bilgisayarınızı korudu" derse: **Ek bilgi** → **Yine de çalıştır**.
 4. **Antivirüs**: Nova Sl'nin dosyaları GitHub'a her gönderimde Microsoft Defender ile otomatik taranır ve temiz çıkar ([tarama sonuçları](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/actions/workflows/defender.yml)).
 
+## macOS
+**Terminal**'de: `curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh`
+Aynı iki soru (mod, sonra Lokal'de model). Python yoksa kurulum kendisi indirir. Apple Silicon'da lokal model Metal ile hızlanır (derleme gerekirse önce `xcode-select --install`). Bitince **Launchpad**'de **Nova Sl**.
+
 ## Linux
 `curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh`
-(Gerekenler: curl, Python 3.10+, python3-venv.)
+(Gerekenler: curl. Python 3.10+ yoksa kurulum kendisi indirir.) Bitince uygulama menüsünde **Nova Sl**.
+Soru sormadan: `./kur.sh --mod yerel --model orta` ya da `./kur.sh --mod api` (Windows: `NOVASL_MOD=api`, `NOVASL_MODEL=orta`).
 
 ## Sonra
-- Panel: `superzeka`  ·  Telefon: `superzeka panel --telefon`  ·  Model: `superzeka model`
-- Mod değiştirmek: `superzeka mod yerel` ya da `superzeka mod api` (panelde: Çalışma modu).
-- API modu: panelde OpenRouter'a bağlan → Hızlı kurulum (ISA + 12 havariye model atanır).
+- Uygulama: `superzeka uygulama` (tarayıcıda: `superzeka uygulama --tarayici`)  ·  Telefon: `superzeka panel --telefon`  ·  Model: `superzeka model`
+- Mod değiştirmek: `superzeka mod yerel` ya da `superzeka mod api` (uygulamada: Ayarlar → Çalışma modu).
+- API modu: uygulamada OpenRouter ile bağlan → Hızlı kurulum (ISA + 12 havariye model atanır).
+- Google ile giriş için uygulama sahibi bir Google OAuth "masaüstü uygulaması" istemci kimliği ekler: `NOVASL_GOOGLE_CLIENT_ID` (ve varsa `NOVASL_GOOGLE_CLIENT_SECRET`) ortam değişkeni ya da `~/.superzeka/hesap_ayar.json` içinde `"google_client_id"`. Apple için Apple geliştirici hesabı: `NOVASL_APPLE_CLIENT_ID`, `NOVASL_APPLE_REDIRECT_URI` (kayıtlı https adres), `NOVASL_APPLE_CLIENT_SECRET` (imzalı JWT).
 - Anahtarlar sadece senin bilgisayarında durur.
 
 ## Telefon

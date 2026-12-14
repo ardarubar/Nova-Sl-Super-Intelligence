@@ -161,9 +161,23 @@ jobs:
           & $sz model oneri
           & "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe" -c "from motor.modeller import cubuk_yaz; s=cubuk_yaz(1130000000,2497280256,12.4e6); print(s); assert '45.2%' in s and 'MB/s' in s"
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: uygulama (konsollu tanı çalıştırması)
+        shell: powershell
+        continue-on-error: true
+        run: |
+          $env:SUPERZEKA_UZAK = "0"; $env:PYTHONUTF8 = "1"
+          $py = "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe"
+          & $py -c "import webview, sys; print('pywebview', getattr(webview, '__version__', '?'), sys.version)"
+          $p = Start-Process $py -ArgumentList "-X faulthandler -m motor uygulama --ekran-goruntusu `"$env:RUNNER_TEMP\ekran\tani`"" -PassThru -NoNewWindow -RedirectStandardOutput "$env:RUNNER_TEMP\tani-out.txt" -RedirectStandardError "$env:RUNNER_TEMP\tani-err.txt"
+          if (-not $p.WaitForExit(240000)) { Stop-Process $p.Id -Force; Write-Host "zaman asimi" }
+          "cikis kodu: $($p.ExitCode)"
+          Get-Content "$env:RUNNER_TEMP\tani-out.txt" -ErrorAction SilentlyContinue
+          Get-Content "$env:RUNNER_TEMP\tani-err.txt" -ErrorAction SilentlyContinue
+          Remove-Item "$env:USERPROFILE\.superzeka\uygulama.json" -ErrorAction SilentlyContinue
       - name: uygulama penceresi (WebView2) ve ekran görüntüsü
         shell: powershell
         run: |
+          $env:PYTHONUTF8 = "1"
           $py = "$env:USERPROFILE\.superzeka\venv\Scripts\python.exe"
           $pyw = "$env:USERPROFILE\.superzeka\venv\Scripts\pythonw.exe"
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\ekran" | Out-Null

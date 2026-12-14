@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nova.Sl — Yapay zekâ ekibin, senin bilgisayarında</title>
-<meta name="description" content="Nova.Sl: ortada ISA (beyin), etrafında 12 havari. İsteğini tek bir proje haritasına döker, havariler aynı klasörde yazar, ISA birleştirir. Lokal ya da API modu. Açık kaynak, ücretsiz. Windows, Linux ve Android.">
+<meta name="description" content="Nova.Sl: ortada ISA (beyin), etrafında 12 havari. İsteğini tek bir proje haritasına döker, havariler aynı klasörde yazar, ISA birleştirir. Lokal ya da API modu. Masaüstü uygulaması: Windows, macOS ve Linux; telefon için Android. Açık kaynak, ücretsiz.">
 <meta property="og:title" content="Nova.Sl — Super Intelligence">
 <meta property="og:description" content="Bir istek, ISA ve 12 havari, tek parça çalışan proje. Açık kaynak, ücretsiz.">
 <meta property="og:image" content="logo.png">
@@ -122,7 +122,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--t)}
 </div></nav>
 
 <header class="hero"><div class="kap">
-  <a class="yeni" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest">Yeni · v0.11.1: Windows düzeltmeleri + Lokal/API modu</a>
+  <a class="yeni" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest">Yeni · v0.12.0: masaüstü uygulaması, model menüsü, macOS</a>
   <div class="yorunge" aria-hidden="true">
     <div class="halka"></div>
     <div class="don" id="don"></div>
@@ -135,7 +135,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--t)}
     <a class="dug koyu" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence" target="_blank" rel="noopener">GitHub'da gör</a>
   </div>
   <div class="komut"><code><b>PS&gt;</b> irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex</code><button class="kopyala" data-k="irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex">Kopyala</button></div>
-  <p class="kucuknot">Windows 10/11 · PowerShell'e yapıştır, Enter. Linux ve Android için aşağıda.</p>
+  <p class="kucuknot">Windows 10/11 · PowerShell'e yapıştır, Enter. macOS, Linux ve Android için aşağıda.</p>
 </div></header>
 
 <section id="nasil"><div class="kap">
@@ -152,25 +152,36 @@ footer a{text-decoration:none}footer a:hover{color:var(--t)}
 
 <section id="modlar"><div class="kap">
   <h2>İki çalışma modu</h2>
-  <p class="giris">Kurulum önce bunu sorar. Sonradan panelde “Çalışma modu”, telefonda Ayarlar ya da <code>superzeka mod</code> ile değişir.</p>
+  <p class="giris">Kurulum önce bunu sorar. Sonradan uygulamada Ayarlar → “Çalışma modu”, telefonda Ayarlar ya da <code>superzeka mod</code> ile değişir.</p>
   <div class="modlar">
     <div class="mod lokal"><h3>Lokal</h3><p class="kim">Güçlü bilgisayar için</p>
-      <dl><dt>ISA (beyin)</dt><dd>bilgisayardaki model</dd><dt>12 havari</dt><dd>aynı lokal model, sırayla</dd><dt>İnternet</dt><dd>gerekmez, ücretsiz</dd><dt>Kurulan</dt><dd>motor + llama.cpp + model (önerilen Qwen3 4B)</dd></dl></div>
+      <dl><dt>ISA (beyin)</dt><dd>bilgisayardaki model</dd><dt>12 havari</dt><dd>aynı lokal model, sırayla</dd><dt>İnternet</dt><dd>gerekmez, ücretsiz</dd><dt>Kurulan</dt><dd>motor + llama.cpp + menüden seçtiğin model (RAM'ine göre önerilir)</dd></dl></div>
     <div class="mod api"><h3>API</h3><p class="kim">Zayıf bilgisayar için</p>
       <dl><dt>ISA (beyin)</dt><dd>OpenRouter vb. API modeli</dd><dt>12 havari</dt><dd>her slota istediğin model</dd><dt>İnternet</dt><dd>gerekir</dd><dt>Kurulan</dt><dd>sadece motor, lokal model yok</dd></dl></div>
+  </div>
+</div></section>
+
+<section id="uygulama"><div class="kap">
+  <h2>Gerçek bir masaüstü uygulaması</h2>
+  <p class="giris">Tarayıcı sekmesi değil: Nova Sl kendi penceresinde açılır. Solda ISA ve 12 havari, ortada ISA ile sohbet, sağda projenin canlı önizlemesi.</p>
+  <div class="liste">
+    <div><i>💬</i><p><strong>ISA ile sohbet</strong>İsteğini yaz, dosya ekle ya da sesle söyle. ISA görevleri havarilere dağıtır, sonucu dosya kartlarıyla getirir.</p></div>
+    <div><i>🗂️</i><p><strong>Canlı proje paneli</strong>Dosya ağacı, ana dosyanın ya da HTML sayfasının önizlemesi, plan haritası ve havarilerin görev durumu.</p></div>
+    <div><i>🔐</i><p><strong>Tek tıkla giriş</strong>“OpenRouter ile bağlan” ile anahtar kopyalamadan API modu. Lokal modda giriş gerekmez: “Atla / lokal kullan”.</p></div>
+    <div><i>🧠</i><p><strong>Model menüsü</strong>Lokal kurulumda 1.7B'den 14B'ye modeller; bilgisayarının RAM'ine göre önerilen işaretli. Seçtiğin model hem ISA hem 12 havari olur.</p></div>
   </div>
 </div></section>
 
 <section id="basla"><div class="kap">
   <h2>Kur ve başla</h2>
   <p class="giris">Önce bilgisayara motoru kur, sonra istersen telefona uygulamayı.</p>
-  <div class="sekmeler"><button class="acik" data-s="windows">Windows</button><button data-s="linux">Linux</button><button data-s="android">Android</button></div>
+  <div class="sekmeler"><button class="acik" data-s="windows">Windows</button><button data-s="macos">macOS</button><button data-s="linux">Linux</button><button data-s="android">Android</button></div>
 
   <div class="panel acik" id="p-windows">
     <div class="kart"><h3>Tek satırla kur <span class="etiket">Önerilen</span></h3>
       <p>Başlat menüsünde <b>PowerShell</b> aç, yapıştır, Enter. Mod sorusuna 1 (Lokal) ya da 2 (API) yaz.</p>
       <div class="komut"><code><b>PS&gt;</b> irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex</code><button class="kopyala" data-k="irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex">Kopyala</button></div>
-      <ol class="adimlar"><li>Python yoksa kendisi kurar.</li><li>Lokal seçtiysen model menüsünde <b>orta</b>yı seç.</li><li>Masaüstündeki <b>Nova Sl</b> kısayoluna çift tıkla: panel tarayıcıda açılır.</li></ol></div>
+      <ol class="adimlar"><li>Python yoksa kendisi kurar.</li><li>Lokal seçtiysen ikinci menüde model seç: bilgisayarının RAM'ine göre önerilen işaretlidir, indirme ilerleme çubuğuyla görünür.</li><li>“Kurulum tamamlandı” yazınca masaüstündeki <b>Nova Sl</b>'ye çift tıkla: uygulama kendi penceresinde açılır.</li></ol></div>
     <div class="kart"><h3>ZIP ile kur</h3>
       <p>Kaynak kodu indir. ZIP'e sağ tıkla → <b>Özellikler</b> → <b>Engellemeyi kaldır</b> → <b>Tamam</b>, sonra <b>Tümünü ayıkla</b> ve <b>kur.bat</b>'a çift tıkla.</p>
       <div class="dugmeler"><a class="dug koyu" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.zip">⬇ Nova-Sl.zip</a></div></div>
@@ -183,9 +194,17 @@ footer a{text-decoration:none}footer a:hover{color:var(--t)}
       </ol></div>
   </div>
 
+  <div class="panel" id="p-macos">
+    <div class="kart"><h3>Tek satırla kur <span class="etiket">Önerilen</span></h3>
+      <p><b>Terminal</b>'i aç (Spotlight: “Terminal”), yapıştır, Enter. Python yoksa kurulum kendisi indirir; Apple Silicon (M1–M4) için lokal model Metal ile hızlanır.</p>
+      <div class="komut"><code><b>$</b> curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh</code><button class="kopyala" data-k="curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh">Kopyala</button></div></div>
+    <div class="kart"><h3>Sonra</h3>
+      <ol class="adimlar"><li>Mod sorusuna 1 (Lokal) ya da 2 (API) yaz; Lokal'de model menüsünden seç.</li><li><b>Launchpad</b>'de ya da <b>Uygulamalar</b> klasöründe (kullanıcının) <b>Nova Sl</b>'ye tıkla.</li><li>Lokal model derlenemezse önce <code>xcode-select --install</code>.</li></ol></div>
+  </div>
+
   <div class="panel" id="p-linux">
     <div class="kart"><h3>Tek satırla kur <span class="etiket">Önerilen</span></h3>
-      <p>Terminali aç, yapıştır. Gerekenler: curl, Python 3.10+, python3-venv.</p>
+      <p>Terminali aç, yapıştır. Gerekenler: curl (Python 3.10+ yoksa kurulum kendisi indirir). Bitince uygulama menüsünde <b>Nova Sl</b>.</p>
       <div class="komut"><code><b>$</b> curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh</code><button class="kopyala" data-k="curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh">Kopyala</button></div></div>
     <div class="kart"><h3>Soru sormadan</h3>
       <p>Modu ve modeli baştan söyle:</p>
@@ -199,7 +218,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--t)}
       <div class="dugmeler"><a class="dug beyaz" href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk">⬇ NovaSl.apk</a></div>
       <p class="kucuknot" style="text-align:left">Android 7 ve üstü. Bilgisayarda motor kurulu olmalı.</p></div>
     <div class="kart"><h3>Eşleştir</h3>
-      <ol class="adimlar"><li>APK'ya dokun, <b>Yükle</b> (bilinmeyen kaynak izni sorarsa ver).</li><li>Bilgisayarda panelde <b>📱 Telefonu bağla</b>.</li><li>Telefonda <b>QR kodu okut</b>, ekrandaki QR'ı okut.</li></ol></div>
+      <ol class="adimlar"><li>APK'ya dokun, <b>Yükle</b> (bilinmeyen kaynak izni sorarsa ver).</li><li>Bilgisayarda uygulamada <b>Ayarlar → Telefon</b>.</li><li>Telefonda <b>QR kodu okut</b>, ekrandaki QR'ı okut.</li></ol></div>
   </div>
 </div></section>
 
@@ -237,6 +256,7 @@ document.querySelectorAll(".sekmeler button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("acik",p.id==="p-"+b.dataset.s));
 });
 if(/Android/i.test(navigator.userAgent)) document.querySelector('[data-s="android"]').click();
+else if(/Mac OS X|Macintosh/i.test(navigator.userAgent)) document.querySelector('[data-s="macos"]').click();
 else if(/Linux|X11/i.test(navigator.userAgent)) document.querySelector('[data-s="linux"]').click();
 </script>
 </body>

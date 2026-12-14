@@ -69,4 +69,4 @@ with open(os.path.join(ev, "anahtarlar.json"), "w", encoding="utf-8") as f:
     json.dump({"openrouter": "sk-or-demo-anahtar"}, f)
 with open(os.path.join(ev, "mod.json"), "w", encoding="utf-8") as f:
     json.dump({"mod": "api"}, f)
-print("demo veri hazır:", calisma, ev)
+print("demo veri hazir:", calisma, ev)
