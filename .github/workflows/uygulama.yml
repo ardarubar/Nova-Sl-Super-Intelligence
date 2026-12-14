@@ -12,13 +12,14 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-15-intel, windows-latest]   # Apple Silicon (macos-15/26) kuyruğu bu hesapta iş almadı
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest .
-      - run: python -m pytest motor/tests -q
+      - run: pip install pytest pytest-timeout .
+      - run: python -m pytest motor/tests -q --timeout=180 -o faulthandler_timeout=170
         env:
           PYTHONUTF8: "1"
 
