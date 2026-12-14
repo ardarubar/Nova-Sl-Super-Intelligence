@@ -139,6 +139,13 @@ def webview_yukle():
             pass
         if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
             raise RuntimeError("ekran (DISPLAY) yok")
+    if sys.platform == "darwin":
+        try:                               # menü çubuğunda "Python" yerine "Nova Sl" yazsın
+            from Foundation import NSBundle
+            bilgi = NSBundle.mainBundle().localizedInfoDictionary() or NSBundle.mainBundle().infoDictionary()
+            bilgi["CFBundleName"] = BASLIK
+        except Exception:
+            pass
     import webview          # pywebview
     return webview
 
