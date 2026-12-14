@@ -11,7 +11,26 @@ Açık kaynak · ücretsiz · masaüstü uygulaması: Windows, macOS ve Linux ·
 <a href="https://ardarubar-debug.github.io/Nova-Sl-Super-Intelligence/">🌐 Web sitesi</a>
 </p>
 
+<p align="center"><img src="docs/ekran/masaustu.png" alt="Nova Sl masaüstü uygulaması: solda ISA ve 12 havari, ortada sohbet, sağda canlı proje paneli" width="100%"></p>
+<p align="center">
+<img src="docs/ekran/telefon-ana.png" alt="Telefon: ISA ve 12 havari" width="23%">
+<img src="docs/ekran/telefon-sohbet.png" alt="Telefon: ISA ile sohbet" width="23%">
+<img src="docs/ekran/telefon-proje.png" alt="Telefon: proje paneli" width="23%">
+<img src="docs/ekran/telefon-ayar.png" alt="Telefon: ayarlar" width="23%">
+</p>
+
 ---
+
+## Hızlı kurulum (mağaza yok, tek satır)
+
+| Sistem | Yapıştır, Enter | Sonra |
+|---|---|---|
+| **Windows 10/11** (PowerShell) | `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 \| iex` | Masaüstünde ve Başlat menüsünde **Nova Sl** |
+| **macOS** (Terminal) | `curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz \| tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh` | **Launchpad**'de ve **Uygulamalar**'da **Nova Sl** |
+| **Linux** (terminal) | aynı `curl … \| tar xz && cd … && ./kur.sh` satırı | Uygulama menüsünde **Nova Sl** |
+| **Android** | [NovaSl.apk](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk) | Bilgisayardaki QR'ı okut |
+
+Ayrıntılar aşağıda ve [KURULUM.md](KURULUM.md)'de.
 
 ## Nasıl çalışır
 
@@ -87,11 +106,13 @@ Soru sormadan kurmak: `./kur.sh --mod yerel --model orta` ya da `./kur.sh --mod 
 
 ## Kullanım
 1. **Nova Sl**'ye tıkla (Windows: masaüstü / Başlat, macOS: Launchpad, Linux: uygulama menüsü) ya da `superzeka uygulama` yaz. Uygulama kendi penceresinde açılır; ikinci kez tıklarsan açık olan öne gelir. Pencere bileşeni yoksa uygulama kısa bir notla tarayıcıda açılır.
-2. İlk açılışta giriş ekranı: büyük **OpenRouter ile bağlan** düğmesi (tek tık, anahtar kopyalamak yok), altında **Google ile devam et** ve **Apple ile devam et**. Lokal modda giriş gerekmez: **Atla / lokal kullan**.
+2. İlk açılışta giriş ekranı: büyük **OpenRouter ile bağlan** düğmesi (tek tık, anahtar kopyalamak yok), altında **Google ile devam et** ve **Apple ile devam et** (bu ikisi uygulama sahibinin kimlik bilgisi eklemesini ister, aşağıya bak). Lokal modda giriş gerekmez: **Atla / lokal kullan**.
+
+   <img src="docs/ekran/masaustu-giris.png" alt="Giriş ekranı" width="420">
 3. API modunda **Hızlı kurulum** ISA'ya ve 12 havariye önerilen modelleri atar.
 4. Ortada ISA ile sohbet et: "Bana top oyunu yap". Solda ISA ve 12 havari (son mesajları ve saatleriyle), sağda **canlı proje paneli**: dosya ağacı, ana dosyanın ya da HTML sayfasının önizlemesi, plan haritası ve havarilerin görevleri (bitti / çalışıyor / sırada).
 5. Proje `~/SuperZeka/isler/<id>` klasörüne düşer; uygulamadan **Klasörü aç** ile ya da telefondan açılır.
-6. Ayarlar (sol altta adının yanındaki ⚙): hesap, çalışma modu, lokal model, ISA ve havarilerin modeli/rolü, telefon eşleştirme, güvenlik ve onaylar.
+6. Ayarlar (sol altta adının yanındaki ⚙): hesap, çalışma modu, **lokal model menüsü** (her model için boyut ve en az RAM, önerilen işaretli; **İndir** deyince ilerleme çubuğu yüzde ve inen/toplam boyutla görünür, sonra **Seç**), ISA ve havarilerin modeli/rolü, telefon eşleştirme, güvenlik ve onaylar.
 
 Komut satırı:
 ```bash
@@ -104,8 +125,14 @@ superzeka dugumler        # motorun araçları
 ```
 
 ## Telefon uygulaması (Android)
+Masaüstüyle aynı görünüm, telefona göre: üstte ISA ve sabitlediğin 3 havari, altında 12 havarinin listesi (son mesajı ve saatiyle).
+**ISA**'ya dokun: sohbet açılır (dosya ekle, sesle yaz, dosya kartları). Bir **havariye** dokun: ISA'nın ona verdiği görevler, durumu ve yazdığı dosyalar.
+Sohbetin sağ üstündeki ekran simgesi **proje panelini** açar: canlı önizleme, görevlerin ilerlemesi, dosya ağacı.
+Tehlikeli bir adımda (internete çıkmak, program kurmak, dosya silmek) **Onay gerekiyor** kartı çıkar: İzin ver / Hepsine izin / Reddet.
+**Ayarlar**: çalışma modu (Lokal / API), lokal model indirme (ilerleme çubuğu), OpenRouter bağlantısı, ISA ve havarilerin modeli, açık / koyu tema, eşleşmeyi kaldırma.
+
 1. Telefonda **[NovaSl.apk](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk)** bağlantısını aç, inen dosyaya dokun, **Yükle** (bilinmeyen kaynak izni sorarsa ver).
-2. Bilgisayarda: uygulamada **Ayarlar → Telefon** ya da `superzeka panel --telefon`.
+2. Bilgisayarda: uygulamada **Ayarlar → Telefon → Telefon erişimini aç** ya da `superzeka panel --telefon`.
 3. Telefonda **QR kodu okut** → ekrandaki QR'ı okut.
 
 **Her yerden çalışır** (evde, işte, 4G'de): bilgisayar sana özel şifreli bir tünel açar, yalnız eşleşmiş telefonun girebilir. Modem ayarı gerekmez. Ayrıntılar: [TELEFON.md](TELEFON.md)
@@ -132,7 +159,7 @@ pip install pytest . && python -m pytest motor/tests -q
 Belgeler: [KURULUM.md](KURULUM.md) · [TELEFON.md](TELEFON.md) · [PLAN.md](PLAN.md)
 
 ## English
-Nova Sl is an open-source AI orchestration engine with a native desktop app for Windows, macOS and Linux. A planner model, **ISA**, draws one file map and shared rules for the whole project and splits the request into up to 12 ordered tasks. **12 worker models** (the wheel) write into the same project folder, each seeing the map and the files already written, while a tool engine applies every output immediately behind a safety gate and approval prompts. ISA then reads the whole project, links and fixes it, and hands you one working result. Choose **Local** mode (one local llama.cpp model plays ISA and all 12 workers, offline) or **API** mode (OpenRouter models, nothing heavy installed). Installers ask Local vs API; Local shows a model menu (1.7B to 14B GGUF) with the RAM-based recommendation marked and a resumable download progress bar. The desktop app (pywebview) shows ISA and the 12 workers on the left, the chat in the middle and a live project panel (file tree, preview, plan, task progress) on the right; first start offers "Connect with OpenRouter" (OAuth PKCE). Also includes an Android app that works from anywhere. Windows: `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex`. UI is in Turkish.
+Nova Sl is an open-source AI orchestration engine with a native desktop app for Windows, macOS and Linux. A planner model, **ISA**, draws one file map and shared rules for the whole project and splits the request into up to 12 ordered tasks. **12 worker models** (the wheel) write into the same project folder, each seeing the map and the files already written, while a tool engine applies every output immediately behind a safety gate and approval prompts. ISA then reads the whole project, links and fixes it, and hands you one working result. Choose **Local** mode (one local llama.cpp model plays ISA and all 12 workers, offline) or **API** mode (OpenRouter models, nothing heavy installed). Installers ask Local vs API; Local shows a model menu (1.7B to 14B GGUF) with the RAM-based recommendation marked and a resumable download progress bar. The desktop app (pywebview) shows ISA and the 12 workers on the left, the chat in the middle and a live project panel (file tree, preview, plan, task progress) on the right; first start offers "Connect with OpenRouter" (OAuth PKCE). Also includes an Android app in the same visual language (ISA + 12 workers list, chat, worker detail, live project panel, approvals, settings) that reaches the PC from anywhere through a private tunnel. Windows: `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex`. UI is in Turkish.
 
 ## Lisans
 MIT. `motor/_ucuncu/qrcode` BSD lisanslıdır.

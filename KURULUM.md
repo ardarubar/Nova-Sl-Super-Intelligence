@@ -1,5 +1,9 @@
 # Nova Sl kurulum
 
+Mağaza gerekmez: her sistemde **tek terminal satırı**, sonra **Nova Sl** simgesi gelir (Windows: masaüstü ve Başlat menüsü, macOS: Launchpad ve Uygulamalar, Linux: uygulama menüsü). Tıklayınca uygulama kendi penceresinde açılır.
+
+![Nova Sl masaüstü uygulaması](docs/ekran/masaustu.png)
+
 ## Windows 10 / 11
 1. Başlat menüsünde **PowerShell** yaz, aç.
 2. Bu satırı yapıştır, Enter:
@@ -32,9 +36,11 @@ Soru sormadan: `./kur.sh --mod yerel --model orta` ya da `./kur.sh --mod api` (W
 ## Sonra
 - Uygulama: `superzeka uygulama` (tarayıcıda: `superzeka uygulama --tarayici`)  ·  Telefon: `superzeka panel --telefon`  ·  Model: `superzeka model`
 - Mod değiştirmek: `superzeka mod yerel` ya da `superzeka mod api` (uygulamada: Ayarlar → Çalışma modu).
+- Lokal model menüsü uygulamada da var: **Ayarlar → Lokal model**. Her model boyutu ve en az RAM ile yazar, önerilen işaretlidir; **İndir** deyince ilerleme çubuğu (yüzde, inen/toplam) görünür, bitince **Seç**. Telefonda da Ayarlar'dan yapılır.
 - API modu: uygulamada OpenRouter ile bağlan → Hızlı kurulum (ISA + 12 havariye model atanır).
 - Google ile giriş için uygulama sahibi bir Google OAuth "masaüstü uygulaması" istemci kimliği ekler: `NOVASL_GOOGLE_CLIENT_ID` (ve varsa `NOVASL_GOOGLE_CLIENT_SECRET`) ortam değişkeni ya da `~/.superzeka/hesap_ayar.json` içinde `"google_client_id"`. Apple için Apple geliştirici hesabı: `NOVASL_APPLE_CLIENT_ID`, `NOVASL_APPLE_REDIRECT_URI` (kayıtlı https adres), `NOVASL_APPLE_CLIENT_SECRET` (imzalı JWT).
 - Anahtarlar sadece senin bilgisayarında durur.
 
 ## Telefon
-APK: https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk · eşleştirme: [TELEFON.md](TELEFON.md)
+APK: https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk
+Bilgisayarda **Ayarlar → Telefon → Telefon erişimini aç**, telefonda **QR kodu okut**. Telefon uygulaması masaüstüyle aynı görünümdedir: ISA ve 12 havari listesi, ISA ile sohbet, havari görevleri, proje paneli, onay kartları, ayarlar. Ayrıntılar: [TELEFON.md](TELEFON.md)
