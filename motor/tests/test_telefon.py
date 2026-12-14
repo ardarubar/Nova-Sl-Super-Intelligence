@@ -122,6 +122,36 @@ def test_telefondan_is_onay_dosya(ortam):
     assert iste(ag + f"/api/dosya?is={d['id']}&yol=../../cihazlar.json&t={anahtar}")[0] == 404   # yol hapsi
 
 
+def test_telefon_onizleme_kisa_omurlu_anahtarla(ortam):
+    """Telefondaki proje paneli: iframe başlık gönderemez, alt kaynaklar göreli yolla gelir -> yol içinde kısa ömürlü anahtar."""
+    import os
+    uyg, yerel, ag = ortam
+    anahtar, _ = esles(uyg, ag)
+    k, d = iste(ag + "/api/is", "POST", {"istek": "dosya yaz"}, anahtar=anahtar)
+    for _ in range(100):
+        if iste(ag + f"/api/is/{d['id']}", anahtar=anahtar)[1]["durum"] not in ("sirada", "calisiyor"):
+            break
+        time.sleep(0.05)
+    dizin = uyg.isler[d["id"]]["dizin"]
+    os.makedirs(os.path.join(dizin, "js"), exist_ok=True)
+    with open(os.path.join(dizin, "index.html"), "w", encoding="utf-8") as f:
+        f.write("<script src='js/a.js'></script>")
+    with open(os.path.join(dizin, "js", "a.js"), "w", encoding="utf-8") as f:
+        f.write("1")
+    assert iste(ag + "/api/onizleme/anahtar")[0] == 401                      # eşleşmeden anahtar yok
+    k, o = iste(ag + "/api/onizleme/anahtar", anahtar=anahtar)
+    assert k == 200 and o["onek"] == f"/onizleme-a/{o['anahtar']}/" and o["anahtar"] != anahtar
+    assert iste(ag + f"/onizleme/{d['id']}/index.html")[0] == 401           # eski yol anahtarsız kapalı
+    k, ham = iste(ag + o["onek"] + d["id"] + "/index.html")
+    assert k == 200 and b"js/a.js" in ham
+    assert iste(ag + o["onek"] + d["id"] + "/js/a.js") == (200, b"1")       # göreli alt kaynak da açılır
+    assert iste(ag + o["onek"] + d["id"] + "/../../cihazlar.json")[0] == 404
+    assert iste(ag + f"/onizleme-a/{'0' * 64}/{d['id']}/index.html")[0] == 401
+    assert iste(ag + f"/onizleme-a/{anahtar}/{d['id']}/index.html")[0] == 401   # cihaz anahtarı burada geçmez
+    uyg.onizleme_anahtarlari[o["anahtar"]] = time.time() - 1                    # süresi dolar
+    assert iste(ag + o["onek"] + d["id"] + "/index.html")[0] == 401
+
+
 def test_telefondan_openrouter_baglanir(ortam):
     uyg, yerel, ag = ortam
     anahtar, _ = esles(uyg, ag)

@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Message;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -18,6 +19,8 @@ import android.webkit.WebViewClient;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.json.JSONObject;
@@ -42,8 +45,20 @@ public class AnaEkran extends AppCompatActivity {
     private static final String BASLANGIC = "file:///android_asset/baslangic.html";
     private static final String VARSAYILAN_BULUSMA = "https://ntfy.sh";
     private volatile boolean kesifte = false;
+    private static final int ACIK_ZEMIN = Color.parseColor("#FFFFFF");
+    private static final int KOYU_ZEMIN = Color.parseColor("#0F1012");
     private WebView web;
     private SharedPreferences ayar;
+    private ValueCallback<Uri[]> dosyaGeri;
+
+    /** Sohbetteki "+" (dosya ekle): WebView'in dosya seçicisi Android'in kendi seçicisini açar. */
+    private final ActivityResultLauncher<String> dosyaSecici =
+            registerForActivityResult(new ActivityResultContracts.GetMultipleContents(), uris -> {
+                if (dosyaGeri != null) {
+                    dosyaGeri.onReceiveValue(uris == null || uris.isEmpty() ? null : uris.toArray(new Uri[0]));
+                    dosyaGeri = null;
+                }
+            });
 
     private final ActivityResultLauncher<ScanOptions> qrOkuyucu =
             registerForActivityResult(new ScanContract(), sonuc -> {
@@ -56,8 +71,8 @@ public class AnaEkran extends AppCompatActivity {
         super.onCreate(kayit);
         ayar = getSharedPreferences("nova", MODE_PRIVATE);
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
         setContentView(web);
+        temaUygula(ayar.getBoolean("koyu", false));
 
         WebSettings w = web.getSettings();
         w.setJavaScriptEnabled(true);
@@ -89,6 +104,13 @@ public class AnaEkran extends AppCompatActivity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> geri, FileChooserParams p) {
+                if (dosyaGeri != null) dosyaGeri.onReceiveValue(null);
+                dosyaGeri = geri;
+                try { dosyaSecici.launch("*/*"); } catch (Exception e) { dosyaGeri = null; return false; }
+                return true;
+            }
+            @Override
             public boolean onCreateWindow(WebView v, boolean dialog, boolean kullanici, Message sonuc) {
                 WebView gecici = new WebView(AnaEkran.this);
                 gecici.setWebViewClient(new WebViewClient() {
@@ -114,7 +136,34 @@ public class AnaEkran extends AppCompatActivity {
 
         String adres = ayar.getString("adres", "");
         if (kayit != null) web.restoreState(kayit);
-        else web.loadUrl(adres.isEmpty() ? BASLANGIC : adres);
+        else if (!gelistiriciAdresi(getIntent())) web.loadUrl(adres.isEmpty() ? BASLANGIC : adres);
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); gelistiriciAdresi(i); }
+
+    /** Yalnız debug derlemesi (CI ekran görüntüleri): adb ile verilen eşleşme/ekran adresini açar.
+     *  Yayın APK'sında başka bir uygulama telefonu sahte bir adrese yönlendiremesin diye kapalıdır. */
+    private boolean gelistiriciAdresi(Intent i) {
+        if (!BuildConfig.DEBUG || i == null || i.getData() == null) return false;
+        String d = i.getData().toString();
+        if (!d.startsWith("http://") && !d.startsWith("https://")) return false;
+        Uri u = i.getData(), a = Uri.parse(ayar.getString("adres", ""));
+        String parca = u.getFragment();
+        if (parca != null && !parca.startsWith("e=") && a.getHost() != null && a.getHost().equals(u.getHost()))
+            web.loadUrl(d);
+        else adresiKullan(d);
+        return true;
+    }
+
+    private void temaUygula(boolean koyu) {
+        int renk = koyu ? KOYU_ZEMIN : ACIK_ZEMIN;
+        web.setBackgroundColor(renk);
+        getWindow().setStatusBarColor(renk);
+        getWindow().setNavigationBarColor(renk);
+        WindowInsetsControllerCompat c = new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+        c.setAppearanceLightStatusBars(!koyu);
+        c.setAppearanceLightNavigationBars(!koyu);
     }
 
     @Override
@@ -153,7 +202,7 @@ public class AnaEkran extends AppCompatActivity {
                     .putString("bulusma", b != null && b.startsWith("https://") ? b : VARSAYILAN_BULUSMA);
         }
         e.apply();
-        web.loadUrl(parca != null && parca.startsWith("e=") ? taban + "#" + parca : taban);
+        web.loadUrl(parca != null && (parca.startsWith("e=") || parca.startsWith("ekran=")) ? taban + "#" + parca : taban);
     }
 
     /** Bağlantı koptu: buluşma kanalındaki en yeni geçerli imzalı adrese geç; yoksa hata sayfası. */
@@ -242,5 +291,9 @@ public class AnaEkran extends AppCompatActivity {
             });
         }
         @JavascriptInterface public String surum() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public void tema(boolean koyu) {
+            ayar.edit().putBoolean("koyu", koyu).apply();
+            runOnUiThread(() -> temaUygula(koyu));
+        }
     }
 }

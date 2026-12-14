@@ -2,21 +2,22 @@
 <html lang="tr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#f5f5f5;font:16px/1.55 system-ui,Roboto,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#fff;color:#16181d;font:16px/1.55 -apple-system,system-ui,Roboto,sans-serif}
 .k{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:12px}
-img{width:88px;height:88px;border-radius:24px}h1{margin:8px 0 0;font-size:30px}
-p{color:#8e8e8e;max-width:320px;margin:0}
-ol{text-align:left;color:#cfcfcf;line-height:1.9;padding-left:22px;margin:8px 0}
-button{width:100%;max-width:340px;padding:15px;border-radius:18px;border:0;font:inherit;font-weight:700;background:#fff;color:#000;margin-top:6px}
-.i{background:#111;color:#f5f5f5;border:1px solid #2a2a2a;font-weight:600}
-input{width:100%;max-width:340px;padding:14px 16px;border-radius:16px;border:1px solid #2a2a2a;background:#111;color:#f5f5f5;font:inherit;outline:0}
-.h{color:#f87171;display:none}
+img{width:84px;height:84px;border-radius:22px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.10)}h1{margin:10px 0 0;font-size:28px}
+p{color:#7a7f8a;max-width:320px;margin:0}
+ol{text-align:left;color:#16181d;line-height:1.9;padding-left:22px;margin:8px 0}
+button{width:100%;max-width:340px;height:50px;border-radius:14px;border:0;font:inherit;font-weight:650;background:#111214;color:#fff;margin-top:6px}
+.i{background:#fff;color:#16181d;border:1px solid #dcdee3;font-weight:560}
+input{width:100%;max-width:340px;padding:13px 15px;border-radius:12px;border:1px solid #dcdee3;background:#fff;color:#16181d;font:inherit;outline:0}
+.h{color:#e5484d;display:none}
+@media (prefers-color-scheme: dark){html,body{background:#0f1012;color:#eceef2}ol{color:#eceef2}button{background:#f2f3f5;color:#111214}.i,input{background:#18191c;color:#eceef2;border-color:#33363b}}
 </style></head><body><div class="k">
 <img src="ikon.png" alt="">
 <h1>Nova Sl</h1>
 <p class="h" id="hata"></p>
 <p id="ac">Telefonunu bilgisayarındaki Nova Sl'ye bağla.</p>
-<ol id="adim"><li>Bilgisayarda <b>superzeka panel --telefon</b> çalıştır.</li><li>Panelde <b>Telefonu bağla</b>'ya bas.</li><li>Aşağıdaki düğmeyle QR'ı okut.</li></ol>
+<ol id="adim"><li>Bilgisayarda Nova Sl'yi aç.</li><li><b>Ayarlar → Telefon</b>'da <b>Telefon erişimini aç</b>.</li><li>Aşağıdaki düğmeyle QR'ı okut.</li></ol>
 <button onclick="NovaApp.qrOku()">QR kodu okut</button>
 <button class="i" id="tekrar" style="display:none" onclick="NovaApp.tekrarDene()">Tekrar dene</button>
 <button class="i" onclick="document.getElementById('elle').style.display='block';this.style.display='none'">Adresi elle gir</button>

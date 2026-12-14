@@ -99,7 +99,27 @@ class Uygulama:
             cark_sinifi = Cark
         self.Cark = cark_sinifi
         self.gecmis_dizini = os.path.join(isler_dizini, ".gecmis")
+        self.onizleme_anahtarlari: dict[str, float] = {}     # telefon önizlemesi: kısa ömürlü anahtar -> bitiş zamanı
         self._gecmisi_yukle()
+
+    # ------------------------------------------------------------ telefon önizlemesi
+    ONIZLEME_SURE = 2 * 3600
+
+    def onizleme_anahtari(self) -> dict:
+        """Telefondaki önizleme iframe'i başlık gönderemez; alt kaynakları (oyun.js, görseller) da göreli yolla ister.
+        Bu yüzden yol içinde taşınan, kısa ömürlü ve yalnız /onizleme-a/ için geçerli bir anahtar verilir
+        (cihaz anahtarı URL'ye girmez)."""
+        simdi = time.time()
+        for a, bitis in list(self.onizleme_anahtarlari.items()):
+            if bitis < simdi:
+                self.onizleme_anahtarlari.pop(a, None)
+        a = uuid.uuid4().hex + uuid.uuid4().hex
+        self.onizleme_anahtarlari[a] = simdi + self.ONIZLEME_SURE
+        return {"anahtar": a, "sure": self.ONIZLEME_SURE, "onek": f"/onizleme-a/{a}/"}
+
+    def onizleme_gecerli(self, a: str) -> bool:
+        bitis = self.onizleme_anahtarlari.get(a or "")
+        return bool(bitis and bitis > time.time())
 
     # ------------------------------------------------------------ iş geçmişi (uygulama yeniden açılınca sohbet kalsın)
     def _gecmisi_yukle(self):
@@ -380,12 +400,32 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                    "js": "text/javascript; charset=utf-8", "png": "image/png", "svg": "image/svg+xml"}[ad.rsplit(".", 1)[1]]
             return self._dosya_gonder(os.path.join(MOBIL, ad), tur)
 
+        def _onizleme(self, parca):
+            """parca: [is_id, göreli yol]"""
+            i = uyg.isler.get(parca[0]) if parca else None
+            yol = _is_dosyasi(i, unquote(parca[1]) if len(parca) > 1 and parca[1] else "index.html") if i else None
+            if not yol:
+                return self._json(404, {"hata": "dosya yok"})
+            tur = ONIZLEME_TURLERI.get(os.path.splitext(yol)[1].lower(), "application/octet-stream")
+            with open(yol, "rb") as f:
+                ham = f.read()
+            self.send_response(200); self.send_header("Content-Type", tur)
+            self.send_header("Cache-Control", "no-store")
+            # önizleme sandbox'lı iframe'de açılır; ayrıca kendi içeriği panel API'sine dokunamasın
+            self.send_header("Content-Security-Policy", "sandbox allow-scripts allow-forms allow-modals allow-pointer-lock")
+            self.send_header("Content-Length", str(len(ham))); self.end_headers(); return self.wfile.write(ham)
+
         def do_GET(self):
             u = urlparse(self.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}
             uyg.son_istek = time.time()
             try:
                 if u.path in MOBIL_ACIK:
                     return self._mobil(u.path)
+                if u.path.startswith("/onizleme-a/"):      # /onizleme-a/<kısa anahtar>/<iş>/<yol>
+                    parca = u.path.split("/", 4)
+                    if len(parca) < 4 or not uyg.onizleme_gecerli(parca[2]):
+                        return self._json(401, {"hata": "önizleme anahtarı geçersiz"})
+                    return self._onizleme(parca[3:])
                 if ag and u.path in ("/", "/m"):
                     return self._yonlendir("/m/")
                 if ag and not self._yetkili(q):
@@ -421,19 +461,9 @@ def _isleyici(uyg: Uygulama, port: int, ag: bool = False):
                     return self._json(200, {"dosyalar": _agac(i["dizin"]) if os.path.isdir(i["dizin"]) else [],
                                             "dizin": i["dizin"]})
                 if u.path.startswith("/onizleme/"):
-                    parca = u.path.split("/", 3)
-                    i = uyg.isler.get(parca[2]) if len(parca) > 2 else None
-                    yol = _is_dosyasi(i, unquote(parca[3]) if len(parca) > 3 and parca[3] else "index.html") if i else None
-                    if not yol:
-                        return self._json(404, {"hata": "dosya yok"})
-                    tur = ONIZLEME_TURLERI.get(os.path.splitext(yol)[1].lower(), "application/octet-stream")
-                    with open(yol, "rb") as f:
-                        ham = f.read()
-                    self.send_response(200); self.send_header("Content-Type", tur)
-                    self.send_header("Cache-Control", "no-store")
-                    # önizleme sandbox'lı iframe'de açılır; ayrıca kendi içeriği panel API'sine dokunamasın
-                    self.send_header("Content-Security-Policy", "sandbox allow-scripts allow-forms allow-modals allow-pointer-lock")
-                    self.send_header("Content-Length", str(len(ham))); self.end_headers(); return self.wfile.write(ham)
+                    return self._onizleme(u.path.split("/", 3)[2:])
+                if u.path == "/api/onizleme/anahtar":
+                    return self._json(200, uyg.onizleme_anahtari())
                 if u.path == "/api/openrouter/baslat":
                     return self._json(200, uyg.router.basliksiz_baglanti())
                 if u.path == "/":

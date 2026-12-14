@@ -1,0 +1,59 @@
+name: telefon-ekran
+# Telefon uygulamasının gerçek Android emülatöründe ekran görüntüleri: debug APK + örnek veriyle çalışan Nova Sl sunucusu.
+# Görüntüler "ekran-telefon" eseri olarak yüklenir.
+on:
+  push:
+    branches: [uygulama]
+    paths: ["android/**", "motor/arayuz/mobil/**", "motor/arayuz/sunucu.py", ".github/workflows/telefon-ekran.yml", ".github/ci/telefon_ekran.sh"]
+  workflow_dispatch:
+jobs:
+  ekran:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: debug APK
+        working-directory: android
+        env:
+          NOVA_SURUM: "0.12.0-ekran"
+        run: gradle assembleDebug --no-daemon
+      - name: Örnek veriyle Nova Sl (telefon kapısı açık)
+        env:
+          SUPERZEKA_UZAK: "0"
+        run: |
+          pip install -q .
+          python .github/ci/demo_veri.py ~/SuperZeka
+          nohup superzeka panel --tarayici-acma --telefon --sadece-ev --port 8765 > /tmp/panel.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf localhost:8765/api/telefon > /dev/null && break; sleep 1; done
+          curl -sf localhost:8765/api/telefon | head -c 300
+      - name: Emülatör ve ekran görüntüleri
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/ci/telefon_ekran.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran-telefon
+          path: ${{ runner.temp }}/ekran-telefon
+          if-no-files-found: warn
