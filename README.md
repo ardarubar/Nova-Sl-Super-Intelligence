@@ -135,6 +135,8 @@ Tehlikeli bir adımda (internete çıkmak, program kurmak, dosya silmek) **Onay 
 2. Bilgisayarda: uygulamada **Ayarlar → Telefon → Telefon erişimini aç** ya da `superzeka panel --telefon`.
 3. Telefonda **QR kodu okut** → ekrandaki QR'ı okut.
 
+> Telefonunda v0.12.0 ya da daha eski Nova Sl varsa yeni APK'dan önce eskisini **bir kez kaldır** (uygulamanın imza anahtarı yenilendi; Android imzası değişen uygulamayı üstüne kurmaz). Ayrıntı: [TELEFON.md](TELEFON.md)
+
 **Her yerden çalışır** (evde, işte, 4G'de): bilgisayar sana özel şifreli bir tünel açar, yalnız eşleşmiş telefonun girebilir. Modem ayarı gerekmez. Ayrıntılar: [TELEFON.md](TELEFON.md)
 
 ## Güvenlik

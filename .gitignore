@@ -39,6 +39,8 @@ android/local.properties
 *.aab
 *.keystore
 *.jks
+*.p12
+*.pfx
 
 # Çalışma klasörü ve editör
 calisma/

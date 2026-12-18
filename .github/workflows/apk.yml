@@ -3,6 +3,8 @@ on:
   push:
     branches: [main, uygulama]
     paths: ["android/**", ".github/workflows/apk.yml"]
+  pull_request:
+    paths: ["android/**", ".github/workflows/apk.yml"]
   release:
     types: [published]
   workflow_dispatch:
@@ -36,9 +38,45 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "release" ]; then echo "NOVA_SURUM=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV;
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then T=$(gh release view --json tagName -q .tagName); echo "NOVA_SURUM=${T#v}" >> $GITHUB_ENV; else V=$(grep -Po '^version = "\K[^"]+' pyproject.toml); echo "NOVA_SURUM=${V}-dev.${GITHUB_RUN_NUMBER}" >> $GITHUB_ENV; fi
+      - name: İmza anahtarı
+        # Yayın (release, elle çalıştırma, main) gizli anahtarla imzalanır; gizli değişkenler yoksa iş DURUR.
+        # PR ve diğer dallar: CI'da o an üretilen, atılan bir deneme anahtarı (telefona kurulacak sürüm değildir).
+        env:
+          KS_B64: ${{ secrets.NOVA_KEYSTORE }}
+          KS_SIFRE: ${{ secrets.NOVA_KS_SIFRE }}
+        run: |
+          YAYIN=0
+          if [ "${{ github.event_name }}" = "release" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.ref }}" = "refs/heads/main" ]; then YAYIN=1; fi
+          KS="$RUNNER_TEMP/nova.p12"
+          if [ -n "$KS_B64" ] && [ -n "$KS_SIFRE" ]; then
+            echo "$KS_B64" | base64 -d > "$KS"
+            keytool -list -keystore "$KS" -storetype PKCS12 -storepass "$KS_SIFRE" -alias nova > /dev/null \
+              || { echo "::error::NOVA_KEYSTORE / NOVA_KS_SIFRE çözülemedi (şifre ya da base64 yanlış)"; exit 1; }
+            echo "gizli yayın anahtarı geçerli (alias: nova)"
+            if [ "$YAYIN" = "1" ]; then
+              echo "NOVA_KEYSTORE=$KS" >> $GITHUB_ENV
+              echo "NOVA_KS_SIFRE=$KS_SIFRE" >> $GITHUB_ENV
+              echo "İmza: yayın anahtarı"; exit 0
+            fi
+            rm -f "$KS"
+          elif [ "$YAYIN" = "1" ]; then
+            echo "::error::Yayın derlemesi için NOVA_KEYSTORE ve NOVA_KS_SIFRE gizli değişkenleri gerekli (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+          S=$(openssl rand -hex 24); echo "::add-mask::$S"
+          keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias nova -keyalg EC -groupname secp256r1 \
+            -validity 30 -storepass "$S" -keypass "$S" -dname "CN=Nova Sl CI deneme" > /dev/null
+          echo "NOVA_KEYSTORE=$KS" >> $GITHUB_ENV
+          echo "NOVA_KS_SIFRE=$S" >> $GITHUB_ENV
+          echo "İmza: atılan CI deneme anahtarı (yayın değil)"
       - name: APK derle
         working-directory: android
         run: gradle assembleRelease --no-daemon --stacktrace
+      - name: İmzayı doğrula
+        run: |
+          AS=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          "$AS" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -E "Signer #1 certificate (DN|SHA-256)"
+          rm -f "$RUNNER_TEMP/nova.p12"
       - name: Adlandır
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk NovaSl-${NOVA_SURUM}.apk
@@ -48,7 +86,7 @@ jobs:
           name: NovaSl-apk
           path: NovaSl*.apk
       - name: Sürüme ekle
-        if: github.event_name != 'push'
+        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -2,7 +2,11 @@ plugins { id 'com.android.application' }
 
 def surum = (System.getenv("NOVA_SURUM") ?: "0.12.0")
 def kod = 1000 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()   // eski sürümlerin üstüne kurulabilsin
-def ksYol = System.getenv("NOVA_KEYSTORE") ?: file("../imza/topluluk.p12").absolutePath
+// Yayın imzası yalnız CI'da: NOVA_KEYSTORE (anahtar dosyasının yolu) ve NOVA_KS_SIFRE ortam değişkenleri.
+// Depoda anahtar ya da şifre YOK. Yerelde ikisi de yoksa release imzasız, debug Android'in debug anahtarıyla derlenir.
+def ksYol = System.getenv("NOVA_KEYSTORE")
+def ksSifre = System.getenv("NOVA_KS_SIFRE")
+def imzaVar = ksYol && ksSifre && file(ksYol).exists()
 
 android {
     namespace 'com.novasl.app'
@@ -16,17 +20,21 @@ android {
         versionName surum
     }
     signingConfigs {
-        nova {
-            storeFile file(ksYol)
-            storeType 'pkcs12'
-            storePassword System.getenv("NOVA_KS_SIFRE") ?: 'novasl-topluluk'
-            keyAlias System.getenv("NOVA_KS_ALIAS") ?: 'nova'
-            keyPassword System.getenv("NOVA_KS_SIFRE") ?: 'novasl-topluluk'
+        if (imzaVar) {
+            nova {
+                storeFile file(ksYol)
+                storeType 'pkcs12'
+                storePassword ksSifre
+                keyAlias System.getenv("NOVA_KS_ALIAS") ?: 'nova'
+                keyPassword ksSifre
+            }
         }
     }
     buildTypes {
-        release { minifyEnabled false; signingConfig signingConfigs.nova }
-        debug { signingConfig signingConfigs.nova }
+        release {
+            minifyEnabled false
+            if (imzaVar) signingConfig signingConfigs.nova
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
