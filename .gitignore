@@ -1,11 +1,49 @@
+# Python önbellekleri
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 *.egg-info/
+*.egg
+.eggs/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Derleme / dağıtım
 build/
 dist/
+dagitim/
+*.whl
+
+# Modeller (büyük dosyalar, depoya girmez)
 *.gguf
-calisma/
+model/
+modeller/
+
+# Ortam ve anahtarlar
+.env
+.env.*
+!.env.ornek
 .venv/
 venv/
-dagitim/
+env/
+
+# Android derleme
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Çalışma klasörü ve editör
+calisma/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,7 +1,7 @@
 # Nova Sl kurulumu (Windows 10 / 11)
 #
 # Tek satir (PowerShell'e yapistir):
-#   irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
+#   irm https://raw.githubusercontent.com/ardarubar/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
 # Indirdigin klasorden: kur.bat dosyasina cift tikla
 # Secenekler:  -Mod yerel|api   -Model kucuk|orta|buyuk|kodcu|dev|mini|yok    -Cekirdek  (llama motoru olmadan)
 # Ortam degiskenleri: NOVASL_MOD, NOVASL_MODEL, NOVASL_CEKIRDEK=1, NOVASL_PENCERE=0 (pencere bileseni kurma),
@@ -28,7 +28,7 @@ try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 $env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$Depo   = "https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence"
+$Depo   = "https://github.com/ardarubar/Nova-Sl-Super-Intelligence"
 $Ev     = Join-Path $env:USERPROFILE ".superzeka"
 $Venv   = Join-Path $Ev "venv"
 $VPy    = Join-Path $Venv "Scripts\python.exe"

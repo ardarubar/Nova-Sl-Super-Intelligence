@@ -13,10 +13,10 @@ python3 -m pip install -q --target "$SP" --platform "manylinux2014_${ARCH}" --py
 cp -r "$KOK/motor" "$D/motor"; find "$D/motor" -name __pycache__ -prune -exec rm -rf {} +
 rm -rf "$D/motor/tests"          # güncelleme = sadece motor/ klasörünü değiştirmek
 ln "$MODEL" "$D/model/$(basename "$MODEL")" 2>/dev/null || cp "$MODEL" "$D/model/"
-cp "$KOK/superzeka_semasi.png" "$D/"
+cp "$KOK/docs/sema.png" "$D/"
 cat > "$D/superzeka" <<'SH'
 #!/usr/bin/env bash
-# SÜPERZEKA tek parça başlatıcı: kurulum yok, internet yok (Şef/havari API'leri hariç).
+# SÜPERZEKA tek parça başlatıcı: kurulum yok, internet yok (ISA/havari API'leri hariç).
 D="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 export SUPERZEKA_MODEL="${SUPERZEKA_MODEL:-$(ls "$D"/model/*.gguf 2>/dev/null | head -1)}"
 export PYTHONPATH="$D"
@@ -28,8 +28,8 @@ SÜPERZEKA — tek parça (Linux)
 Aç ve çalıştır, kurulum yok:
   ./superzeka            → tarayıcıda panel açılır:
                            1) "OpenRouter'a bağlan" → giriş yap, anahtar kendiliğinden gelir
-                           2) Şef ve havari kartlarına dokun, modeli ara, seç
-                           3) İsteğini yaz, "Şefe gönder", canlı izle, dosyaları aç
+                           2) ISA ve havari kartlarına dokun, modeli ara, seç
+                           3) İsteğini yaz, "ISA'ya gönder", canlı izle, dosyaları aç
 Terminal komutları (isteğe bağlı):
   ./superzeka dugumler
   ./superzeka odacik ata sef --url https://API/v1 --model-id MODEL --anahtar-env API_ANAHTARI

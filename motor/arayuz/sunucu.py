@@ -67,7 +67,7 @@ def _klasor_ac(yol: str):
         subprocess.Popen(["xdg-open", yol])
 
 
-KURULUM_KOMUTU = ("PowerShell: irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex" if os.name == "nt" else "bash kur.sh")
+KURULUM_KOMUTU = ("PowerShell: irm https://raw.githubusercontent.com/ardarubar/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex" if os.name == "nt" else "bash kur.sh")
 
 
 def _yerel_secili():

@@ -11,7 +11,7 @@ Telefon, bilgisayarındaki Nova Sl motoruna **her yerden** bağlanır: evde, iş
 sabit IP gerekmez. Motor her zaman bilgisayarda çalışır; telefon ona uzaktan talimat verir.
 
 ## Bir kez kurulum (2 dakika)
-1. Telefona APK'yı kur: https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk (Android "bilinmeyen kaynak" izni sorarsa izin ver).
+1. Telefona APK'yı kur: https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk (Android "bilinmeyen kaynak" izni sorarsa izin ver).
 2. Bilgisayarda: Nova Sl uygulamasında **Ayarlar → Telefon → Telefon erişimini aç** (ya da terminalde `superzeka panel --telefon`).
    İlk seferde uzaktan erişim aracı (cloudflared, ~40 MB) kendiliğinden iner. Ekranda QR çıkar.
 3. Telefonda Nova Sl'yi aç → **QR kodu okut** → bilgisayardaki QR'ı okut. Bitti.

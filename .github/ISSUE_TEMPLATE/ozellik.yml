@@ -1,0 +1,28 @@
+name: ✨ Özellik önerisi
+description: Nova Sl için yeni bir fikir öner
+title: "[Öneri] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: sorun
+    attributes:
+      label: Hangi sorunu çözüyor?
+      description: Bu özellik olmadan neyi yapamıyorsun ya da ne zorluyor?
+    validations:
+      required: true
+  - type: textarea
+    id: oneri
+    attributes:
+      label: Önerin
+      description: Nasıl çalışmasını istersin? (ISA, havariler, masaüstü uygulaması, telefon uygulaması...)
+    validations:
+      required: true
+  - type: textarea
+    id: alternatif
+    attributes:
+      label: Düşündüğün başka yollar
+  - type: textarea
+    id: ek
+    attributes:
+      label: Ek bilgi
+      description: Ekran görüntüsü, örnek, bağlantı.

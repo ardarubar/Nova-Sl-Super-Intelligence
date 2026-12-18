@@ -1,5 +1,5 @@
 name: site
-# site/ klasörü değişince gh-pages dalına yayınlar: https://ardarubar-debug.github.io/Nova-Sl-Super-Intelligence/
+# site/ klasörü değişince gh-pages dalına yayınlar: https://ardarubar.github.io/Nova-Sl-Super-Intelligence/
 on:
   push:
     branches: [main]

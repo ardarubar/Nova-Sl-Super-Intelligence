@@ -244,7 +244,7 @@ def _konsol_utf8():
 
 def _kurulum_komutu() -> str:
     if os.name == "nt":
-        return "PowerShell: irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex"
+        return "PowerShell: irm https://raw.githubusercontent.com/ardarubar/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex"
     return "bash kur.sh"
 
 

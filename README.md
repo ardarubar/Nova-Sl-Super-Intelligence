@@ -6,9 +6,9 @@
 Açık kaynak · ücretsiz · masaüstü uygulaması: Windows, macOS ve Linux · Android uygulamasıyla telefondan yönetilir</p>
 
 <p align="center">
-<a href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest">⬇️ Son sürüm</a> ·
-<a href="https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk">📱 Android APK</a> ·
-<a href="https://ardarubar-debug.github.io/Nova-Sl-Super-Intelligence/">🌐 Web sitesi</a>
+<a href="https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest">⬇️ Son sürüm (v0.12.0)</a> ·
+<a href="https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk">📱 Android APK</a> ·
+<a href="https://ardarubar.github.io/Nova-Sl-Super-Intelligence/">🌐 Web sitesi</a>
 </p>
 
 <p align="center"><img src="docs/ekran/masaustu.png" alt="Nova Sl masaüstü uygulaması: solda ISA ve 12 havari, ortada sohbet, sağda canlı proje paneli" width="100%"></p>
@@ -25,10 +25,10 @@ Açık kaynak · ücretsiz · masaüstü uygulaması: Windows, macOS ve Linux ·
 
 | Sistem | Yapıştır, Enter | Sonra |
 |---|---|---|
-| **Windows 10/11** (PowerShell) | `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 \| iex` | Masaüstünde ve Başlat menüsünde **Nova Sl** |
-| **macOS** (Terminal) | `curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz \| tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh` | **Launchpad**'de ve **Uygulamalar**'da **Nova Sl** |
+| **Windows 10/11** (PowerShell) | `irm https://raw.githubusercontent.com/ardarubar/Nova-Sl-Super-Intelligence/main/kur.ps1 \| iex` | Masaüstünde ve Başlat menüsünde **Nova Sl** |
+| **macOS** (Terminal) | `curl -fsSL https://github.com/ardarubar/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz \| tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh` | **Launchpad**'de ve **Uygulamalar**'da **Nova Sl** |
 | **Linux** (terminal) | aynı `curl … \| tar xz && cd … && ./kur.sh` satırı | Uygulama menüsünde **Nova Sl** |
-| **Android** | [NovaSl.apk](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk) | Bilgisayardaki QR'ı okut |
+| **Android** | [NovaSl.apk](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk) | Bilgisayardaki QR'ı okut |
 
 Ayrıntılar aşağıda ve [KURULUM.md](KURULUM.md)'de.
 
@@ -60,7 +60,7 @@ Sonradan değiştirmek: uygulamada **Ayarlar → Çalışma modu**, telefonda **
 Başlat menüsünde **PowerShell** aç, bu satırı yapıştır, Enter:
 
 ```powershell
-irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
+irm https://raw.githubusercontent.com/ardarubar/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex
 ```
 
 Kurulum önce modu sorar:
@@ -87,18 +87,18 @@ Kurulum bilgisayarının RAM'ini (Windows'ta işlemcinin AVX2 desteğini, Mac'te
 1. **Önerilen yol yukarıdaki PowerShell satırıdır**: hiçbir dosya indirmen gerekmez, aşağıdaki uyarılar çoğu zaman hiç çıkmaz.
 2. **ZIP ile kuruyorsan** ve Windows "Bu dosyalar açılamıyor" / "İnternet güvenlik ayarlarınız…" derse: ZIP dosyasına sağ tıkla → **Özellikler** → alttaki **Engellemeyi kaldır** kutusunu işaretle → **Tamam**. Sonra ZIP'e sağ tıkla → **Tümünü ayıkla**, açılan klasörde **kur.bat**'a çift tıkla.
 3. **SmartScreen** "Windows bilgisayarınızı korudu" derse: **Ek bilgi** → **Yine de çalıştır**.
-4. **Antivirüs**: Nova Sl'nin dosyaları GitHub'a her gönderimde Microsoft Defender ile otomatik taranır ve temiz çıkar ([tarama sonuçları](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/actions/workflows/defender.yml)).
+4. **Antivirüs**: Nova Sl'nin dosyaları GitHub'a her gönderimde Microsoft Defender ile otomatik taranır ve temiz çıkar ([tarama sonuçları](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/actions/workflows/defender.yml)).
 
 ### macOS (Apple Silicon ve Intel)
 **Terminal**'i aç, yapıştır, Enter:
 ```bash
-curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh
+curl -fsSL https://github.com/ardarubar/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh
 ```
 Python 3.10+ yoksa kurulum (yönetici şifresi istemeden) kendi Python'unu indirir. Apple Silicon'da lokal model **Metal** ile hızlanır; derleme gerekirse önce `xcode-select --install`. Bitince **Launchpad**'de ve `~/Applications` klasöründe **Nova Sl** uygulaması olur.
 
 ### Linux
 ```bash
-curl -fsSL https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh
+curl -fsSL https://github.com/ardarubar/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz | tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh
 ```
 Gerekenler: curl (Python 3.10+ yoksa kurulum kendisi indirir). Bitince uygulama menüsünde **Nova Sl** olur (`~/.local/share/applications/nova-sl.desktop`). `superzeka` bulunamazsa: `export PATH="$HOME/.local/bin:$PATH"`
 
@@ -131,7 +131,7 @@ Sohbetin sağ üstündeki ekran simgesi **proje panelini** açar: canlı önizle
 Tehlikeli bir adımda (internete çıkmak, program kurmak, dosya silmek) **Onay gerekiyor** kartı çıkar: İzin ver / Hepsine izin / Reddet.
 **Ayarlar**: çalışma modu (Lokal / API), lokal model indirme (ilerleme çubuğu), OpenRouter bağlantısı, ISA ve havarilerin modeli, açık / koyu tema, eşleşmeyi kaldırma.
 
-1. Telefonda **[NovaSl.apk](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk)** bağlantısını aç, inen dosyaya dokun, **Yükle** (bilinmeyen kaynak izni sorarsa ver).
+1. Telefonda **[NovaSl.apk](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk)** bağlantısını aç, inen dosyaya dokun, **Yükle** (bilinmeyen kaynak izni sorarsa ver).
 2. Bilgisayarda: uygulamada **Ayarlar → Telefon → Telefon erişimini aç** ya da `superzeka panel --telefon`.
 3. Telefonda **QR kodu okut** → ekrandaki QR'ı okut.
 
@@ -150,16 +150,18 @@ Tehlikeli bir adımda (internete çıkmak, program kurmak, dosya silmek) **Onay 
 - Telefondan erişim için bilgisayar açık kalmalı.
 - **Google / Apple ile giriş** uygulama sahibinin kimlik bilgisi eklemesini gerektirir (`NOVASL_GOOGLE_CLIENT_ID`; Apple için Apple geliştirici hesabı ve `NOVASL_APPLE_CLIENT_ID`). Eklenmemişse düğme kısa bir not gösterir; OpenRouter ve lokal kullanım etkilenmez.
 - Uygulama imzasız: Windows SmartScreen bir kez uyarabilir; macOS'ta kurulumun oluşturduğu uygulama yerelde yapıldığı için Gatekeeper uyarısı çıkmaz.
-- Erken sürüm: hata görürsen [issue aç](https://github.com/ardarubar-debug/Nova-Sl-Super-Intelligence/issues).
+- Erken sürüm: hata görürsen [issue aç](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/issues/new/choose) (hata ve öneri şablonları hazır). Güvenlik açıkları için: [SECURITY.md](SECURITY.md).
 
 ## Geliştiriciler
 ```bash
-pip install pytest . && python -m pytest motor/tests -q
+pip install -e ".[gelistirme]" && python -m pytest motor/tests -q
 ```
-Belgeler: [KURULUM.md](KURULUM.md) · [TELEFON.md](TELEFON.md) · [PLAN.md](PLAN.md)
+Katkı vermek için: [CONTRIBUTING.md](CONTRIBUTING.md). Sürüm notları: [Releases](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases).
+
+Belgeler: [KURULUM.md](KURULUM.md) · [TELEFON.md](TELEFON.md) · [PLAN.md](PLAN.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
 
 ## English
-Nova Sl is an open-source AI orchestration engine with a native desktop app for Windows, macOS and Linux. A planner model, **ISA**, draws one file map and shared rules for the whole project and splits the request into up to 12 ordered tasks. **12 worker models** (the wheel) write into the same project folder, each seeing the map and the files already written, while a tool engine applies every output immediately behind a safety gate and approval prompts. ISA then reads the whole project, links and fixes it, and hands you one working result. Choose **Local** mode (one local llama.cpp model plays ISA and all 12 workers, offline) or **API** mode (OpenRouter models, nothing heavy installed). Installers ask Local vs API; Local shows a model menu (1.7B to 14B GGUF) with the RAM-based recommendation marked and a resumable download progress bar. The desktop app (pywebview) shows ISA and the 12 workers on the left, the chat in the middle and a live project panel (file tree, preview, plan, task progress) on the right; first start offers "Connect with OpenRouter" (OAuth PKCE). Also includes an Android app in the same visual language (ISA + 12 workers list, chat, worker detail, live project panel, approvals, settings) that reaches the PC from anywhere through a private tunnel. Windows: `irm https://raw.githubusercontent.com/ardarubar-debug/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex`. UI is in Turkish.
+Nova Sl is an open-source AI orchestration engine with a native desktop app for Windows, macOS and Linux. A planner model, **ISA**, draws one file map and shared rules for the whole project and splits the request into up to 12 ordered tasks. **12 worker models** (the wheel) write into the same project folder, each seeing the map and the files already written, while a tool engine applies every output immediately behind a safety gate and approval prompts. ISA then reads the whole project, links and fixes it, and hands you one working result. Choose **Local** mode (one local llama.cpp model plays ISA and all 12 workers, offline) or **API** mode (OpenRouter models, nothing heavy installed). Installers ask Local vs API; Local shows a model menu (1.7B to 14B GGUF) with the RAM-based recommendation marked and a resumable download progress bar. The desktop app (pywebview) shows ISA and the 12 workers on the left, the chat in the middle and a live project panel (file tree, preview, plan, task progress) on the right; first start offers "Connect with OpenRouter" (OAuth PKCE). Also includes an Android app in the same visual language (ISA + 12 workers list, chat, worker detail, live project panel, approvals, settings) that reaches the PC from anywhere through a private tunnel. Windows: `irm https://raw.githubusercontent.com/ardarubar/Nova-Sl-Super-Intelligence/main/kur.ps1 | iex`. UI is in Turkish.
 
 ## Lisans
 MIT. `motor/_ucuncu/qrcode` BSD lisanslıdır.

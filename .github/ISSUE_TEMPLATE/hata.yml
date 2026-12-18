@@ -1,0 +1,66 @@
+name: 🐞 Hata bildirimi
+description: Nova Sl'de bir şey beklendiği gibi çalışmıyor
+title: "[Hata] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bildirdiğin için teşekkürler! Güvenlik açıklarını burada değil, [SECURITY.md](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/blob/main/SECURITY.md)'deki yoldan bildir.
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu?
+      description: Hatayı kısaca anlat.
+    validations:
+      required: true
+  - type: textarea
+    id: adimlar
+    attributes:
+      label: Yeniden üretme adımları
+      placeholder: |
+        1. Uygulamayı aç
+        2. ISA'ya "..." yaz
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: beklenen
+    attributes:
+      label: Ne bekliyordun?
+    validations:
+      required: true
+  - type: input
+    id: surum
+    attributes:
+      label: Nova Sl sürümü
+      description: "`superzeka --version` çıktısı ya da uygulamadaki Ayarlar → Hakkında"
+      placeholder: "0.12.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: sistem
+    attributes:
+      label: Sistem
+      options:
+        - Windows 10/11
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+        - Android (telefon uygulaması)
+    validations:
+      required: true
+  - type: dropdown
+    id: mod
+    attributes:
+      label: Çalışma modu
+      options:
+        - Lokal
+        - API
+        - Bilmiyorum
+  - type: textarea
+    id: kayit
+    attributes:
+      label: Hata mesajı / kayıtlar
+      description: Varsa terminal çıktısını ya da ekran görüntüsünü ekle. Anahtarlarını silmeyi unutma.
+      render: shell
