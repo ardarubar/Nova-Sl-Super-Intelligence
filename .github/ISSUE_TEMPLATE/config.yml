@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🔒 Güvenlik açığı bildir
+    url: https://github.com/ardarubar/Nova-Sl-Super-Intelligence/security/advisories/new
+    about: Güvenlik açıklarını herkese açık konu yerine buradan özel olarak bildir.
+  - name: 📖 Kurulum rehberi
+    url: https://github.com/ardarubar/Nova-Sl-Super-Intelligence/blob/main/KURULUM.md
+    about: Kurulum sorunlarında önce buraya bak.

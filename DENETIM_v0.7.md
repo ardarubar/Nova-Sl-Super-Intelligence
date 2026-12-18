@@ -50,4 +50,4 @@ Sonuç: 107 otomatik test geçiyor (önce 35). Gerçek lokal model regresyonu ay
 - macOS, Windows, Android, iOS adaptörleri henüz yok (Linux önce).
 - x86_64 tek parça paket bu ortamda çalıştırılamadı (sunucu ARM).
 - Gerçek OpenRouter hesabıyla giriş henüz senin hesabınla denenmedi.
-- 4B lokal model basit motor işlerinde iyi; karmaşık planlarda zayıf. Şef/havariler için güçlü API modelleri gerekli.
+- 4B lokal model basit motor işlerinde iyi; karmaşık planlarda zayıf. ISA/havariler için güçlü API modelleri gerekli.

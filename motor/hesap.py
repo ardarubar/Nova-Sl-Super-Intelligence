@@ -215,7 +215,7 @@ def _http_form(url: str, alanlar: dict) -> dict:
 
 
 DIS_ADRESLER = ("https://openrouter.ai/", "https://accounts.google.com/", "https://appleid.apple.com/",
-                "https://github.com/ardarubar-debug/", "https://ardarubar-debug.github.io/")
+                "https://github.com/ardarubar/", "https://ardarubar.github.io/")
 
 
 def dis_adres_izinli(url: str) -> bool:
