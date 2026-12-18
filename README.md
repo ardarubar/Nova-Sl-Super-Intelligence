@@ -6,7 +6,7 @@
 Açık kaynak · ücretsiz · masaüstü uygulaması: Windows, macOS ve Linux · Android uygulamasıyla telefondan yönetilir</p>
 
 <p align="center">
-<a href="https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest">⬇️ Son sürüm (v0.12.0)</a> ·
+<a href="https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest">⬇️ Son sürüm (v0.12.1)</a> ·
 <a href="https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk">📱 Android APK</a> ·
 <a href="https://ardarubar.github.io/Nova-Sl-Super-Intelligence/">🌐 Web sitesi</a>
 </p>
