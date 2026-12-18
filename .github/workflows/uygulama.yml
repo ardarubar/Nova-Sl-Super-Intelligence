@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, macos-14, windows-latest]   # macos-14 = Apple Silicon (arm64)
+        os: [ubuntu-latest, macos-15-intel, macos-15, windows-latest]   # macos-15 = Apple Silicon (arm64); macos-14 görüntüsü artık desteklenmiyor
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -74,11 +74,11 @@ jobs:
           if-no-files-found: warn
 
   macos:
-    # macos-15-intel: Intel Mac; macos-14: Apple Silicon (M serisi, arm64)
+    # macos-15-intel: Intel Mac; macos-15: Apple Silicon (M serisi, arm64)
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-14]
+        os: [macos-15-intel, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
