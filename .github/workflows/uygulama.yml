@@ -10,10 +10,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, macos-latest, windows-latest]   # macos-latest = Apple Silicon (arm64); macos-14 görüntüsü artık desteklenmiyor
+        os: [ubuntu-latest, macos-15-intel, windows-latest]   # Apple Silicon (arm64): apple-silicon.yml
     runs-on: ${{ matrix.os }}
-    # Apple Silicon kuyruğu GitHub'da kapasite yüzünden iş almayabiliyor (2026-12: 17 dk bekleyip iptal); o zaman kırmızı yapmasın
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -76,13 +74,8 @@ jobs:
           if-no-files-found: warn
 
   macos:
-    # macos-15-intel: Intel Mac; macos-latest: Apple Silicon (M serisi, arm64)
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15-intel, macos-latest]
-    runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}   # arm64 kuyruğu iş almazsa kırmızı yapmasın
+    # Intel Mac. Apple Silicon (M serisi, arm64) ayrı iş akışında: apple-silicon.yml
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       NOVASL_PENCERE_BOYUT: "1440x900"
@@ -134,7 +127,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ekran-${{ matrix.os }}
+          name: ekran-macos
           path: ${{ runner.temp }}/ekran
           if-no-files-found: warn
 
