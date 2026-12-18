@@ -195,4 +195,4 @@ def test_cli_model_menu_cikti_dosyasi(M, tmp_path, monkeypatch, capsys):
 
 def test_surum_0_12():
     from motor import __version__
-    assert __version__ == "0.12.0"
+    assert __version__ == "0.12.1"

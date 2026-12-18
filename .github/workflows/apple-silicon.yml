@@ -1,0 +1,86 @@
+name: apple-silicon
+# Apple Silicon (M1/M2/M3/M4, arm64) Mac: birim testleri + kur.sh --mod api + .app açılışı + ekran görüntüsü.
+# Ayrı iş akışı: GitHub'ın arm64 macOS kuyruğu kapasite yüzünden işi hiç almayıp iptal edebiliyor
+# (2026-12-18: iki denemede ~17 dk bekleyip "not acquired by Runner" ile iptal). O zaman yalnız bu kontrol
+# sarı/kırmızı görünür, "uygulama" iş akışı etkilenmez. Elle yeniden çalıştırmak için: Actions > apple-silicon > Run workflow.
+on:
+  push:
+    branches: [uygulama]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  testler:
+    runs-on: macos-latest   # arm64
+    continue-on-error: true
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          python -c "import platform; print('mimari:', platform.machine())"
+          pip install pytest pytest-timeout .
+      - run: python -m pytest motor/tests -q --timeout=180 -o faulthandler_timeout=170
+        env:
+          PYTHONUTF8: "1"
+
+  kurulum-uygulama:
+    runs-on: macos-latest   # arm64 (Apple Silicon)
+    continue-on-error: true
+    timeout-minutes: 30
+    env:
+      NOVASL_PENCERE_BOYUT: "1440x900"
+      SUPERZEKA_UZAK: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: kur.sh --mod api (macOS, bash 3.2)
+        run: |
+          echo "mimari: $(uname -m)"
+          /bin/bash --version | head -1
+          /bin/bash ./kur.sh --mod api
+          ~/.local/bin/superzeka mod | tee /tmp/mod.txt
+          grep -q "Mod: api" /tmp/mod.txt
+          ~/.superzeka/venv/bin/python -c "import webview"
+          ls -la "$HOME/Applications/Nova Sl.app/Contents/MacOS" "$HOME/Applications/Nova Sl.app/Contents/Resources"
+          test -x "$HOME/Applications/Nova Sl.app/Contents/MacOS/NovaSl"
+          test -s "$HOME/Applications/Nova Sl.app/Contents/Resources/NovaSl.icns"
+          plutil -lint "$HOME/Applications/Nova Sl.app/Contents/Info.plist"
+      - name: .app ile açılış (tek örnek, sunucu cevap verir)
+        run: |
+          open "$HOME/Applications/Nova Sl.app"
+          for i in $(seq 1 60); do
+            if [ -f ~/.superzeka/uygulama.json ]; then
+              P=$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/.superzeka/uygulama.json')))['port'])")
+              if curl -sf "http://127.0.0.1:$P/api/ben" | tee /tmp/ben.json; then break; fi
+            fi
+            sleep 2
+          done
+          cat ~/.superzeka/uygulama.log || true
+          grep -q '"nova": true' /tmp/ben.json
+          grep -q '"uygulama": true' /tmp/ben.json
+          ~/.local/bin/superzeka uygulama | tee /tmp/ikinci.log
+          grep -q "uygulama: zaten_acik" /tmp/ikinci.log
+          pkill -f "motor uygulama" || true
+          sleep 2; rm -f ~/.superzeka/uygulama.json
+      - name: ekran görüntüsü
+        continue-on-error: true
+        run: |
+          ~/.superzeka/venv/bin/python .github/ci/demo_veri.py ~/SuperZeka
+          mkdir -p $RUNNER_TEMP/ekran
+          ~/.local/bin/superzeka uygulama --ekran-goruntusu $RUNNER_TEMP/ekran/demo 2>&1 | tee /tmp/u.log
+          ls -la $RUNNER_TEMP/ekran/demo
+      - name: mimari denetimi (Apple Silicon'da yerel arm64 Python)
+        run: |
+          M=$(~/.superzeka/venv/bin/python -c "import platform; print(platform.machine())")
+          echo "venv python: $M  /  makine: $(uname -m)"
+          test "$M" = "$(uname -m)"
+          test "$M" = arm64
+          file "$HOME/Applications/Nova Sl.app/Contents/MacOS/NovaSl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ekran-macos-arm64
+          path: ${{ runner.temp }}/ekran
+          if-no-files-found: warn
+

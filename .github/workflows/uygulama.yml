@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel, windows-latest]   # Apple Silicon (macos-15/26) kuyruğu bu hesapta iş almadı
+        os: [ubuntu-latest, macos-15-intel, windows-latest]   # Apple Silicon (arm64): apple-silicon.yml
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -74,6 +74,7 @@ jobs:
           if-no-files-found: warn
 
   macos:
+    # Intel Mac. Apple Silicon (M serisi, arm64) ayrı iş akışında: apple-silicon.yml
     runs-on: macos-15-intel
     timeout-minutes: 30
     env:
@@ -83,6 +84,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: kur.sh --mod api (macOS, bash 3.2)
         run: |
+          echo "mimari: $(uname -m)"
           /bin/bash --version | head -1
           /bin/bash ./kur.sh --mod api
           ~/.local/bin/superzeka mod | tee /tmp/mod.txt
@@ -116,6 +118,12 @@ jobs:
           mkdir -p $RUNNER_TEMP/ekran
           ~/.local/bin/superzeka uygulama --ekran-goruntusu $RUNNER_TEMP/ekran/demo 2>&1 | tee /tmp/u.log
           ls -la $RUNNER_TEMP/ekran/demo
+      - name: mimari denetimi (Apple Silicon'da yerel arm64 Python)
+        run: |
+          M=$(~/.superzeka/venv/bin/python -c "import platform; print(platform.machine())")
+          echo "venv python: $M  /  makine: $(uname -m)"
+          test "$M" = "$(uname -m)"
+          file "$HOME/Applications/Nova Sl.app/Contents/MacOS/NovaSl"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

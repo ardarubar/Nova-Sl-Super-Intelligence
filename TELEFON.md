@@ -16,6 +16,12 @@ sabit IP gerekmez. Motor her zaman bilgisayarda çalışır; telefon ona uzaktan
    İlk seferde uzaktan erişim aracı (cloudflared, ~40 MB) kendiliğinden iner. Ekranda QR çıkar.
 3. Telefonda Nova Sl'yi aç → **QR kodu okut** → bilgisayardaki QR'ı okut. Bitti.
 
+> **Eski uygulaman varsa (v0.12.0 ve öncesi) bir kez sil, sonra yeniden kur.** Bir sonraki sürümden itibaren uygulama
+> yeni, gizli bir imza anahtarıyla imzalanıyor (eski anahtar herkese açıktı). Android imzası değişen uygulamayı
+> üstüne kurmaz ("Uygulama yüklenmedi" / "paket çakışıyor" der). Telefonda Nova Sl'ye uzun bas → **Kaldır**, sonra
+> yukarıdaki bağlantıdan yeni APK'yı kur ve bilgisayardaki QR'ı **bir kez yeniden okut**. Bu yalnız bir kez gerekir;
+> sonraki güncellemeler yine üstüne kurulur.
+
 ## Uzaktan erişim nasıl çalışır (sana özel ağ)
 - Bilgisayar Cloudflare'e **dışarı doğru şifreli bir tünel** açar (HTTPS). Dışarıdan bilgisayarına kapı açılmaz;
   tünel sadece telefon kapısına bağlıdır, panelin yerel kapısı dışarı açılmaz.
@@ -57,3 +63,4 @@ Görünüm masaüstü uygulamasıyla aynıdır (açık tema; Ayarlar'dan koyu ya
 - Bilgisayar açık ve `superzeka` çalışıyor mu? Bilgisayar uykuya geçerse telefon ulaşamaz.
 - Paneldeki telefon penceresinde "Uzaktan erişim açık" yazıyor mu? Hata yazıyorsa bilgisayarın internetini kontrol et.
 - Eski bir QR ile eşleştiysen (uzaktan erişimden önce), QR'ı bir kez yeniden okut.
+- Yeni APK "Uygulama yüklenmedi" diyorsa: telefondaki eski Nova Sl'yi kaldır, sonra yeniden kur (imza değişti, bir kez gerekir).

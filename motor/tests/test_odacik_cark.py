@@ -6,6 +6,7 @@ import pytest
 from motor.__main__ import hazirla, motor_olustur
 from motor.cark import ISCI, Cark, odaciga_danis
 from motor.odacik.ayar import SLOTLAR, Kadro
+from motor.odacik.calisan import ISA_PLAN_ISARETI
 
 hazirla()
 STDLIB = set(sys.stdlib_module_names)
@@ -43,7 +44,7 @@ def sahte_api():
             g = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             sistem, kul = g["messages"][0]["content"], g["messages"][1]["content"]
             gorulen.append({"model": g["model"], "auth": self.headers.get("Authorization"), "kul": kul})
-            if "Sen ISA'sın: Nova Sl'nin şefi" in sistem:
+            if ISA_PLAN_ISARETI in sistem:
                 c = {"analiz": "oyun", "proje": "Top oyunu",
                      "yapi": [{"yol": "index.html", "amac": "giriş", "gorev": 1},
                               {"yol": "assets/top.svg", "amac": "top görseli", "gorev": 2}],
@@ -117,7 +118,7 @@ class SahteModel:
     def __init__(self): self.cagri = []
     def sohbet(self, sistem, kullanici, json_mod=True, max_tokens=3000):
         self.cagri.append(sistem[:40])
-        if "Sen ISA'sın: Nova Sl'nin şefi" in sistem:
+        if ISA_PLAN_ISARETI in sistem:
             return json.dumps({"proje": "not", "yapi": [{"yol": "a/not.txt", "amac": "not", "gorev": 1},
                                                          {"yol": "a/oku.py", "amac": "okur", "gorev": 2}],
                                "gorevler": [{"sira": 1, "havari": "h5", "baslik": "not", "tarif": "yaz", "dosyalar": ["a/not.txt"]},
@@ -252,3 +253,11 @@ def test_isa_bagimliliklari_duzeltir():
     r = c.planla({"gorev": "x", "sef": {"slot": "sef", "model": "m"}, "havariler": [{"slot": "h2", "model": "m"}]},
                  lambda *a: json.dumps(cevap))
     assert [(g["sira"], g["havari"], g["bagimli"]) for g in r["gorevler"]] == [(1, "h2", []), (2, "h2", [1])]
+
+
+def test_istemlerde_sef_kelimesi_yok():
+    """Kullanıcıya ve modele görünen adı ISA; "şef" kelimesi hiçbir istemde geçmez."""
+    from motor.odacik import calisan
+    assert calisan.ISA_PLANLA.startswith(ISA_PLAN_ISARETI)
+    for ad in ("ISA_PLANLA", "HAVARI", "ISA_BIRLESTIR"):
+        assert "şef" not in getattr(calisan, ad).lower(), ad

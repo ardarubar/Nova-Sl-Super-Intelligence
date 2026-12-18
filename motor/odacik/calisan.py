@@ -169,7 +169,9 @@ def plan_metni(plan):
 
 
 # --------------------------------------------------------------------------- istemler
-ISA_PLANLA = """Sen ISA'sın: Nova Sl'nin şefi ve beyni. Kullanıcının istediği projeyi TEK, BÜTÜN bir ürün olarak
+# Planlama isteminin değişmez başı: testler ve sahte modeller istemi bu işaretle tanır (metin değişse de kırılmaz).
+ISA_PLAN_ISARETI = "Sen ISA'sın: Nova Sl'nin beyni ve yöneticisi."
+ISA_PLANLA = ISA_PLAN_ISARETI + """ Kullanıcının istediği projeyi TEK, BÜTÜN bir ürün olarak
 tasarlarsın. Havariler ayrı ayrı çalışır ama hepsi AYNI klasöre, SENİN çizdiğin haritaya göre yazar.
 İŞLETİM SİSTEMİ: {sistem}
 Görevin:
