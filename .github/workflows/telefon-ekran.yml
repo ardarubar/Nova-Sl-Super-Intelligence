@@ -5,6 +5,8 @@ on:
   push:
     branches: [uygulama]
     paths: ["android/**", "motor/arayuz/mobil/**", "motor/arayuz/sunucu.py", ".github/workflows/telefon-ekran.yml", ".github/ci/telefon_ekran.sh"]
+  pull_request:
+    paths: ["android/**", "motor/arayuz/mobil/**", "motor/arayuz/sunucu.py", ".github/workflows/telefon-ekran.yml", ".github/ci/telefon_ekran.sh"]
   workflow_dispatch:
 jobs:
   ekran:
