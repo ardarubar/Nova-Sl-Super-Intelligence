@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gizlilik politikası · Nova Sl</title>
+<meta name="description" content="Nova Sl Android uygulaması ve masaüstü motoru için gizlilik politikası: hangi veriler nerede kalır, kimlerle paylaşılır.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.png">
+<style>
+:root{--z:#000;--y1:#0c0c0e;--c:#232329;--t:#f5f5f7;--s:#a1a1aa;--a:#c4b5fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--z);color:var(--t);font:17px/1.7 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--a)}
+nav{border-bottom:1px solid #111}
+.kap{max-width:760px;margin:0 auto;padding:0 22px}
+nav .kap{display:flex;align-items:center;gap:10px;height:62px}
+.marka{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;text-decoration:none}
+.marka img{width:30px;height:30px;border-radius:8px}
+h1{font-size:clamp(32px,6vw,46px);letter-spacing:-1px;line-height:1.1;margin:48px 0 8px}
+.tarih{color:var(--s);margin:0 0 30px}
+h2{font-size:22px;margin:38px 0 8px}
+p,li{color:#d4d4d8}
+ul{padding-left:22px}
+.kutu{background:var(--y1);border:1px solid var(--c);border-radius:18px;padding:18px 20px;margin:18px 0}
+.kutu p{margin:0}
+footer{color:var(--s);font-size:14px;border-top:1px solid #111;margin-top:60px;padding:24px 0 40px}
+</style>
+</head>
+<body>
+<nav><div class="kap"><a class="marka" href="index.html"><img src="logo.png" alt="">Nova Sl</a></div></nav>
+<main class="kap">
+<h1>Gizlilik politikası</h1>
+<p class="tarih">Son güncelleme: 20 Aralık 2026 · Geçerli olduğu yer: Nova Sl Android uygulaması (com.novasl.app) ve bilgisayardaki Nova Sl motoru.</p>
+
+<div class="kutu"><p><b>Kısaca:</b> Nova Sl'nin bir sunucusu, hesabı, reklamı ya da analitiği yoktur. Telefon uygulaması yalnızca <b>senin bilgisayarındaki</b> Nova Sl'ye bağlanır. Sohbetlerin, projelerin ve dosyaların senin bilgisayarında kalır; geliştirici hiçbir veriyi toplamaz, görmez, satmaz.</p></div>
+
+<h2>1. Uygulama ne yapar?</h2>
+<p>Nova Sl, bilgisayarında çalışan bir yapay zekâ ekibidir (ISA ve 12 havari). Android uygulaması bu ekibe telefondan ulaşmanı sağlayan bir uzaktan kumandadır: ISA'ya yazarsın, ilerlemeyi izlersin, onay verirsin, projeyi önizlersin. Asıl işi bilgisayarındaki motor yapar.</p>
+
+<h2>2. Telefonda saklananlar</h2>
+<ul>
+<li><b>Bağlantı bilgisi:</b> bilgisayarının adresi, bilgisayarın adı ve eşleşmede verilen cihaz anahtarı (telefonun bilgisayara kendini tanıtması için). Uzaktan erişim açıksa, adres değiştiğinde yeni adresi doğrulamak için kullanılan buluşma kanalı adı ve gizli imza anahtarı.</li>
+<li><b>Kayıtlı bilgisayarlar listesi:</b> daha önce bağlandığın bilgisayarlar (en çok 8), yeniden bağlanmak için.</li>
+<li><b>Görünüm tercihleri:</b> tema (koyu / açık), sabitlenen havariler.</li>
+</ul>
+<p>Bunlar yalnızca uygulamanın kendi depolama alanında durur, telefon yedeğine dahil edilmez ve uygulamayı silince ya da Ayarlar'da <b>Bu telefonun eşleşmesini kaldır</b>'a basınca silinir.</p>
+
+<h2>3. Bilgisayarında kalanlar</h2>
+<p>Yazdığın istekler, ISA'nın cevapları, projeler, dosyalar, model ayarları ve OpenRouter anahtarın bilgisayarındaki Nova Sl klasöründe saklanır. OpenRouter anahtarı telefona hiç gönderilmez.</p>
+
+<h2>4. Ağ bağlantıları</h2>
+<ul>
+<li><b>Ev ağı:</b> telefon bilgisayarına doğrudan (aynı Wi-Fi) bağlanır.</li>
+<li><b>Her yerden erişim (isteğe bağlı):</b> bilgisayarın Cloudflare üzerinden şifreli bir tünel açar. Tünel adresi değişince bilgisayar, yalnızca senin telefonunun bildiği bir kanala (varsayılan: ntfy.sh) <b>imzalı yeni adresi</b> bırakır. Bu kanaldan sohbet, dosya ya da kişisel veri geçmez; yalnızca adres ve imza geçer. Uygulama imzası tutmayan bir adrese asla gitmez.</li>
+<li><b>Yapay zekâ modelleri:</b> API modunda istekler bilgisayarından seçtiğin model sağlayıcısına (OpenRouter) gider ve o hizmetin kendi gizlilik koşullarına tabidir. Lokal modda hiçbir şey internete çıkmaz.</li>
+</ul>
+
+<h2>5. İzinler</h2>
+<ul>
+<li><b>Kamera:</b> yalnızca bilgisayardaki QR kodu okutmak için, sen <b>QR ile bağlan</b>'a bastığında. Görüntü kaydedilmez, hiçbir yere gönderilmez.</li>
+<li><b>İnternet:</b> bilgisayarına bağlanmak için.</li>
+<li><b>Dosya seçme:</b> sohbete dosya eklediğinde Android'in kendi seçicisi açılır; yalnız seçtiğin dosya bilgisayarına gönderilir.</li>
+</ul>
+
+<h2>6. Paylaşılan veri</h2>
+<p>Geliştiriciyle ya da üçüncü taraflarla hiçbir kişisel veri paylaşılmaz. Uygulamada reklam, izleme, analitik ya da çökme raporu kütüphanesi yoktur.</p>
+
+<h2>7. Çocuklar</h2>
+<p>Uygulama çocuklara yönelik değildir ve bilerek çocuklardan veri toplamaz (zaten hiç veri toplamaz).</p>
+
+<h2>8. Silme</h2>
+<p>Telefondaki her şeyi silmek için uygulamayı kaldır ya da Ayarlar → <b>Bu telefonun eşleşmesini kaldır</b>. Bilgisayar tarafında, Nova Sl panelindeki <b>Bağlı telefonlar</b> listesinden telefonu <b>Çıkar</b>; bilgisayardaki tüm veriler için Nova Sl klasörünü silebilirsin.</p>
+
+<h2>9. Değişiklikler ve iletişim</h2>
+<p>Bu sayfa değişirse tarih güncellenir. Sorular için: <a href="https://github.com/ardarubar/Nova-Sl-Super-Intelligence/issues" target="_blank" rel="noopener">GitHub'da konu aç</a>.</p>
+
+<h2 lang="en">Privacy policy (English summary)</h2>
+<p lang="en">Nova Sl has no servers, accounts, ads, analytics or tracking. The Android app (com.novasl.app) only connects to the Nova Sl engine running on <b>your own computer</b>. Chats, projects and files stay on your computer. The phone stores only connection details (address, device key, optional signed-relay channel), the list of computers you paired with, and display preferences; these are excluded from backups and deleted when you uninstall or unpair. The camera is used only to scan the pairing QR code; images are not stored or sent. No personal data is collected by or shared with the developer or third parties. In API mode your prompts go from your computer to the model provider you chose (OpenRouter) under that provider's terms; in local mode nothing leaves your computer.</p>
+</main>
+<footer><div class="kap">Nova Sl · açık kaynak · <a href="index.html">Ana sayfa</a></div></footer>
+</body>
+</html>

@@ -69,9 +69,10 @@ jobs:
           echo "NOVA_KEYSTORE=$KS" >> $GITHUB_ENV
           echo "NOVA_KS_SIFRE=$S" >> $GITHUB_ENV
           echo "İmza: atılan CI deneme anahtarı (yayın değil)"
-      - name: APK derle
+      - name: APK ve AAB derle
+        # APK: doğrudan kurulum (GitHub sürümü). AAB: ileride Google Play'e yüklenecek paket (şimdilik yalnız eser).
         working-directory: android
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease bundleRelease --no-daemon --stacktrace
       - name: İmzayı doğrula
         run: |
           rm -f "$RUNNER_TEMP/nova.p12"
@@ -79,14 +80,24 @@ jobs:
           echo "apksigner: $AS"
           "$AS" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk 2>&1 | tee /tmp/imza.txt
           grep -q "^Verifies" /tmp/imza.txt || { echo "::error::APK imzası doğrulanamadı"; exit 1; }
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$AAB" || { echo "::error::AAB üretilmedi"; exit 1; }
+          jarsigner -verify "$AAB" > /tmp/aab.txt 2>&1; cat /tmp/aab.txt
+          grep -q "jar verified" /tmp/aab.txt || { echo "::error::AAB imzası doğrulanamadı"; exit 1; }
       - name: Adlandır
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk NovaSl-${NOVA_SURUM}.apk
           cp android/app/build/outputs/apk/release/app-release.apk NovaSl.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab NovaSl-${NOVA_SURUM}.aab
+          cp android/app/build/outputs/bundle/release/app-release.aab NovaSl.aab
       - uses: actions/upload-artifact@v4
         with:
           name: NovaSl-apk
           path: NovaSl*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NovaSl-aab
+          path: NovaSl*.aab
       - name: Sürüme ekle
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         env:
@@ -94,4 +105,4 @@ jobs:
         run: |
           ETIKET="$GITHUB_REF_NAME"
           if [ "${{ github.event_name }}" != "release" ]; then ETIKET=$(gh release view --json tagName -q .tagName); fi
-          gh release upload "$ETIKET" NovaSl*.apk --clobber
+          gh release upload "$ETIKET" NovaSl*.apk NovaSl*.aab --clobber

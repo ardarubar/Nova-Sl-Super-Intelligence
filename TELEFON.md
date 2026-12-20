@@ -1,9 +1,9 @@
 # Nova Sl telefon uygulaması (Android)
 
 <p>
-<img src="docs/ekran/telefon-ana.png" alt="ISA ve 12 havari" width="24%">
+<img src="docs/ekran/telefon-baglanti.png" alt="Bağlantı ekranı: dönen ISA halkası, QR ile bağlan, kayıtlı bilgisayarlar" width="24%">
 <img src="docs/ekran/telefon-sohbet.png" alt="ISA ile sohbet" width="24%">
-<img src="docs/ekran/telefon-havari.png" alt="Havari görevleri" width="24%">
+<img src="docs/ekran/telefon-cekmece.png" alt="Menü: sohbetler, ISA ve 12 havari" width="24%">
 <img src="docs/ekran/telefon-proje.png" alt="Proje paneli" width="24%">
 </p>
 
@@ -14,7 +14,10 @@ sabit IP gerekmez. Motor her zaman bilgisayarda çalışır; telefon ona uzaktan
 1. Telefona APK'yı kur: https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk (Android "bilinmeyen kaynak" izni sorarsa izin ver).
 2. Bilgisayarda: Nova Sl uygulamasında **Ayarlar → Telefon → Telefon erişimini aç** (ya da terminalde `superzeka panel --telefon`).
    İlk seferde uzaktan erişim aracı (cloudflared, ~40 MB) kendiliğinden iner. Ekranda QR çıkar.
-3. Telefonda Nova Sl'yi aç → **QR kodu okut** → bilgisayardaki QR'ı okut. Bitti.
+3. Telefonda Nova Sl'yi aç (dönen ISA halkası) → **QR ile bağlan** → bilgisayardaki QR'ı okut. Bitti.
+   Kamera yoksa **Adresi elle gir**: bilgisayarda görünen adresi (ör. `192.168.1.20:8766`) yaz.
+
+> Google Play: uygulama ileride Google Play'de de olacak. O zamana kadar APK ile kur; Play sürümü aynı uygulamadır.
 
 > **Eski uygulaman varsa (v0.12.0 ve öncesi) bir kez sil, sonra yeniden kur.** Bir sonraki sürümden itibaren uygulama
 > yeni, gizli bir imza anahtarıyla imzalanıyor (eski anahtar herkese açıktı). Android imzası değişen uygulamayı
@@ -35,18 +38,25 @@ sabit IP gerekmez. Motor her zaman bilgisayarda çalışır; telefon ona uzaktan
 - Sadece ev Wi-Fi'ı istiyorsan: `superzeka panel --telefon --sadece-ev` (geri açmak için `--her-yerden`), ya da paneldeki düğme.
 
 ## Kullanım
-Görünüm masaüstü uygulamasıyla aynıdır (açık tema; Ayarlar'dan koyu ya da sistem teması seçilebilir).
-- **Ana ekran**: sol üstte senin harfin (Ayarlar), sağ üstte **ara** ve **+** (yeni sohbet). Altında büyük yuvarlak simgeler: **ISA** ve sabitlediğin 3 havari
-  (Ayarlar → Üst sıradaki havariler). Onun altında **12 havari**: renkli simge, ad, son görevi ya da durumu, saat. Çalışan havarinin simgesinde mavi nokta,
-  biteninde yeşil nokta görünür. ISA bir adım için onay bekliyorsa en üstte sarı **onay** kartı çıkar.
-- **ISA sohbeti** (ISA'ya dokun): isteğini yaz ("ISA'ya yaz..."), **+** ile metin dosyası ekle, mikrofonla sesle yaz (klavyenin mikrofonu). Senin mesajların sağda koyu,
-  ISA'nınkiler solda açık gri balonda; üretilen dosyalar dosya kartı olarak gelir. Çalışırken ilerleme çubuğu, **Canlı izle** ve **Durdur** görünür.
+Görünüm sade ve saf siyahtır (Grok benzeri). Ayarlar → Görünüm'den açık ya da sistem teması seçilebilir.
+- **Açılış ve bağlantı ekranı**: açılışta ISA halkası döner. Bilgisayar bulunana kadar bağlantı ekranı görünür:
+  büyük halka, **Nova Sl**, bağlantı durumu (**Bağlanıyor…** / **Bağlı** / **PC kapalı veya erişilemiyor** + **Tekrar dene**),
+  altta **Kayıtlı bilgisayarlar** (dokun: bağlan, basılı tut: listeden kaldır), **QR ile bağlan**, **Adresi elle gir** ve **Nasıl bağlanırım?**.
+  Uygulama son bağlandığın bilgisayarı hatırlar ve açılışta kendiliğinden ona bağlanır.
+- **ISA sohbeti (ana ekran)**: ortada ISA ile sohbet. Senin mesajların sağda gri balonda, ISA'nın cevapları solda düz metin.
+  Altta hap biçimli yazma kutusu: **+** metin dosyası ekler, mikrofon klavyenin sesle yazmasına götürür, yazınca **gönder** (↑),
+  ISA çalışırken **durdur** (■) olur. Boş sohbette öneriler çıkar. ISA çalışırken "Planlıyorum… / Havariler çalışıyor (3/5)"
+  satırı parıldar, ilerleme çubuğu dolar, son adımlar akar; **Canlı izle** ve **Durdur** düğmeleri vardır.
   İnternete bağlanma, program kurma, silme gibi işlerde **Onay gerekiyor** kartı çıkar: **İzin ver** / **Hepsine izin** / **Reddet**.
-- **Havari** (listeden birine dokun): ISA'nın ona verdiği görevler, her görevin durumu (bitti / çalışıyor / sırada) ve yazdığı dosyalar. API modunda modelini ve görevini buradan değiştirirsin.
-- **Proje paneli** (sohbetin sağ üstündeki ekran simgesi ya da bir dosya kartı): projenin canlı önizlemesi (HTML sayfası çalışır hâlde, **büyüt** ile tam ekran),
-  görevlerin ilerlemesi, dosya ağacı (dokun, önizle), plan haritası. Üstteki çiplerle önceki projelere geçilir.
-- **Ayarlar**: çalışma modu (**Lokal** / **API**), lokal model menüsü (İndir → ilerleme çubuğu → Seç), **OpenRouter'a bağlan** (açılan sayfada giriş yap, **Authorize**, çıkan kodu yapıştır),
-  ISA ve 12 havarinin modeli ve görevi, **⚡ Hepsine önerilen modelleri ata**, tema, **eşleşmeyi kaldır**.
+  Üstte: sol **menü**, ortada **ISA** ve modeli (dokun: model değiştir), sağda **proje paneli** ve **yeni sohbet**.
+- **Menü (soldan açılan çekmece)**: arama, **Yeni sohbet**, **ISA**, son **Projeler** ve **12 havari** (renkli simge, son görevi, durumu:
+  mavi nokta çalışıyor, yeşil bitti). En altta bilgisayarın ve **Ayarlar**. Geri tuşu çekmeceyi kapatır.
+- **Havari**: ISA'nın ona verdiği görevler, durumları ve yazdığı dosyalar. API modunda modelini ve görevini buradan değiştirirsin.
+- **Proje paneli**: projenin canlı önizlemesi (HTML sayfası çalışır hâlde, **büyüt** ile tam ekran), görevlerin ilerlemesi,
+  dosya ağacı (dokun, önizle), plan haritası. Üstteki çiplerle önceki projelere geçilir.
+- **Ayarlar**: çalışma modu (**Lokal** / **API**), lokal model menüsü, **OpenRouter'a bağlan**, ISA ve 12 havarinin modeli ve görevi,
+  **⚡ Hepsine önerilen modelleri ata**, sabitlenen havariler, tema, **Bilgisayar değiştir**, **eşleşmeyi kaldır**.
+- Bilgisayara ulaşılamazsa sohbetin üstünde kırmızı şerit ve **Tekrar dene** çıkar; internet yoksa bunu söyler.
 
 ## Güvenlik
 - Telefon erişimi kapalı başlar: masaüstü kısayolu yalnız paneli açar. Sen açınca (panelde **📱 Telefonu bağla** ya da

@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Tema" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="android:windowBackground">#FFFFFF</item>
-        <item name="android:statusBarColor">#FFFFFF</item>
-        <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="colorPrimary">#111214</item>
-        <item name="colorPrimaryDark">#FFFFFF</item>
-        <item name="colorAccent">#2F6FED</item>
+    <!-- Uygulama: saf siyah, Grok benzeri sade görünüm. Çubuklar şeffaf (kenardan kenara), boşlukları kod verir. -->
+    <style name="Tema" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/zemin</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorPrimary">@color/zemin</item>
+        <item name="colorPrimaryDark">@color/zemin</item>
+        <item name="colorAccent">@color/mor</item>
+        <item name="android:textColorPrimary">@color/yazi</item>
+        <item name="android:colorBackground">@color/zemin</item>
+    </style>
+
+    <!-- Açılış ekranı (androidx core-splashscreen): Android 12+ sistem açılışı, eski sürümlerde aynı görünüm. -->
+    <style name="Tema.Acilis" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/zemin</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/acilis_halka</item>
+        <item name="windowSplashScreenAnimationDuration">1000</item>
+        <item name="postSplashScreenTheme">@style/Tema</item>
     </style>
 </resources>
