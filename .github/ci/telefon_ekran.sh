@@ -10,11 +10,13 @@ adb shell wm dismiss-keyguard || true
 adb shell svc power stayon true || true
 adb shell settings put system screen_off_timeout 1800000 || true
 adb shell cmd uimode night yes || true
+adb shell settings put global hide_error_dialogs 1 || true      # emülatörün kendi "yanıt vermiyor" pencereleri görüntüye girmesin
 adb install -r "$APK" || exit 1
 KOD=$(curl -s localhost:8765/api/telefon | python3 -c "import json,sys;print(json.load(sys.stdin)['eslesme_adresi'].split('#e=')[1])")
 PORT=$(curl -s localhost:8765/api/telefon | python3 -c "import json,sys;print(json.load(sys.stdin)['port'])")
 TABAN="http://10.0.2.2:$PORT/m/"
-cek() { adb exec-out screencap -p > "$OUT/$1.png"; ls -la "$OUT/$1.png"; }
+cek() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true; sleep 0.5
+  adb exec-out screencap -p > "$OUT/$1.png"; ls -la "$OUT/$1.png"; }
 ac() { adb shell am start -W --activity-single-top -n $UYG -a android.intent.action.VIEW -d "'$1'"; }
 # 0) açılış ekranı (debug: acilis_ms kadar ekranda tutulur) ve 1) bağlantı ekranı (henüz bilgisayar yok)
 adb shell am start -n $UYG --ei acilis_ms 6000
