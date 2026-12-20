@@ -126,10 +126,11 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .m.isa .balon{background:none;padding:4px 2px;max-width:100%;border-radius:0}
 .m.isa .balon.kutu{background:var(--yuzey);border:1px solid var(--cizgi);padding:14px 16px;border-radius:20px;max-width:100%}
 .isa-imza{display:flex;align-items:center;gap:8px;color:var(--soluk);font-size:13px;margin:14px 0 2px}
-.isa-imza .yorunge{--b:22px}
+.isa-imza .yorunge{--b:24px}
 .isa-imza .yorunge b{display:none}
 .isa-imza .yorunge:before{display:none}
-.isa-imza .yorunge .don i{box-shadow:0 0 0 1.5px var(--zemin)}
+.isa-imza .yorunge .cember{border-width:1.5px}
+.isa-imza .yorunge .don i{width:5px;height:5px;margin:-2.5px;box-shadow:0 0 0 1.5px var(--zemin)}
 .ilerleme{font-size:14px;color:var(--soluk);margin-top:8px;white-space:normal}
 .ilerleme div{display:flex;gap:8px;align-items:flex-start;margin-top:4px;animation:gir .3s var(--yay) both}
 .ilerleme svg.i{width:15px;height:15px;margin-top:3px}
@@ -661,7 +662,7 @@ function sohbetCiz(kaydir){
       const a = istekAyir(o.istek);
       h += `<div class="m ben"><div class="balon">${kacis(a.metin)}</div></div>`;
       for(const e of a.ekler) h += `<div class="m ben">${ekKart(e.ad, boyutYaz(e.boyut)+" · ek")}</div>`;
-      h += `<div class="isa-imza">${yorunge(22, calisiyorMu(o.durum), false)}<span>ISA</span></div>`;
+      h += `<div class="isa-imza">${yorunge(24, calisiyorMu(o.durum), false)}<span>ISA</span></div>`;
       h += isaCevabi(o, d);
     }
   }

@@ -13,10 +13,10 @@ Açık kaynak · ücretsiz · masaüstü uygulaması: Windows, macOS ve Linux ·
 
 <p align="center"><img src="docs/ekran/masaustu.png" alt="Nova Sl masaüstü uygulaması: solda ISA ve 12 havari, ortada sohbet, sağda canlı proje paneli" width="100%"></p>
 <p align="center">
-<img src="docs/ekran/telefon-ana.png" alt="Telefon: ISA ve 12 havari" width="23%">
+<img src="docs/ekran/telefon-baglanti.png" alt="Telefon: bağlantı ekranı, dönen ISA halkası" width="23%">
 <img src="docs/ekran/telefon-sohbet.png" alt="Telefon: ISA ile sohbet" width="23%">
+<img src="docs/ekran/telefon-cekmece.png" alt="Telefon: menü, ISA ve 12 havari" width="23%">
 <img src="docs/ekran/telefon-proje.png" alt="Telefon: proje paneli" width="23%">
-<img src="docs/ekran/telefon-ayar.png" alt="Telefon: ayarlar" width="23%">
 </p>
 
 ---
@@ -28,7 +28,7 @@ Açık kaynak · ücretsiz · masaüstü uygulaması: Windows, macOS ve Linux ·
 | **Windows 10/11** (PowerShell) | `irm https://raw.githubusercontent.com/ardarubar/Nova-Sl-Super-Intelligence/main/kur.ps1 \| iex` | Masaüstünde ve Başlat menüsünde **Nova Sl** |
 | **macOS** (Terminal) | `curl -fsSL https://github.com/ardarubar/Nova-Sl-Super-Intelligence/archive/refs/heads/main.tar.gz \| tar xz && cd Nova-Sl-Super-Intelligence-main && ./kur.sh` | **Launchpad**'de ve **Uygulamalar**'da **Nova Sl** |
 | **Linux** (terminal) | aynı `curl … \| tar xz && cd … && ./kur.sh` satırı | Uygulama menüsünde **Nova Sl** |
-| **Android** | [NovaSl.apk](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk) | Bilgisayardaki QR'ı okut |
+| **Android** | [NovaSl.apk](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk) | **QR ile bağlan**, bilgisayardaki QR'ı okut |
 
 Ayrıntılar aşağıda ve [KURULUM.md](KURULUM.md)'de.
 
@@ -125,15 +125,17 @@ superzeka dugumler        # motorun araçları
 ```
 
 ## Telefon uygulaması (Android)
-Masaüstüyle aynı görünüm, telefona göre: üstte ISA ve sabitlediğin 3 havari, altında 12 havarinin listesi (son mesajı ve saatiyle).
-**ISA**'ya dokun: sohbet açılır (dosya ekle, sesle yaz, dosya kartları). Bir **havariye** dokun: ISA'nın ona verdiği görevler, durumu ve yazdığı dosyalar.
-Sohbetin sağ üstündeki ekran simgesi **proje panelini** açar: canlı önizleme, görevlerin ilerlemesi, dosya ağacı.
-Tehlikeli bir adımda (internete çıkmak, program kurmak, dosya silmek) **Onay gerekiyor** kartı çıkar: İzin ver / Hepsine izin / Reddet.
-**Ayarlar**: çalışma modu (Lokal / API), lokal model indirme (ilerleme çubuğu), OpenRouter bağlantısı, ISA ve havarilerin modeli, açık / koyu tema, eşleşmeyi kaldırma.
+Sade, saf siyah bir uygulama (Grok benzeri). Açılışta **ISA halkası** döner; bilgisayar bulunana kadar bağlantı ekranı çıkar:
+**QR ile bağlan**, **Adresi elle gir**, **kayıtlı bilgisayarlar** ve bağlantı durumu (bağlanıyor / bağlı / PC kapalı + Tekrar dene).
+Ana ekran **ISA ile sohbet**: hap biçimli yazma kutusu (dosya ekle, sesle yaz, gönder / durdur), çalışırken akan ilerleme.
+Soldaki **menü**: yeni sohbet, ISA, son projeler ve **12 havari** (son görevi ve durumu). Sağ üstteki ekran simgesi **proje panelini** açar:
+canlı önizleme, görevlerin ilerlemesi, dosya ağacı. Tehlikeli bir adımda **Onay gerekiyor** kartı çıkar: İzin ver / Hepsine izin / Reddet.
+**Ayarlar**: çalışma modu (Lokal / API), lokal model indirme, OpenRouter bağlantısı, ISA ve havarilerin modeli, tema, bilgisayar değiştirme, eşleşmeyi kaldırma.
+Uygulama şimdilik APK olarak dağıtılır; ileride Google Play'de de olacak. [Gizlilik politikası](https://ardarubar.github.io/Nova-Sl-Super-Intelligence/gizlilik.html)
 
 1. Telefonda **[NovaSl.apk](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest/download/NovaSl.apk)** bağlantısını aç, inen dosyaya dokun, **Yükle** (bilinmeyen kaynak izni sorarsa ver).
 2. Bilgisayarda: uygulamada **Ayarlar → Telefon → Telefon erişimini aç** ya da `superzeka panel --telefon`.
-3. Telefonda **QR kodu okut** → ekrandaki QR'ı okut.
+3. Telefonda Nova Sl'yi aç → **QR ile bağlan** → ekrandaki QR'ı okut.
 
 > Telefonunda v0.12.0 ya da daha eski Nova Sl varsa yeni APK'dan önce eskisini **bir kez kaldır** (uygulamanın imza anahtarı yenilendi; Android imzası değişen uygulamayı üstüne kurmaz). Ayrıntı: [TELEFON.md](TELEFON.md)
 

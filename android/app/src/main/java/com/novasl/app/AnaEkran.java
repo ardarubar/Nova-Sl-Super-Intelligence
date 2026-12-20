@@ -124,6 +124,29 @@ public class AnaEkran extends AppCompatActivity implements BaglantiEkrani.Dinley
         temaUygula(ayar.getBoolean("koyu", true));
         cubukRengi(true);   // bağlantı ekranı her zaman koyu
 
+        webKur();
+
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (baslangic.getVisibility() == View.VISIBLE) {
+                    if (baslangic.elleAcik()) baslangic.elleAc(false);
+                    else if (sayfaYuklu) baslangicGizle();          // "Başka bilgisayar" açıldıysa sohbete dön
+                    else finish();
+                } else if (web.canGoBack()) web.goBack();
+                else moveTaskToBack(true);
+            }
+        });
+
+        kayitlilariCiz();
+        String adres = ayar.getString("adres", "");
+        if (gelistiriciAdresi(getIntent())) return;
+        if (kayit != null && !adres.isEmpty()) { web.restoreState(kayit); baglan(null); }
+        else if (!adres.isEmpty()) baglan(adres);
+        else baslangic.durumAyarla(BaglantiEkrani.Durum.BOS, null);
+    }
+
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    private void webKur() {
         WebSettings w = web.getSettings();
         w.setJavaScriptEnabled(true);
         w.setDomStorageEnabled(true);
@@ -162,6 +185,13 @@ public class AnaEkran extends AppCompatActivity implements BaglantiEkrani.Dinley
                 kesfet(false);
             }
             @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail ayrinti) {
+                // WebView'in çizim süreci çöktü ya da sistem kapattı: uygulama kapanmasın, WebView'i yeniden kur.
+                android.util.Log.w("NovaSl", "WebView süreci bitti, çöktü=" + ayrinti.didCrash());
+                webYenidenKur();
+                return true;
+            }
+            @Override
             public void onReceivedHttpError(WebView v, WebResourceRequest istek, WebResourceResponse yanit) {
                 // eski tünel adresi Cloudflare'de 502/530 döner: yeni adresi bul
                 if (istek.isForMainFrame() && yanit.getStatusCode() >= 500) { sayfaHatasi = true; sayfaYuklu = false; kesfet(false); }
@@ -193,23 +223,19 @@ public class AnaEkran extends AppCompatActivity implements BaglantiEkrani.Dinley
         });
         web.setDownloadListener((url, ua, cd, tip, boy) -> disariAc(Uri.parse(url)));
 
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() {
-                if (baslangic.getVisibility() == View.VISIBLE) {
-                    if (baslangic.elleAcik()) baslangic.elleAc(false);
-                    else if (sayfaYuklu) baslangicGizle();          // "Başka bilgisayar" açıldıysa sohbete dön
-                    else finish();
-                } else if (web.canGoBack()) web.goBack();
-                else moveTaskToBack(true);
-            }
-        });
+    }
 
-        kayitlilariCiz();
-        String adres = ayar.getString("adres", "");
-        if (gelistiriciAdresi(getIntent())) return;
-        if (kayit != null && !adres.isEmpty()) { web.restoreState(kayit); baglan(null); }
-        else if (!adres.isEmpty()) baglan(adres);
-        else baslangic.durumAyarla(BaglantiEkrani.Durum.BOS, null);
+    /** Çöken WebView'i atıp yenisini kurar ve bilgisayara yeniden bağlanır. */
+    private void webYenidenKur() {
+        try { kok.removeView(web); web.destroy(); } catch (Exception ignored) { }
+        web = new WebView(this);
+        web.setBackgroundColor(ayar.getBoolean("koyu", true) ? KOYU_ZEMIN : ACIK_ZEMIN);
+        kok.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        webKur();
+        sayfaYuklu = false;
+        String a = ayar.getString("adres", "");
+        if (a.isEmpty()) { baslangicGoster(); baslangic.durumAyarla(BaglantiEkrani.Durum.BOS, null); }
+        else baglan(a);
     }
 
     @Override

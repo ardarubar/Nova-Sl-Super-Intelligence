@@ -32,6 +32,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 3; cek 4-geri
 # 5) ulaşılamayan bilgisayar: bağlantı ekranında hata + kayıtlı bilgisayarlar listesi
 ac "http://10.0.2.2:9/m/"
 sleep 10; cek 5-baglanti-hata
-adb logcat -d | grep -iE "chromium|console|novasl|AndroidRuntime" | tail -200 > "$OUT/logcat.txt" || true
+adb logcat -d -b crash > "$OUT/cokme.txt" || true
+adb logcat -d | grep -iE "chromium|console|novasl|AndroidRuntime|FATAL|libc|DEBUG" | grep -v "AppsFilter" | tail -600 > "$OUT/logcat.txt" || true
 cp /tmp/panel.log "$OUT/" || true
 ls -la "$OUT"
