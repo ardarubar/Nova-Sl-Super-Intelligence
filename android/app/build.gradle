@@ -1,7 +1,9 @@
 plugins { id 'com.android.application' }
 
 def surum = (System.getenv("NOVA_SURUM") ?: "0.12.1")
-def kod = 1000 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()   // eski sürümlerin üstüne kurulabilsin
+// versionCode: 1000 + android-apk iş akışının çalışma numarası. Hep artar; eski sürümlerin ve Google Play'deki
+// önceki yüklemenin üstüne kurulabilir. Google Play'e yüklenecek AAB de aynı numarayı taşır (docs/play-store/README.md).
+def kod = 1000 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
 // Yayın imzası yalnız CI'da: NOVA_KEYSTORE (anahtar dosyasının yolu) ve NOVA_KS_SIFRE ortam değişkenleri.
 // Depoda anahtar ya da şifre YOK. Yerelde ikisi de yoksa release imzasız, debug Android'in debug anahtarıyla derlenir.
 def ksYol = System.getenv("NOVA_KEYSTORE")
@@ -10,12 +12,12 @@ def imzaVar = ksYol && ksSifre && file(ksYol).exists()
 
 android {
     namespace 'com.novasl.app'
-    compileSdk 34
+    compileSdk 35
     buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'com.novasl.app'
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode kod
         versionName surum
     }
@@ -41,6 +43,7 @@ android {
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
     implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
 }
