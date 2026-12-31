@@ -10,12 +10,12 @@ def imzaVar = ksYol && ksSifre && file(ksYol).exists()
 
 android {
     namespace 'com.novasl.app'
-    compileSdk 34
+    compileSdk 35
     buildFeatures { buildConfig true }
     defaultConfig {
         applicationId 'com.novasl.app'
         minSdk 24
-        targetSdk 34
+        targetSdk 35
         versionCode kod
         versionName surum
     }
