@@ -71,7 +71,7 @@ jobs:
           echo "İmza: atılan CI deneme anahtarı (yayın değil)"
       - name: APK derle
         working-directory: android
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease bundleRelease --no-daemon --stacktrace
       - name: İmzayı doğrula
         run: |
           rm -f "$RUNNER_TEMP/nova.p12"
@@ -83,10 +83,13 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk NovaSl-${NOVA_SURUM}.apk
           cp android/app/build/outputs/apk/release/app-release.apk NovaSl.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab NovaSl-play.aab
       - uses: actions/upload-artifact@v4
         with:
           name: NovaSl-apk
-          path: NovaSl*.apk
+          path: |
+            NovaSl*.apk
+            NovaSl-play.aab
       - name: Sürüme ekle
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         env:
@@ -94,4 +97,4 @@ jobs:
         run: |
           ETIKET="$GITHUB_REF_NAME"
           if [ "${{ github.event_name }}" != "release" ]; then ETIKET=$(gh release view --json tagName -q .tagName); fi
-          gh release upload "$ETIKET" NovaSl*.apk --clobber
+          gh release upload "$ETIKET" NovaSl*.apk NovaSl-play.aab --clobber
