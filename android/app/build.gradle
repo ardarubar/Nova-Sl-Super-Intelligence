@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 
-def surum = (System.getenv("NOVA_SURUM") ?: "0.12.1")
+def surum = (System.getenv("NOVA_SURUM") ?: "0.13.0")
 // versionCode: 1000 + android-apk iş akışının çalışma numarası. Hep artar; eski sürümlerin ve Google Play'deki
 // önceki yüklemenin üstüne kurulabilir. Google Play'e yüklenecek AAB de aynı numarayı taşır (docs/play-store/README.md).
 def kod = 1000 + (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()

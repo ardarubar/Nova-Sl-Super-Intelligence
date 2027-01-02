@@ -12,7 +12,7 @@ gerekenleri bir arada tutar. Hiçbir şey Play Console'a yüklenmedi; yükleme k
 | Paket | **AAB** (`bundleRelease`); her derlemede `NovaSl-aab` eseri, sürümlerde `NovaSl.aab` | `.github/workflows/apk.yml` |
 | İmza | Yayın anahtarı yalnız GitHub gizli değişkenlerinde (`NOVA_KEYSTORE`, `NOVA_KS_SIFRE`) | depoda anahtar yok |
 | versionCode | `1000 + android-apk çalışma numarası`: her derlemede artar, hiç geri gitmez | `android/app/build.gradle` |
-| versionName | sürüm etiketi (ör. `0.12.1`) | `apk.yml` → `NOVA_SURUM` |
+| versionName | sürüm etiketi (ör. `0.13.0`) | `apk.yml` → `NOVA_SURUM` |
 | Simge 512×512 | `ikon-512.png` (32 bit PNG, kare; Play köşeleri kendisi yuvarlar) | bu klasör |
 | Tanıtım görseli 1024×500 | `tanitim-1024x500.png` | bu klasör |
 | Ekran görüntüleri | `ekran/*.png` (1080×1920, telefon) | bu klasör |

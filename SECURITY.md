@@ -1,7 +1,7 @@
 # Güvenlik politikası
 
 ## Desteklenen sürümler
-Güvenlik düzeltmeleri yalnız **son sürüme** gelir. Son sürüm: [releases/latest](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest) (şu an v0.12.1).
+Güvenlik düzeltmeleri yalnız **son sürüme** gelir. Son sürüm: [releases/latest](https://github.com/ardarubar/Nova-Sl-Super-Intelligence/releases/latest) (şu an v0.13.0).
 
 | Sürüm | Destek |
 |---|---|

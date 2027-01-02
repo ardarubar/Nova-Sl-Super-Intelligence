@@ -35,7 +35,7 @@ body:
     attributes:
       label: Nova Sl sürümü
       description: "`superzeka --version` çıktısı ya da uygulamadaki Ayarlar → Hakkında"
-      placeholder: "0.12.1"
+      placeholder: "0.13.0"
     validations:
       required: true
   - type: dropdown
