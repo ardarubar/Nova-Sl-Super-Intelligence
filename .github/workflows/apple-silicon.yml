@@ -3,10 +3,9 @@ name: apple-silicon
 # Ayrı iş akışı: GitHub'ın arm64 macOS kuyruğu kapasite yüzünden işi hiç almayıp iptal edebiliyor
 # (2026-12-18: iki denemede ~17 dk bekleyip "not acquired by Runner" ile iptal). O zaman yalnız bu kontrol
 # sarı/kırmızı görünür, "uygulama" iş akışı etkilenmez. Elle yeniden çalıştırmak için: Actions > apple-silicon > Run workflow.
+# 2027-01-02: arm64 macOS işleri (macos-latest ve macos-15) bu hesapta sunucu alamayıp 15 dk sonra iptal oluyor;
+# her PR'da "Run failed" maili gelmesin diye yalnız elle çalışır. macOS denetimi uygulama.yml'deki macos-15-intel ile sürüyor.
 on:
-  push:
-    branches: [uygulama]
-  pull_request:
   workflow_dispatch:
 jobs:
   testler:
